@@ -2,7 +2,7 @@
 
 광림교회 청년선교국 달레트팀 2026 하반기 오프라인 아트 워십 〈그럼에도, 사랑하시기에〉
 (2026.12.7 – 12.11, 을지트윈타워 3F OOOH)를 위한 여섯 장면 3D 걷기 게임입니다.
-여호수아 6:2–5의 여리고 이야기를 "두려움을 마주하고, 그저 걷고, 나팔을 부는" 6~8분 체험으로 옮겼습니다.
+여호수아 6:2–5의 여리고 이야기를 "두려움을 마주하고, 그저 걷고, 나팔을 부는" 5~7분 체험으로 옮겼습니다.
 
 - 플레이: https://jericho-still-love.higgsfield.app
 - 엔진: three.js r170 (vendored) · 정적 클라이언트 + Cloudflare Worker / Durable Object (Higgsfield game template)
