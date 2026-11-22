@@ -1,0 +1,18 @@
+id,role,type,description,size/ratio,style line ref,source
+hero,player character (rigged + walk clip),3d glb,ancient Israelite pilgrim in cream linen with indigo sash,1.75 m tall,STYLE FORMULA,generate
+shofar,trumpet shown at the seventh day,3d glb,ram's horn shofar,0.7 m,STYLE FORMULA,generate
+rubble,fallen wall with flowers after collapse (instanced),3d glb,broken limestone blocks with white and yellow wildflowers,5 m wide,STYLE FORMULA,generate
+flower,hope marker blooming at each day and in the ruins (instanced),3d glb,cluster of white anemones and golden wildflowers,1.6 m wide,STYLE FORMULA,generate
+palm,scenery around Jericho (instanced),3d glb,date palm tree,7 m tall,STYLE FORMULA,generate
+sand,ground,texture,dry pale desert sand,1024 tile,STYLE FORMULA,generate
+stone,wall blocks,texture,weathered limestone masonry,512 tile,STYLE FORMULA,generate
+sky_fear,sky before the wall falls,background,overcast grey sky over barren mountains,21:9,STYLE FORMULA,generate
+sky_hope,sky after the wall falls,background,golden sunrise sky,21:9,STYLE FORMULA,generate
+title,title screen and cover scene,background,pilgrim blowing the horn as the wall falls,3:2,STYLE FORMULA,generate
+m_fear,music scenes 1-4,audio,tense minor ambient with drone and ney,40 s loop,-,generate
+m_hope,music scenes 4-6,audio,warm hopeful piano and strings,40 s loop,-,generate
+shofar_sfx,trumpet blast,audio,long shofar blast,4 s,-,generate
+collapse,wall falling,audio,stone wall collapse,5 s,-,generate
+steps,walking loop,audio,sandals on sand,4 s loop,-,generate
+river,Jordan ambience loop,audio,calm river,8 s loop,-,generate
+chime,flower bloom / day reached,audio,soft shimmering chime,3 s,-,generate

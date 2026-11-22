@@ -17,8 +17,8 @@ import { resolveMeta } from "../src/room";
 
 describe("resolveMeta", () => {
   it("passes a well-formed meta through untouched", () => {
-    expect(resolveMeta({ game: "Tic-Tac-Toe", minPlayers: 2, maxPlayers: 2 })).toEqual({
-      game: "Tic-Tac-Toe",
+    expect(resolveMeta({ game: "Jericho", minPlayers: 2, maxPlayers: 2 })).toEqual({
+      game: "Jericho",
       minPlayers: 2,
       maxPlayers: 2,
     });

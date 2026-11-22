@@ -1,76 +1,101 @@
 <!doctype html>
-<html lang="en" data-theme="default-dark">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tic-Tac-Toe</title>
-    <!-- og:* metadata is REQUIRED before publishing — an empty og:title makes the
-         marketplace card invisible. Fill these in for your game. -->
-    <meta property="og:title" content="Tic-Tac-Toe" />
-    <meta property="og:description" content="A two-player game of tic-tac-toe." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <title>그럼에도, 사랑하시기에</title>
+    <meta name="description" content="여리고 앞에 선 순례자가 되어 여섯 장면을 걷는 3D 체험. 나팔을 불면 성벽이 무너지고, 잔해 사이로 꽃이 핍니다." />
+    <meta property="og:title" content="그럼에도, 사랑하시기에" />
+    <meta property="og:description" content="여리고 앞에 선 순례자가 되어 여섯 장면을 걷는 3D 체험. 나팔을 불면 성벽이 무너지고, 잔해 사이로 꽃이 핍니다." />
+    <meta property="og:image" content="https://jericho-still-love.higgsfield.app/assets/cover/og.jpg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#1a1816" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three.module.min.js", "three/addons/": "/vendor/jsm/" } }
+    </script>
     <style>
-      :root {
-        color-scheme: dark;
-        --bg: #0b0c0e;
-        --fg: #f4f4f5;
-        --dim: #8b8d94;
-        --line: #23262a;
-        --accent: #c8fa4b;
-        --error: #ff6b6b;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100dvh;
-        display: grid;
-        place-content: center;
-        gap: 1.25rem;
-        justify-items: center;
-        background: var(--bg);
-        color: var(--fg);
-        font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
-        padding: 1.5rem;
-      }
-      #meta { color: var(--dim); font-size: 0.8125rem; text-align: center; }
-      #status { font-size: 1.125rem; font-weight: 600; min-height: 1.5em; }
-      #status.error { color: var(--error); }
-      #board {
-        display: grid;
-        grid-template-columns: repeat(3, 5rem);
-        grid-template-rows: repeat(3, 5rem);
-        gap: 0.5rem;
-      }
-      .cell {
-        font: 600 2rem/1 inherit;
-        color: var(--fg);
-        background: #14161a;
-        border: 1px solid var(--line);
-        border-radius: 0.625rem;
-        cursor: pointer;
-        transition: background 120ms ease, transform 120ms ease;
-      }
-      .cell:not(:disabled):hover { background: #1b1e23; transform: translateY(-1px); }
-      .cell:disabled { cursor: default; opacity: 0.85; }
-      .cell.win { border-color: var(--accent); color: var(--accent); }
-      #reset {
-        font: 600 0.875rem/1 inherit;
-        color: #0b0c0e;
-        background: var(--accent);
-        border: 0;
-        border-radius: 999px;
-        padding: 0.625rem 1.25rem;
-        cursor: pointer;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .cell { transition: none; }
-      }
+      :root { --ink:#1a1816; --cream:#e8dec8; --gold:#e3b857; --grey:#7a756f; --serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif; --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif; }
+      * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+      [hidden] { display:none !important; }
+      html,body { margin:0; height:100%; overflow:hidden; background:var(--ink); color:var(--cream); font:16px/1.5 var(--sans); -webkit-user-select:none; user-select:none; overscroll-behavior:none; word-break:keep-all; }
+      #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+      button { font:inherit; color:inherit; cursor:pointer; }
+      #hud { position:fixed; inset:0; pointer-events:none; }
+      #hud > * { position:absolute; }
+      #stage { top:calc(14px + env(safe-area-inset-top)); left:calc(14px + env(safe-area-inset-left)); background:rgba(26,24,22,.55); backdrop-filter:blur(6px); border:1px solid rgba(232,222,200,.18); border-radius:14px; padding:10px 14px; min-width:150px; }
+      #stageNo { font:600 12px/1 var(--sans); letter-spacing:.14em; color:var(--gold); margin-right:8px; }
+      #stageName { font:600 19px/1.2 var(--serif); }
+      #dots { display:flex; gap:5px; margin-top:8px; }
+      #dots i { width:16px; height:3px; border-radius:2px; background:rgba(232,222,200,.25); transition:background .6s; }
+      #dots i.on { background:var(--gold); }
+      #goal:empty { display:none; }
+      #goal { top:calc(84px + env(safe-area-inset-top)); left:calc(14px + env(safe-area-inset-left)); max-width:min(74vw,360px); font-size:14px; color:#f4eddc; background:rgba(26,24,22,.5); border-radius:10px; padding:6px 10px; }
+      #arrow { top:calc(16px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:2px; text-shadow:0 1px 6px rgba(0,0,0,.8); }
+      #arrowIn { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:rgba(26,24,22,.5); border:1px solid rgba(227,184,87,.6); color:var(--gold); font-size:16px; }
+      #dist { font-size:12px; letter-spacing:.04em; }
+      #mute { top:calc(14px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right)); pointer-events:auto; width:42px; height:42px; border-radius:50%; background:rgba(26,24,22,.55); border:1px solid rgba(232,222,200,.2); font-size:17px; }
+      #say { left:50%; bottom:calc(150px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(88vw,620px); text-align:center; font:500 clamp(17px,2.6vw,22px)/1.55 var(--serif); text-shadow:0 2px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9); opacity:0; transition:opacity .8s; white-space:pre-line; }
+      #say.on { opacity:1; }
+      #act { right:calc(24px + env(safe-area-inset-right)); bottom:calc(36px + env(safe-area-inset-bottom)); pointer-events:auto; width:116px; height:116px; border-radius:50%; border:0; padding:0; background:conic-gradient(var(--gold) calc(var(--p,0)*1turn), rgba(232,222,200,.25) 0); display:grid; place-items:center; touch-action:none; }
+      #act span { width:100px; height:100px; border-radius:50%; background:rgba(26,24,22,.82); display:grid; place-items:center; font:600 19px/1.3 var(--serif); text-align:center; padding:8px; white-space:pre-line; }
+      #act.held span { background:rgba(60,46,20,.9); }
+      #joy { width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:1px solid rgba(232,222,200,.35); background:rgba(26,24,22,.25); }
+      #knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(232,222,200,.55); }
+      #hint { left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); font-size:12px; color:rgba(244,237,220,.75); text-shadow:0 1px 5px rgba(0,0,0,.8); white-space:nowrap; transition:opacity 1s; }
+      #fps { bottom:6px; left:6px; font:11px/1.2 ui-monospace,monospace; background:rgba(0,0,0,.6); padding:4px 6px; border-radius:4px; white-space:pre; }
+      #flash { position:fixed; inset:0; background:#fff3d6; opacity:0; pointer-events:none; transition:opacity 1.6s; }
+      .screen,.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; }
+      #title { background:linear-gradient(180deg,rgba(26,24,22,.55),rgba(26,24,22,.92) 78%),url(/assets/tex/title.jpg) center/cover no-repeat; flex-direction:column; text-align:center; gap:14px; transition:opacity 1s; }
+      #title small { letter-spacing:.32em; font-size:11px; color:var(--gold); }
+      #title h1 { margin:0; font:600 clamp(34px,8vw,64px)/1.25 var(--serif); letter-spacing:-.01em; }
+      #title p { margin:0; max-width:520px; color:#efe6d2; font-size:15px; }
+      #title .info { font-size:13px; color:rgba(232,222,200,.8); }
+      #bar { width:min(60vw,260px); height:3px; background:rgba(232,222,200,.2); border-radius:2px; overflow:hidden; }
+      #bar i { display:block; height:100%; width:0; background:var(--gold); transition:width .3s; }
+      .btn { pointer-events:auto; border:1px solid var(--gold); background:var(--gold); color:#221b0c; font:600 16px/1 var(--sans); padding:15px 30px; border-radius:999px; }
+      .btn:disabled { background:transparent; color:rgba(232,222,200,.7); border-color:rgba(232,222,200,.3); }
+      .btn.ghost { background:transparent; color:var(--cream); border-color:rgba(232,222,200,.45); }
+      .modal { background:rgba(20,18,16,.72); backdrop-filter:blur(5px); -webkit-user-select:text; user-select:text; }
+      .panel { width:min(92vw,460px); max-height:92dvh; overflow:auto; background:#211e1b; border:1px solid rgba(232,222,200,.16); border-radius:20px; padding:26px 22px; text-align:center; }
+      .panel h2 { margin:0 0 6px; font:600 23px/1.35 var(--serif); }
+      .panel p { margin:0 0 18px; font-size:14px; color:rgba(232,222,200,.82); }
+      .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .grid button { background:#2c2824; border:1px solid rgba(232,222,200,.2); border-radius:14px; padding:20px 8px; font:600 19px/1 var(--serif); }
+      .grid button:active { border-color:var(--gold); color:var(--gold); }
+      textarea { width:100%; min-height:120px; resize:none; background:#151311; color:var(--cream); border:1px solid rgba(232,222,200,.25); border-radius:14px; padding:14px; font:16px/1.6 var(--serif); margin-bottom:14px; }
+      .row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      #cardCanvas { width:100%; height:auto; border-radius:10px; margin-bottom:16px; display:block; }
+      #again { position:fixed; right:calc(14px + env(safe-area-inset-right)); top:calc(66px + env(safe-area-inset-top)); padding:9px 14px; font-size:13px; background:rgba(26,24,22,.6); }
+      #nogl { background:var(--ink); text-align:center; }
     </style>
   </head>
   <body>
-    <p id="meta"></p>
-    <p id="status">connecting…</p>
-    <div id="board"></div>
-    <button id="reset" type="button">New round</button>
+    <canvas id="c"></canvas>
+    <div id="hud" hidden>
+      <div id="stage"><span id="stageNo">01</span><span id="stageName">건너다</span><div id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div id="goal"></div>
+      <div id="arrow" hidden><div id="arrowIn">▲</div><span id="dist"></span></div>
+      <button id="mute" type="button" aria-label="소리">🔊</button>
+      <div id="say"></div>
+      <button id="act" type="button" hidden><span id="actLabel"></span></button>
+      <div id="joy" hidden><div id="knob"></div></div>
+      <div id="hint"></div>
+      <div id="fps" hidden></div>
+    </div>
+    <button id="again" class="btn ghost" type="button" hidden></button>
+    <div id="flash"></div>
+    <div id="title" class="screen">
+      <small>JERICHO · STILL, HIS LOVE</small>
+      <h1>그럼에도,<br />사랑하시기에</h1>
+      <p id="titleLead"></p>
+      <div id="bar"><i></i></div>
+      <button id="start" class="btn" type="button" disabled></button>
+      <div class="info" id="titleInfo"></div>
+    </div>
+    <div id="choose" class="modal" hidden><div class="panel"><h2 id="chooseH"></h2><p id="chooseP"></p><div class="grid" id="fears"></div></div></div>
+    <div id="write" class="modal" hidden><div class="panel"><h2 id="writeH"></h2><p id="writeP"></p><textarea id="note" maxlength="90"></textarea><div class="row"><button id="skip" class="btn ghost" type="button"></button><button id="keep" class="btn" type="button"></button></div></div></div>
+    <div id="card" class="modal" hidden><div class="panel"><canvas id="cardCanvas" width="1080" height="1350"></canvas><div class="row"><button id="save" class="btn" type="button"></button><button id="roam" class="btn ghost" type="button"></button><button id="replay" class="btn ghost" type="button"></button></div></div></div>
+    <div id="nogl" class="screen" hidden><p>이 기기에서는 3D 화면을 열 수 없습니다.<br />최신 크롬 또는 사파리에서 다시 열어 주세요.</p></div>
     <script type="module" src="/client.js"></script>
   </body>
 </html>
