@@ -166,12 +166,11 @@ function drawCard(shot) {
   for (let i = 0; i < 22; i++) { const x = 150 + rr() * (w - 300), y = 722 + rr() * 30, r = 5 + rr() * 7; c.fillStyle = rr() < 0.5 ? '#e3b857' : '#fffaf0'; for (let p = 0; p < 5; p++) { const a = (p / 5) * TAU; c.beginPath(); c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.62, 0, TAU); c.fill(); } c.fillStyle = '#c98f2b'; c.beginPath(); c.arc(x, y, r * 0.45, 0, TAU); c.fill(); }
   c.fillStyle = '#7a756f'; c.font = `500 30px ${sans}`; c.fillText(STR.cardMine, w / 2, 812);
   c.fillStyle = '#2a241c'; c.font = `800 96px ${serif}`; c.fillText(f.label, w / 2, 912);
-  c.strokeStyle = '#7a756f'; c.lineWidth = 5; const tw = c.measureText(f.label).width; c.beginPath(); c.moveTo(w / 2 - tw / 2 - 16, 880); c.lineTo(w / 2 + tw / 2 + 16, 880); c.stroke();
   c.fillStyle = '#2a241c'; c.font = `400 38px ${serif}`; let y = 990; for (const ln of wrap(c, f.msg, w - 220)) { c.fillText(ln, w / 2, y); y += 54; }
   c.fillStyle = '#9a7b2f'; c.font = `500 28px ${sans}`; c.fillText(f.ref, w / 2, y); y += 58;
   if (G.note) { c.fillStyle = '#4a4238'; c.font = `500 31px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 240).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 44; } }
-  c.fillStyle = '#2a241c'; c.font = `800 29px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 132);
-  c.fillStyle = '#6b655c'; c.font = `500 24px ${sans}`; c.fillText(STR.cardWhen, w / 2, h - 90); c.fillText(STR.cardWho, w / 2, h - 58);
+  c.fillStyle = '#2a241c'; c.font = `800 29px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 118);
+  c.fillStyle = '#6b655c'; c.font = `500 24px ${sans}`; c.fillText(STR.cardWho, w / 2, h - 72);
 }
 function saveCard() {
   $('#cardCanvas').toBlob(async (blob) => {

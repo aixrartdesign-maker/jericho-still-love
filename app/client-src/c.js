@@ -182,9 +182,48 @@ function fitHuman(root, height) { // scale to height, feet on the ground, centre
   const box = new THREE.Box3().setFromObject(root), s = height / (box.max.y - box.min.y || 1);
   root.scale.multiplyScalar(s); root.position.set(-((box.min.x + box.max.x) / 2) * s, -box.min.y * s, -((box.min.z + box.max.z) / 2) * s);
 }
+const CALMED = new WeakSet();
+function calmGait(clip, root, kSway, kRoll, kYaw) { // tame the hip sway of a walk clip; the legs and the spine keep their world pose
+  let hips = null; root.traverse((o) => { if (o.isBone && o.name === 'Hips') hips = o; });
+  const find = (n) => clip.tracks.find((t) => t.name === n), tq = hips && find('Hips.quaternion');
+  if (!tq || !root.parent || tq.values.length !== tq.times.length * 4 || CALMED.has(tq.values)) return; CALMED.add(tq.values);
+  root.updateMatrixWorld(true);
+  const Q = () => new THREE.Quaternion(), n = tq.times.length, q = Q(), w = Q(), mean = Q(), rel = Q(), D = [];
+  const pr = root.parent.getWorldQuaternion(Q()).invert().multiply(hips.parent.getWorldQuaternion(Q())), pri = pr.clone().invert(); // bone parent, seen from the walker
+  const W = []; for (let i = 0; i < n; i++) { q.fromArray(tq.values, i * 4); const wi = pr.clone().multiply(q); if (i && wi.dot(W[0]) < 0) wi.set(-wi.x, -wi.y, -wi.z, -wi.w); W.push(wi); mean.x += wi.x; mean.y += wi.y; mean.z += wi.z; mean.w += wi.w; }
+  mean.w -= 1; mean.normalize(); const meanI = mean.clone().invert(); // Q() starts at w = 1
+  for (let i = 0; i < n; i++) {
+    rel.copy(W[i]).multiply(meanI); if (rel.w < 0) rel.set(-rel.x, -rel.y, -rel.z, -rel.w);
+    const sn = Math.hypot(rel.x, rel.y, rel.z), ang = 2 * Math.atan2(sn, rel.w), f = sn > 1e-9 ? ang / sn : 2; // rotation vector: x pitch, y yaw, z roll
+    const rx = rel.x * f, ry = rel.y * f * kYaw, rz = rel.z * f * kRoll, a2 = Math.hypot(rx, ry, rz), g = a2 > 1e-9 ? Math.sin(a2 / 2) / a2 : 0.5;
+    w.set(rx * g, ry * g, rz * g, Math.cos(a2 / 2)).multiply(mean).premultiply(pri); // the calmer local rotation
+    q.fromArray(tq.values, i * 4); D.push(w.clone().invert().multiply(q)); w.toArray(tq.values, i * 4);
+  }
+  const at = (t) => { let i = 0; while (i < n - 2 && tq.times[i + 1] < t) i++; const t0 = tq.times[i], t1 = tq.times[i + 1], k = t1 > t0 ? clamp((t - t0) / (t1 - t0), 0, 1) : 0; return rel.copy(D[i]).slerp(D[i + 1], k); };
+  for (const c of hips.children) { // what was taken out of the pelvis goes back into its children
+    const tc = c.isBone && find(c.name + '.quaternion'); if (!tc || tc.values.length !== tc.times.length * 4 || CALMED.has(tc.values)) continue; CALMED.add(tc.values);
+    for (let j = 0; j < tc.times.length; j++) { q.fromArray(tc.values, j * 4); w.copy(tc.times.length === n ? D[j] : at(tc.times[j])).multiply(q).toArray(tc.values, j * 4); }
+  }
+  const tp = find('Hips.position');
+  if (tp && tp.values.length === tp.times.length * 3 && !CALMED.has(tp.values)) { // sideways sway only
+    CALMED.add(tp.values); const ax = new THREE.Vector3(1, 0, 0).applyQuaternion(pri), v = tp.values, m = tp.times.length; let mid = 0;
+    for (let i = 0; i < m; i++) mid += (v[i * 3] * ax.x + v[i * 3 + 1] * ax.y + v[i * 3 + 2] * ax.z) / m;
+    for (let i = 0; i < m; i++) { const k = (v[i * 3] * ax.x + v[i * 3 + 1] * ax.y + v[i * 3 + 2] * ax.z - mid) * (1 - kSway); v[i * 3] -= ax.x * k; v[i * 3 + 1] -= ax.y * k; v[i * 3 + 2] -= ax.z * k; }
+  }
+}
+function walkPace(rig, root) { // metres per second the Walk clip really covers, so the feet slide as little as possible
+  const a = rig.act.Walk; let foot = null; root.traverse((o) => { if (o.isBone && o.name === 'LeftFoot') foot = o; });
+  if (!a || !foot || !root.parent) return 0;
+  const d = a.getClip().duration, N = 96, zs = []; let lo = Infinity, hi = -Infinity, cycles = 0;
+  for (const k in rig.act) rig.act[k].setEffectiveWeight(k === 'Walk' ? 1 : 0);
+  for (let i = 0; i < N; i++) { a.time = (d * i) / N; rig.mixer.update(0); root.updateMatrixWorld(true); const z = root.parent.worldToLocal(foot.getWorldPosition(V1)).z; zs.push(z); lo = Math.min(lo, z); hi = Math.max(hi, z); }
+  const mid = (lo + hi) / 2; for (let i = 0; i < N; i++) if (zs[i] < mid && zs[(i + 1) % N] >= mid) cycles++; // a clip can hold several strides
+  a.time = 0; return (2 * (hi - lo) * Math.max(cycles, 1)) / d;
+}
+const paceFor = (natural) => clamp(CFG.speed / (natural || CFG.speed) / 1.25, 0.8, 1.6); // a brisk walk, never a sped-up waddle
 function rigActions(g, root, names) { // one looping action per clip; driven clips stay paused
   const mixer = new THREE.AnimationMixer(root), act = {};
-  for (const clip of g.animations) { stripRootMotion(clip); const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); act[clip.name] = a; }
+  for (const clip of g.animations) { stripRootMotion(clip); if (/walk|stroll/i.test(clip.name)) calmGait(clip, root, 0.5, 0.62, 0.85); const a = mixer.clipAction(clip); a.play(); a.setEffectiveWeight(0); act[clip.name] = a; }
   if (!act.Walk) { const first = g.animations[0]; if (first) act.Walk = act[first.name]; }
   if (!act.Idle && act.Walk) { const c = act.Walk.getClip(); const a = mixer.clipAction(poseClip(c, c.duration * 0.25, 'Idle')); a.play(); a.setEffectiveWeight(0); act.Idle = a; }
   for (const k of names) if (act[k]) act[k].paused = true;
@@ -201,15 +240,14 @@ function setupHero(g) {
   const root = g.scene; fitHuman(root, 1.75); hero.add(root); HERO.root = root; HERO.body = root;
   root.traverse((o) => { if (o.isBone) HERO.bones[o.name] = o; });
   Object.assign(HERO, rigActions(g, root, ['Horn', 'Kneel']));
+  { // the upright stroll reads better from behind than the brisk clip; drop the clips that are not used
+    const A0 = HERO.act; if (A0.Stroll) { if (A0.Walk) A0.Walk.stop(); A0.Walk = A0.Stroll; delete A0.Stroll; }
+    for (const k of Object.keys(A0)) if (k.includes('|')) { A0[k].stop(); delete A0[k]; }
+  }
   const B = HERO.bones;
   if (HERO.act.Horn && B.Head && B.RightHand && B.LeftHand) HERO.hornT = scan(HERO, 'Horn', () => Math.min(B.RightHand.getWorldPosition(V1).distanceTo(B.Head.getWorldPosition(V2)), B.LeftHand.getWorldPosition(V3).distanceTo(V2)));
   if (HERO.act.Kneel && B.Hips) HERO.kneelT = scan(HERO, 'Kneel', () => B.Hips.getWorldPosition(V1).y);
-  if (HERO.act.Walk && B.LeftFoot) { // natural walking speed of the clip, so feet do not slide
-    const a = HERO.act.Walk, d = a.getClip().duration; let lo = Infinity, hi = -Infinity;
-    for (const k in HERO.act) HERO.act[k].setEffectiveWeight(k === 'Walk' ? 1 : 0);
-    for (let i = 0; i < 32; i++) { a.time = (d * i) / 32; HERO.mixer.update(0); root.updateMatrixWorld(true); const z = hero.worldToLocal(B.LeftFoot.getWorldPosition(V1)).z; lo = Math.min(lo, z); hi = Math.max(hi, z); }
-    a.time = 0; const natural = (2 * (hi - lo)) / d; HERO.stride = clamp(CFG.speed / (natural || CFG.speed), 0.7, 2.1);
-  }
+  HERO.natural = walkPace(HERO, root); HERO.stride = paceFor(HERO.natural);
   for (const k in HERO.act) { HERO.w[k] = k === 'Idle' ? 1 : 0; HERO.act[k].setEffectiveWeight(HERO.w[k]); }
   HERO.mixer.update(0);
 }
@@ -250,8 +288,9 @@ function addCompanions(list) { // list of [gltf, height]
     const holder = new THREE.Group(); holder.add(root); holder.visible = false; scene.add(holder);
     const { mixer, act } = rigActions(g, root, []);
     if (act.Cheer) act.Cheer.setLoop(THREE.LoopRepeat);
+    const natural = walkPace({ mixer, act }, root);
     for (const k in act) act[k].time = R() * 2;
-    COMP.push({ holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, stride: 1.35 + R() * 0.25 });
+    COMP.push({ holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, natural, stride: paceFor(natural) * (0.95 + R() * 0.08) });
     idx++;
   }
 }
