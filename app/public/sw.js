@@ -2,8 +2,8 @@
 // without a blank screen. Pages always come from the network; when there is no
 // network, a small offline page is shown. Game files are not cached here, so a new
 // deploy reaches visitors at once.
-const CACHE = "offline-v1";
-const OFFLINE = ["/offline.html", "/icons/icon-192.png"];
+const CACHE = "offline-v2";
+const OFFLINE = ["/offline", "/icons/icon-192.png"]; // the host serves offline.html at /offline
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(OFFLINE)).then(() => self.skipWaiting()));
@@ -23,5 +23,5 @@ self.addEventListener("fetch", (e) => {
     if (OFFLINE.includes(new URL(req.url).pathname)) e.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
-  e.respondWith(fetch(req).catch(() => caches.match("/offline.html")));
+  e.respondWith(fetch(req).catch(() => caches.match("/offline")));
 });
