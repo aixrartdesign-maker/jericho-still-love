@@ -42,7 +42,9 @@ const STR = {
   tips: ['이어폰을 끼면 더 깊이 들립니다', '자동 걷기 버튼으로 한 손으로도 걸을 수 있어요', '멀리 있는 빛을 누르면 그 자리로 바로 갈 수 있어요', '끝까지 걷는 데 6분쯤 걸립니다'],
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
-  hintTouch: '왼쪽을 끌어 걷기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD · 방향키로 걷기 · 드래그로 둘러보기',
+  hintTouch: '왼쪽을 끌어 걷기 · 끝까지 밀면 달리기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
+  npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인' }, npcHint: '함께 걷는 사람을 누르면, 이야기를 들을 수 있어요.', jump: '점프',
+  npc: {"march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일을 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
   hintEasyTouch: '자동으로 걷는 중 · 화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
   auto: '자동 걷기', warp: '빛으로\n바로 가기', hintWarp: '빛을 누르면 그 자리로 바로 갑니다',
@@ -105,7 +107,7 @@ const FEARS = [
 
 // ── tuning numbers ─────────────────────────────────────────────────────────
 const CFG = {
-  speed: 2.25, cx: 0, cz: -30, wallR: 32, keepOut: 40.6, blockH: 2, blockD: 2.6, beaconR: 47, reach: 3.0, wz: 3, wr: 112,
+  speed: 2.25, run: 1.9, jumpV: 4.7, grav: 13, cx: 0, cz: -30, wallR: 32, keepOut: 40.6, blockH: 2, blockD: 2.6, beaconR: 47, reach: 3.0, wz: 3, wr: 112,
   riverZ0: 50, riverZ1: 66, pathHalf: 3.4, startZ: 84, blowSeconds: 1.3, gravity: -18,
   camDist: 6.8, camPitch: 0.3, endZ: -92,
   // instance counts: [high, low]
@@ -995,7 +997,7 @@ function setupHero(g) {
 function heroAnim(dt) {
   if (!HERO.mixer) return; const A = HERO.act; let want = P.state; if (!A[want]) want = 'Idle';
   for (const k in A) { HERO.w[k] = damp(HERO.w[k] || 0, k === want ? 1 : 0, 8, dt); A[k].setEffectiveWeight(HERO.w[k]); }
-  if (A.Walk) A.Walk.timeScale = HERO.stride;
+  if (A.Walk) A.Walk.timeScale = P.jh > 0.02 ? HERO.stride * 0.25 : HERO.stride * (P.running ? 1.72 : 1);
   if (A.Horn) { HERO.hornK = damp(HERO.hornK, want === 'Horn' ? 1 : 0, 7, dt); A.Horn.time = HERO.hornT * HERO.hornK; }
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
@@ -1031,7 +1033,7 @@ function addCompanions(list) { // list of [gltf, height]
     if (act.Cheer) act.Cheer.setLoop(THREE.LoopRepeat);
     const rig = { mixer, act }, rate = round === 0 ? (g.userData.rate = fitWalk(rig, g, root, height, -0.33)) : g.userData.rate || 1;
     for (const k in act) act[k].time = R() * 2;
-    COMP.push({ holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, tune: rig.tune, stride: rate * (0.97 + R() * 0.06) });
+    COMP.push({ role: ['priest', 'woman', 'elder'][idx % 3], talk: 0, holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, tune: rig.tune, stride: rate * (0.97 + R() * 0.06) });
     idx++;
   }
 }
@@ -1045,6 +1047,7 @@ function trailPoint(lag, side, out) { // a spot `lag` metres back along the play
   out.x = ax - Math.sin(P.heading) * (lag - acc) + Math.cos(P.heading) * side; out.z = az - Math.cos(P.heading) * (lag - acc) - Math.sin(P.heading) * side; return out;
 }
 function showCompanions(snap) {
+  if (snap && !NPC.hinted) { NPC.hinted = true; later(9, () => { if (!subsOff && G.phase === 'play') say(STR.npcHint, 5); }); }
   const n = QL.tier === 'high' ? CFG.n.comp[0] : CFG.n.comp[1];
   COMP.forEach((c, i) => { c.on = i < n; c.holder.visible = c.on; if (c.on && snap) { trailPoint(c.lag, c.side, WP); c.x = WP.x; c.z = WP.z; c.y = groundY(c.x, c.z); c.heading = P.heading; } });
 }
@@ -1054,15 +1057,16 @@ function updateCompanions(dt) {
     if (!c.on) continue;
     let want = 'Idle';
     if (G.cheer && c.act.Cheer) want = 'Cheer';
+    else if (c.talk > G.now) c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-6 * dt));
     else {
       trailPoint(c.lag, c.side, WP); const dx = WP.x - c.x, dz = WP.z - c.z, d = Math.hypot(dx, dz);
-      if (d > 0.35) { const sp = Math.min(CFG.speed * 1.2, d * 2.2 + 0.4), k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = 'Walk'; }
+      if (d > 0.35) { const sp = Math.min(CFG.speed * (AX.run ? CFG.run * 1.1 : 1.2), d * 2.2 + 0.4); c.pace = sp / CFG.speed; const k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = 'Walk'; }
       else if (G.stage === 4 || G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
-    if (c.act.Walk) c.act.Walk.timeScale = c.stride;
+    if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
   }
 }
@@ -1135,11 +1139,11 @@ function netSend(action) { NET.replay.push(action); try { if (NET.ws && NET.ws.r
 setInterval(() => { try { if (NET.ws && NET.ws.readyState === 1) NET.ws.send('__ping'); } catch { /* ignore */ } }, 30000);
 
 // ── input: keyboard + touch stick + drag look + gamepad ───────────────────
-const input = { jx: 0, jy: 0, joyId: null, lookId: null, jox: 0, joy: 0, lx: 0, ly: 0, lastLook: -9, padA: false, padY: false };
+const input = { jx: 0, jy: 0, jrun: false, joyId: null, lookId: null, jox: 0, joy: 0, lx: 0, ly: 0, lastLook: -9, padA: false, padY: false, padX: false };
 const keys = new Set();
 const typing = () => document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
 const joyEl = $('#joy'), knobEl = $('#knob');
-function endJoy() { input.joyId = null; input.jx = input.jy = 0; joyEl.hidden = true; }
+function endJoy() { input.joyId = null; input.jx = input.jy = 0; input.jrun = false; joyEl.hidden = true; joyEl.classList.remove('run'); }
 function dropInput() { keys.clear(); endJoy(); input.lookId = null; }
 addEventListener('blur', dropInput);
 addEventListener('keydown', (e) => {
@@ -1148,7 +1152,8 @@ addEventListener('keydown', (e) => {
   if (G.paused) return;
   keys.add(e.code);
   if (G.phase === 'intro') { skipIntro(); return; }
-  if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { pressAction(); e.preventDefault(); }
+  if (e.code === 'Space' && !ACT.on) { if (!e.repeat) jump(); e.preventDefault(); }
+  else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { pressAction(); e.preventDefault(); }
   if (e.code === 'KeyF' && !e.repeat) setAuto(!AUTO.on, true);
   if (e.code === 'KeyG' && !e.repeat) jumpToLight();
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -1165,7 +1170,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId === input.joyId) {
-    let dx = e.clientX - input.jox, dy = e.clientY - input.joy; const d = Math.hypot(dx, dy), m = 54; if (d > m) { dx *= m / d; dy *= m / d; }
+    let dx = e.clientX - input.jox, dy = e.clientY - input.joy; const d = Math.hypot(dx, dy), m = 54; input.jrun = d > m * 1.45; joyEl.classList.toggle('run', input.jrun); if (d > m) { dx *= m / d; dy *= m / d; }
     input.jx = dx / m; input.jy = -dy / m; knobEl.style.transform = `translate(${dx}px,${dy}px)`;
   } else if (e.pointerId === input.lookId) {
     CAM.yaw -= (e.clientX - input.lx) * 0.0056; CAM.pitch = clamp(CAM.pitch + (e.clientY - input.ly) * 0.004, SET.fp ? -0.6 : 0.06, 0.95); input.lx = e.clientX; input.ly = e.clientY; input.lastLook = G.now;
@@ -1175,24 +1180,58 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 450 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 14; TAP.id = null;
-  pointerEnd(e); if (tap && hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
-const AX = { x: 0, y: 0 };
+const AX = { x: 0, y: 0, run: false };
 function readAxes() {
   let x = input.jx, y = input.jy;
   if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
-  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let a = false, yb = false;
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let a = false, yb = false, xb = false, run = input.jrun || keys.has('ShiftLeft') || keys.has('ShiftRight');
   for (const gp of pads) {
     if (!gp) continue; const dz = (v) => (Math.abs(v) > 0.18 ? v : 0); x += dz(gp.axes[0] || 0); y -= dz(gp.axes[1] || 0);
     const lx = dz(gp.axes[2] || 0); if (lx) { CAM.yaw -= lx * 0.04; input.lastLook = G.now; }
     if (gp.buttons[0] && gp.buttons[0].pressed) a = true; if (gp.buttons[3] && gp.buttons[3].pressed) yb = true;
+    if ((gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[10] && gp.buttons[10].pressed)) run = true; if (gp.buttons[2] && gp.buttons[2].pressed) xb = true;
   }
   if (a && !input.padA) pressAction(); input.padA = a; if (yb && !input.padY) setAuto(!AUTO.on, true); input.padY = yb;
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-  AX.x = x; AX.y = y;
+  if (xb && !input.padX) jump(); input.padX = xb;
+  AX.x = x; AX.y = y; AX.run = run;
 }
+
+// ── jump, and the people walking with you ─────────────────────────────────
+function jump() {
+  if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
+  P.jv = CFG.jumpV; buzz(12);
+}
+function hitNpc(sx, sy) { // is this tap on one of the companions?
+  if (G.phase !== 'play') return null; let best = null, bd = Math.max(46, Math.min(innerWidth, innerHeight) * 0.07);
+  for (const c of COMP) {
+    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 32) continue;
+    for (const hy of [0.5, 1.0, 1.5]) {
+      V1.set(c.x, (c.y || 0) + hy, c.z).project(camera); if (V1.z > 1 || V1.z < -1) continue;
+      const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = c; }
+    }
+  }
+  return best;
+}
+const NPC = { n: {}, buf: {}, busy: false };
+function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collapsed ? 'fallen' : 'gate') : G.stage === 5 ? (G.now - (G.tCol || 0) < 30 ? 'fallen' : 'ruins') : G.stage >= 6 ? 'again' : 'hello'; }
+function npcTalk(c) {
+  const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
+  const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
+  c.talk = G.now + 4.5; buzz(8);
+  subsEl.innerHTML = ''; const who = document.createElement('small'); who.className = 'who'; who.textContent = STR.npcName[role] || ''; subsEl.append(who, document.createTextNode(line));
+  subsEl.classList.add('on'); $('#subBand').classList.add('on'); subsOff = G.now + 4.5;
+  if (!SND.ctx || !SET.voice) return;
+  const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; subsOff = G.now + b.duration + 1.4; fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
+  if (NPC.buf[key]) { go(NPC.buf[key]); return; }
+  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
+}
+
+$('#jumpBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); });
 
 // ── HUD helpers ────────────────────────────────────────────────────────────
 const subsEl = $('#subs'); let subsOff = 0;
@@ -1595,18 +1634,18 @@ function update(dt) {
   for (let i = timers.length - 1; i >= 0; i--) if (timers[i].t <= G.now) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   readAxes();
   if (G.phase === 'intro') { G.intro += dt; if (G.intro >= 8.2) endIntro(); }
-  const px = P.x, pz = P.z; P.moving = false;
+  const px = P.x, pz = P.z; P.moving = false; P.running = false;
   if (G.phase === 'play') {
     const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
     let mx = fx * AX.y + rx * AX.x, mz = fz * AX.y + rz * AX.x, m = Math.hypot(mx, mz);
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
     if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
     if (m > 0.08) {
-      const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m); P.moving = true;
+      P.running = AX.run && m > 0.5; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1); P.moving = true;
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
       if (G.now - input.lastLook > 1.4 && input.lookId === null) { if (AUTO.on) CAM.yaw = lerpAngle(CAM.yaw, Math.atan2(-ux, -uz), 1 - Math.exp(-1.2 * dt)); else if (Math.abs(AX.x) > 0.15) CAM.yaw -= AX.x * 1.2 * dt; }
       constrain(px, pz);
-      P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74)) { P.step = 0; stampFoot(); } // one print per step of the clip
+      P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74) * (P.running ? CFG.run / 1.72 : 1)) { P.step = 0; if (P.jh < 0.05) stampFoot(); } // one print per step of the clip
       if (!G.movedOnce) { G.movedOnce = true; later(3, hideHint); }
     }
     if (G.target) {
@@ -1627,7 +1666,10 @@ function update(dt) {
   if (G.kneel) P.heading = lerpAngle(P.heading, G.face, 1 - Math.exp(-5 * dt));
   P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : P.moving ? 'Walk' : 'Idle';
   updateAction(dt); heroAnim(dt);
-  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y, P.z); hero.rotation.y = P.heading;
+  if (!(P.jh > 0)) P.jh = 0;
+  if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
+  P.lean = damp(P.lean || 0, P.running ? 0.13 : 0, 6, dt);
+  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
   updateCompanions(dt);
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
@@ -1650,6 +1692,7 @@ function update(dt) {
   const pulse = 1 + Math.sin(G.now * 3) * 0.08; beacon.userData.ring.scale.set(pulse, pulse, 1);
   beacon.userData.U.t.value = G.now; beacon.userData.glow.scale.setScalar(7 * (1 + Math.sin(G.now * 1.7) * 0.06 + Math.sin(G.now * 4.3) * 0.03));
   if (G.target) { const k = clamp((Math.hypot(G.target.x - P.x, G.target.z - P.z) - 3) / 14, 0.14, 1); for (const o of beacon.userData.ops) { if (o.key) o.u[o.key] = o.base * (0.55 + 0.45 * k); else o.u.value = o.base * (o.base > 0.9 ? k : 0.5 + 0.5 * k); } }
+  if (G.frames % 10 === 0) { const jb = $('#jumpBtn'); if (jb) jb.hidden = !COARSE || $('#auto').hidden || G.phase !== 'play'; }
   updateCamera(dt);
   sun.target.position.set(P.x, 0, P.z - 4); sun.position.copy(sun.target.position).addScaledVector(SUNDIR, 130);
   if (SND.ctx) {

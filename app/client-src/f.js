@@ -44,18 +44,18 @@ function update(dt) {
   for (let i = timers.length - 1; i >= 0; i--) if (timers[i].t <= G.now) { const f = timers[i].fn; timers.splice(i, 1); f(); }
   readAxes();
   if (G.phase === 'intro') { G.intro += dt; if (G.intro >= 8.2) endIntro(); }
-  const px = P.x, pz = P.z; P.moving = false;
+  const px = P.x, pz = P.z; P.moving = false; P.running = false;
   if (G.phase === 'play') {
     const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
     let mx = fx * AX.y + rx * AX.x, mz = fz * AX.y + rz * AX.x, m = Math.hypot(mx, mz);
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
     if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
     if (m > 0.08) {
-      const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m); P.moving = true;
+      P.running = AX.run && m > 0.5; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1); P.moving = true;
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
       if (G.now - input.lastLook > 1.4 && input.lookId === null) { if (AUTO.on) CAM.yaw = lerpAngle(CAM.yaw, Math.atan2(-ux, -uz), 1 - Math.exp(-1.2 * dt)); else if (Math.abs(AX.x) > 0.15) CAM.yaw -= AX.x * 1.2 * dt; }
       constrain(px, pz);
-      P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74)) { P.step = 0; stampFoot(); } // one print per step of the clip
+      P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74) * (P.running ? CFG.run / 1.72 : 1)) { P.step = 0; if (P.jh < 0.05) stampFoot(); } // one print per step of the clip
       if (!G.movedOnce) { G.movedOnce = true; later(3, hideHint); }
     }
     if (G.target) {
@@ -76,7 +76,10 @@ function update(dt) {
   if (G.kneel) P.heading = lerpAngle(P.heading, G.face, 1 - Math.exp(-5 * dt));
   P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : P.moving ? 'Walk' : 'Idle';
   updateAction(dt); heroAnim(dt);
-  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y, P.z); hero.rotation.y = P.heading;
+  if (!(P.jh > 0)) P.jh = 0;
+  if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
+  P.lean = damp(P.lean || 0, P.running ? 0.13 : 0, 6, dt);
+  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
   updateCompanions(dt);
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
@@ -99,6 +102,7 @@ function update(dt) {
   const pulse = 1 + Math.sin(G.now * 3) * 0.08; beacon.userData.ring.scale.set(pulse, pulse, 1);
   beacon.userData.U.t.value = G.now; beacon.userData.glow.scale.setScalar(7 * (1 + Math.sin(G.now * 1.7) * 0.06 + Math.sin(G.now * 4.3) * 0.03));
   if (G.target) { const k = clamp((Math.hypot(G.target.x - P.x, G.target.z - P.z) - 3) / 14, 0.14, 1); for (const o of beacon.userData.ops) { if (o.key) o.u[o.key] = o.base * (0.55 + 0.45 * k); else o.u.value = o.base * (o.base > 0.9 ? k : 0.5 + 0.5 * k); } }
+  if (G.frames % 10 === 0) { const jb = $('#jumpBtn'); if (jb) jb.hidden = !COARSE || $('#auto').hidden || G.phase !== 'play'; }
   updateCamera(dt);
   sun.target.position.set(P.x, 0, P.z - 4); sun.position.copy(sun.target.position).addScaledVector(SUNDIR, 130);
   if (SND.ctx) {

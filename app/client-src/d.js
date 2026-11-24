@@ -67,11 +67,11 @@ function netSend(action) { NET.replay.push(action); try { if (NET.ws && NET.ws.r
 setInterval(() => { try { if (NET.ws && NET.ws.readyState === 1) NET.ws.send('__ping'); } catch { /* ignore */ } }, 30000);
 
 // ── input: keyboard + touch stick + drag look + gamepad ───────────────────
-const input = { jx: 0, jy: 0, joyId: null, lookId: null, jox: 0, joy: 0, lx: 0, ly: 0, lastLook: -9, padA: false, padY: false };
+const input = { jx: 0, jy: 0, jrun: false, joyId: null, lookId: null, jox: 0, joy: 0, lx: 0, ly: 0, lastLook: -9, padA: false, padY: false, padX: false };
 const keys = new Set();
 const typing = () => document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName);
 const joyEl = $('#joy'), knobEl = $('#knob');
-function endJoy() { input.joyId = null; input.jx = input.jy = 0; joyEl.hidden = true; }
+function endJoy() { input.joyId = null; input.jx = input.jy = 0; input.jrun = false; joyEl.hidden = true; joyEl.classList.remove('run'); }
 function dropInput() { keys.clear(); endJoy(); input.lookId = null; }
 addEventListener('blur', dropInput);
 addEventListener('keydown', (e) => {
@@ -80,7 +80,8 @@ addEventListener('keydown', (e) => {
   if (G.paused) return;
   keys.add(e.code);
   if (G.phase === 'intro') { skipIntro(); return; }
-  if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { pressAction(); e.preventDefault(); }
+  if (e.code === 'Space' && !ACT.on) { if (!e.repeat) jump(); e.preventDefault(); }
+  else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') { pressAction(); e.preventDefault(); }
   if (e.code === 'KeyF' && !e.repeat) setAuto(!AUTO.on, true);
   if (e.code === 'KeyG' && !e.repeat) jumpToLight();
   if (e.code.startsWith('Arrow')) e.preventDefault();
@@ -97,7 +98,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId === input.joyId) {
-    let dx = e.clientX - input.jox, dy = e.clientY - input.joy; const d = Math.hypot(dx, dy), m = 54; if (d > m) { dx *= m / d; dy *= m / d; }
+    let dx = e.clientX - input.jox, dy = e.clientY - input.joy; const d = Math.hypot(dx, dy), m = 54; input.jrun = d > m * 1.45; joyEl.classList.toggle('run', input.jrun); if (d > m) { dx *= m / d; dy *= m / d; }
     input.jx = dx / m; input.jy = -dy / m; knobEl.style.transform = `translate(${dx}px,${dy}px)`;
   } else if (e.pointerId === input.lookId) {
     CAM.yaw -= (e.clientX - input.lx) * 0.0056; CAM.pitch = clamp(CAM.pitch + (e.clientY - input.ly) * 0.004, SET.fp ? -0.6 : 0.06, 0.95); input.lx = e.clientX; input.ly = e.clientY; input.lastLook = G.now;
@@ -107,24 +108,58 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 450 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 14; TAP.id = null;
-  pointerEnd(e); if (tap && hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
-const AX = { x: 0, y: 0 };
+const AX = { x: 0, y: 0, run: false };
 function readAxes() {
   let x = input.jx, y = input.jy;
   if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1; if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
-  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let a = false, yb = false;
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let a = false, yb = false, xb = false, run = input.jrun || keys.has('ShiftLeft') || keys.has('ShiftRight');
   for (const gp of pads) {
     if (!gp) continue; const dz = (v) => (Math.abs(v) > 0.18 ? v : 0); x += dz(gp.axes[0] || 0); y -= dz(gp.axes[1] || 0);
     const lx = dz(gp.axes[2] || 0); if (lx) { CAM.yaw -= lx * 0.04; input.lastLook = G.now; }
     if (gp.buttons[0] && gp.buttons[0].pressed) a = true; if (gp.buttons[3] && gp.buttons[3].pressed) yb = true;
+    if ((gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[10] && gp.buttons[10].pressed)) run = true; if (gp.buttons[2] && gp.buttons[2].pressed) xb = true;
   }
   if (a && !input.padA) pressAction(); input.padA = a; if (yb && !input.padY) setAuto(!AUTO.on, true); input.padY = yb;
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-  AX.x = x; AX.y = y;
+  if (xb && !input.padX) jump(); input.padX = xb;
+  AX.x = x; AX.y = y; AX.run = run;
 }
+
+// ── jump, and the people walking with you ─────────────────────────────────
+function jump() {
+  if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
+  P.jv = CFG.jumpV; buzz(12);
+}
+function hitNpc(sx, sy) { // is this tap on one of the companions?
+  if (G.phase !== 'play') return null; let best = null, bd = Math.max(46, Math.min(innerWidth, innerHeight) * 0.07);
+  for (const c of COMP) {
+    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 32) continue;
+    for (const hy of [0.5, 1.0, 1.5]) {
+      V1.set(c.x, (c.y || 0) + hy, c.z).project(camera); if (V1.z > 1 || V1.z < -1) continue;
+      const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = c; }
+    }
+  }
+  return best;
+}
+const NPC = { n: {}, buf: {}, busy: false };
+function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collapsed ? 'fallen' : 'gate') : G.stage === 5 ? (G.now - (G.tCol || 0) < 30 ? 'fallen' : 'ruins') : G.stage >= 6 ? 'again' : 'hello'; }
+function npcTalk(c) {
+  const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
+  const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
+  c.talk = G.now + 4.5; buzz(8);
+  subsEl.innerHTML = ''; const who = document.createElement('small'); who.className = 'who'; who.textContent = STR.npcName[role] || ''; subsEl.append(who, document.createTextNode(line));
+  subsEl.classList.add('on'); $('#subBand').classList.add('on'); subsOff = G.now + 4.5;
+  if (!SND.ctx || !SET.voice) return;
+  const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; subsOff = G.now + b.duration + 1.4; fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
+  if (NPC.buf[key]) { go(NPC.buf[key]); return; }
+  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
+}
+
+$('#jumpBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); });
 
 // ── HUD helpers ────────────────────────────────────────────────────────────
 const subsEl = $('#subs'); let subsOff = 0;
