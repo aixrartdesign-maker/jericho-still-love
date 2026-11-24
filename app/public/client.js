@@ -123,6 +123,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { $('#nogl').hidden = false; $('#title').hidden = true; throw e; }
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; // highlights roll off instead of clipping; the post pass uses the same curve
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#lost').hidden = false; });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, 1, 0.3, 700);
@@ -135,17 +136,29 @@ const MOOD = {
   wA1: new THREE.Color(0x3d5f6e), wA2: new THREE.Color(0x6a5a40), wB1: new THREE.Color(0x7fa2af), wB2: new THREE.Color(0xe9bd7c),
   moteA: new THREE.Color(0xc9bea6), moteB: new THREE.Color(0xfff0c4),
   ridgeFarA: new THREE.Color(0x7f8187), ridgeFarB: new THREE.Color(0xe0b48a), ridgeNearA: new THREE.Color(0x6c6c70), ridgeNearB: new THREE.Color(0xc79368),
-  dirA: new THREE.Vector3(-0.35, 0.8, 0.45).normalize(), dirB: new THREE.Vector3(-0.14, 0.3, -0.94).normalize(),
+  dirA: new THREE.Vector3(-0.62, 0.52, 0.58).normalize(), dirB: new THREE.Vector3(-0.14, 0.3, -0.94).normalize(),
 };
 const SUNDIR = MOOD.dirA.clone(), WHITE = new THREE.Color(0xffffff);
 scene.background = MOOD.bgA.clone();
 scene.fog = new THREE.FogExp2(MOOD.fogA.getHex(), 0.0105);
-const hemi = new THREE.HemisphereLight(0xbfc3cc, 0x6b655c, 1.7);
-const sun = new THREE.DirectionalLight(0xd4d7dd, 1.5);
+const hemi = new THREE.HemisphereLight(0xbfc3cc, 0x6b655c, 0.85);
+const sun = new THREE.DirectionalLight(0xd4d7dd, 2.5);
 sun.shadow.mapSize.set(2048, 2048);
 { const sc = sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 260; }
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
 scene.add(hemi, sun, sun.target);
+// sky light for every material: a soft gradient dome with its sun, baked once for the grey days and once for the dawn
+const ENV = { maps: [], pick: -1 };
+function bakeEnv(zen, hor, gnd, dir, sunCol) {
+  const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+    uniforms: { zen: { value: new THREE.Color(zen) }, hor: { value: new THREE.Color(hor) }, gnd: { value: new THREE.Color(gnd) }, sd: { value: dir.clone() }, sc: { value: new THREE.Color(sunCol) } },
+    vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 zen, hor, gnd, sd, sc; varying vec3 vD; void main() { float y = vD.y; vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.55)) : mix(hor, gnd, pow(-y, 0.35)); float k = max(dot(vD, sd), 0.0); c += sc * (pow(k, 64.0) * 5.0 + pow(k, 5.0) * 0.4); gl_FragColor = vec4(c, 1.0); }' });
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), m));
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0); pm.dispose(); m.dispose(); return rt.texture;
+}
+ENV.maps = [bakeEnv(0x7c8494, 0xa29d95, 0x6e655a, MOOD.dirA, 0xd9dce2), bakeEnv(0x86a3c6, 0xf4c995, 0xa07d55, MOOD.dirB, 0xffc77a)];
+scene.environmentIntensity = 0.45;
 const WORLD = { mouth: [0.75, 0.45, 0.03, -0.03], citadelYaw: 0, tentYaw: 0, fireOff: [0, 0] }; // things applyMood and the frame loop reach into once built
 function applyMood(h) {
   scene.fog.color.lerpColors(MOOD.fogA, MOOD.fogB, h);
@@ -153,10 +166,11 @@ function applyMood(h) {
   scene.background.lerpColors(MOOD.bgA, MOOD.bgB, h);
   hemi.color.lerpColors(MOOD.hemiSkyA, MOOD.hemiSkyB, h);
   hemi.groundColor.lerpColors(MOOD.hemiGndA, MOOD.hemiGndB, h);
-  hemi.intensity = lerp(1.7, 2.0, h);
+  hemi.intensity = lerp(0.85, 1.1, h);
   sun.color.lerpColors(MOOD.sunA, MOOD.sunB, h);
-  sun.intensity = lerp(1.5, 2.9, h);
-  sun.shadow.intensity = lerp(0.42, 0.8, h);
+  sun.intensity = lerp(2.5, 3.6, h);
+  { const k = h < 0.5 ? 0 : 1; if (ENV.pick !== k && ENV.maps[k]) { ENV.pick = k; scene.environment = ENV.maps[k]; } }
+  sun.shadow.intensity = lerp(0.68, 0.85, h);
   SUNDIR.lerpVectors(MOOD.dirA, MOOD.dirB, h).normalize();
   if (WORLD.skyHope) {
     WORLD.skyHope.material.opacity = h; WORLD.skyFear.visible = h < 1;
@@ -178,7 +192,7 @@ function tex(name, repeat, ext = 'jpg') {
   const t = texLoader.load(`/assets/tex/${name}.${ext}`);
   t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-  t.anisotropy = 4;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 const glb = (name) => new Promise((res) => gltfLoader.load(`/assets/models/${name}.glb`, res, undefined, () => res(null)));
@@ -343,11 +357,23 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     }
   }
   const n = specs.length; W.n = n;
-  const stone = tex('stone', [0.62, 0.46]), stoneN = texLoader.load('/assets/tex/stone_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(0.62, 0.46);
-  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1, metalness: 0 });
-  wallMat.onBeforeCompile = (sh) => { // centuries of dust: darker toward the foot of the wall
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.66, 1.05, smoothstep(0.0, 9.0, vWy));');
+  const stone = tex('stone2', [1.15, 0.8]), stoneN = texLoader.load('/assets/tex/stone2_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(1.15, 0.8);
+  stoneN.anisotropy = stone.anisotropy;
+  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0 });
+  wallMat.onBeforeCompile = (sh) => { // each block its own patch of stone, chiselled edges, dark joints, dust toward the foot
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFace = uv;\n#ifdef USE_INSTANCING\nfloat hI = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);\nvec2 oI = vec2(hI, fract(hI * 31.7));\nvMapUv += oI; vNormalMapUv += oI;\n#endif')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+      .replace('#include <map_fragment>', [
+        '#include <map_fragment>',
+        'float eX = min(vFace.x, 1.0 - vFace.x), eY = min(vFace.y, 1.0 - vFace.y);',
+        'float joint = 1.0 - smoothstep(0.003, 0.013, eX) * smoothstep(0.004, 0.019, eY);',
+        'float lip = max(1.0 - smoothstep(0.013, 0.05, eX), 1.0 - smoothstep(0.019, 0.07, eY));',
+        'diffuseColor.rgb *= mix(1.0 + 0.07 * lip, 0.4, joint);',
+        'diffuseColor.rgb *= mix(0.62, 1.04, smoothstep(0.0, 9.0, vWy));',
+      ].join('\n'))
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nvec2 bev = vec2((1.0 - smoothstep(0.0, 0.05, vFace.x)) - (1.0 - smoothstep(0.0, 0.05, 1.0 - vFace.x)), (1.0 - smoothstep(0.0, 0.07, vFace.y)) - (1.0 - smoothstep(0.0, 0.07, 1.0 - vFace.y)));\nmapN.xy -= bev * 0.85;'));
   };
   wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD), wallMat, n);
   wall.frustumCulled = false; wall.castShadow = true; wall.receiveShadow = true;
@@ -362,7 +388,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     W.delay[i] = (GT - r) * 0.085 + R() * 0.5 + (Math.abs(Math.atan2(x - CFG.cx, z - CFG.cz)) / Math.PI) * 1.7;
     W.rest[i] = 0.45 * sy + R() * R() * 2.4;
     planFall(i); setBlock(i);
-    const v = 0.78 + R() * 0.2; wall.setColorAt(i, col.setRGB(v, v * 0.985, v * 0.95));
+    const v = 0.74 + R() * 0.26, w = (R() - 0.5) * 0.09; wall.setColorAt(i, col.setRGB(v * (1 + w), v, v * (1 - w * 1.4) * 0.97));
   });
   scene.add(wall);
   // battered stone base: stays after the fall, open where the gatehouse stands and where the north road leaves
@@ -1105,14 +1131,15 @@ const QL = { tier: 'high', acc: 0, n: 0 };
 function pickTier() { if (SET.quality === 'high' || SET.quality === 'low') return SET.quality; const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4; return COARSE && (mem <= 3 || cores <= 4) ? 'low' : 'high'; }
 function applyQuality(tier) {
   QL.tier = tier; const hi = tier === 'high';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.25));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? (COARSE ? 1.6 : 2) : 1.25));
   if (renderer.shadowMap.enabled !== hi) { renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }); }
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
   if (COMP.some((c) => c.on)) showCompanions(false);
+  setPost(hi);
   resize();
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); postSize(); }
 addEventListener('resize', resize);
 
 // ── scene flow ─────────────────────────────────────────────────────────────
@@ -1311,6 +1338,107 @@ function saveCard() {
   }, 'image/png');
 }
 
+// ── post: bloom, filmic tone curve, grade, vignette, grain (high tier only) ─
+// The scene renders into a multisampled half-float target; a short bloom chain
+// (13-tap downsample, tent upsample) adds glow to what is brighter than white, and
+// one final pass applies the Khronos PBR Neutral curve, a gentle grade, a vignette
+// and a little grain against banding. On the low tier the renderer tone-maps directly.
+const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22, vig: 0.26 };
+{
+  const gl = renderer.getContext();
+  POST.ok = !!(renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float')) && gl.getParameter(gl.MAX_SAMPLES) > 0;
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  POST.quad = new THREE.Mesh(tri); POST.quad.frustumCulled = false;
+  POST.scene = new THREE.Scene(); POST.scene.add(POST.quad); POST.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const vs = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  const flat = { vertexShader: vs, depthTest: false, depthWrite: false, toneMapped: false };
+  POST.down = new THREE.ShaderMaterial({ ...flat,
+    uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pre: { value: 0 }, thr: { value: 1.05 }, knee: { value: 0.45 } },
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float pre, thr, knee; varying vec2 vUv;
+      vec3 s(vec2 o) { return texture2D(t, vUv + o * px).rgb; }
+      void main() {
+        vec3 c = (s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.125
+               + (s(vec2(-2.0, -2.0)) + s(vec2(2.0, -2.0)) + s(vec2(-2.0, 2.0)) + s(vec2(2.0, 2.0))) * 0.03125
+               + (s(vec2(0.0, -2.0)) + s(vec2(-2.0, 0.0)) + s(vec2(2.0, 0.0)) + s(vec2(0.0, 2.0))) * 0.0625 + s(vec2(0.0)) * 0.125;
+        if (pre > 0.5) { // keep only what is brighter than white, with a soft knee
+          float br = max(c.r, max(c.g, c.b)), q = clamp(br - thr + knee, 0.0, 2.0 * knee);
+          c *= max(q * q / (4.0 * knee + 1e-4), br - thr) / max(br, 1e-4);
+        }
+        gl_FragColor = vec4(c, 1.0);
+      }` });
+  POST.up = new THREE.ShaderMaterial({ ...flat, transparent: true, blending: THREE.AdditiveBlending,
+    uniforms: { t: { value: null }, px: { value: new THREE.Vector2() } },
+    fragmentShader: `uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
+      vec3 s(vec2 o) { return texture2D(t, vUv + o * px).rgb; }
+      void main() {
+        vec3 c = s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))
+               + 2.0 * (s(vec2(0.0, -1.0)) + s(vec2(0.0, 1.0)) + s(vec2(-1.0, 0.0)) + s(vec2(1.0, 0.0))) + 4.0 * s(vec2(0.0));
+        gl_FragColor = vec4(c / 16.0, 1.0);
+      }` });
+  POST.fin = new THREE.ShaderMaterial({ ...flat,
+    uniforms: { tS: { value: null }, tB: { value: null }, bloom: { value: POST.bloom }, expo: { value: 1 }, warm: { value: 0 }, vig: { value: POST.vig }, time: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } },
+    fragmentShader: `uniform sampler2D tS, tB; uniform float bloom, expo, warm, vig, time; uniform vec2 res; varying vec2 vUv;
+      vec3 neutral(vec3 c) { // Khronos PBR Neutral
+        float x = min(c.r, min(c.g, c.b)), off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
+        float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c;
+        float d = 0.24, np = 1.0 - d * d / (p + d - 0.76); c *= np / p;
+        return mix(c, vec3(np), 1.0 - 1.0 / (0.15 * (p - np) + 1.0));
+      }
+      vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main() {
+        vec3 c = (texture2D(tS, vUv).rgb + texture2D(tB, vUv).rgb * bloom) * expo;
+        c = neutral(max(c, 0.0));
+        float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+        c = mix(vec3(l), c, 1.07);                                                      // a touch more colour
+        c += vec3(-0.010, 0.0, 0.016) * (1.0 - smoothstep(0.0, 0.4, l));                // cool shadows
+        c += vec3(0.026, 0.010, -0.018) * smoothstep(0.35, 1.0, l) * (0.5 + warm);     // warm light, warmer at dawn
+        c = srgb(clamp(c, 0.0, 1.0));
+        vec2 q = vUv - 0.5; q.x *= res.x / res.y;
+        c *= 1.0 - vig * smoothstep(0.38, 1.1, length(q));
+        c += (hash(vUv * res + fract(time) * 91.7) - 0.5) / 180.0;                     // grain, also hides banding
+        gl_FragColor = vec4(c, 1.0);
+      }` });
+}
+function postSize() {
+  if (!POST.on) return;
+  const v = renderer.getDrawingBufferSize(new THREE.Vector2()), w = Math.max(2, v.x), h = Math.max(2, v.y);
+  if (w === POST.w && h === POST.h && POST.rt) return;
+  POST.w = w; POST.h = h; POST.fin.uniforms.res.value.set(w, h);
+  const opt = { type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false };
+  if (POST.rt) POST.rt.setSize(w, h); else POST.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+  let mw = w, mh = h;
+  for (let i = 0; i < 5; i++) {
+    mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1);
+    if (POST.mips[i]) POST.mips[i].setSize(mw, mh); else POST.mips[i] = new THREE.WebGLRenderTarget(mw, mh, opt);
+  }
+}
+function setPost(on) {
+  POST.on = on && POST.ok;
+  if (!POST.on && POST.rt) { POST.rt.dispose(); POST.rt = null; for (const m of POST.mips) m.dispose(); POST.mips = []; POST.w = POST.h = 0; }
+  postSize();
+}
+function renderFrame() {
+  if (!POST.on) { renderer.render(scene, camera); return; }
+  renderer.setRenderTarget(POST.rt); renderer.render(scene, camera);
+  const q = POST.quad, ac = renderer.autoClear;
+  q.material = POST.down; let src = POST.rt.texture, sw = POST.w, sh = POST.h;
+  POST.mips.forEach((m, i) => {
+    POST.down.uniforms.t.value = src; POST.down.uniforms.px.value.set(1 / sw, 1 / sh); POST.down.uniforms.pre.value = i === 0 ? 1 : 0;
+    renderer.setRenderTarget(m); renderer.render(POST.scene, POST.cam); src = m.texture; sw = m.width; sh = m.height;
+  });
+  q.material = POST.up; renderer.autoClear = false;
+  for (let i = POST.mips.length - 1; i > 0; i--) {
+    const m = POST.mips[i]; POST.up.uniforms.t.value = m.texture; POST.up.uniforms.px.value.set(1 / m.width, 1 / m.height);
+    renderer.setRenderTarget(POST.mips[i - 1]); renderer.render(POST.scene, POST.cam);
+  }
+  renderer.autoClear = ac;
+  const u = POST.fin.uniforms; u.tS.value = POST.rt.texture; u.tB.value = POST.mips[0].texture; u.time.value = G.now; u.warm.value = G.hope;
+  q.material = POST.fin; renderer.setRenderTarget(null); renderer.render(POST.scene, POST.cam);
+}
+
 // ── per-frame simulation ───────────────────────────────────────────────────
 function constrain(px, pz) {
   const bx = P.x, bz = P.z - CFG.wz, bd = Math.hypot(bx, bz); if (bd > CFG.wr) { P.x = (bx / bd) * CFG.wr; P.z = CFG.wz + (bz / bd) * CFG.wr; }
@@ -1425,7 +1553,7 @@ function frame(t) {
   const raw = Math.min(0.05, (t - last) / 1000); last = t;
   if (G.frozen || document.hidden) return;
   if (!G.lab && !G.paused) for (let i = 0; i < TS; i++) update(raw * G.slow);
-  renderer.render(scene, camera);
+  renderFrame();
   if (SET.quality === 'auto' && QL.tier === 'high' && G.phase === 'play' && !G.paused) { QL.acc += raw; if (++QL.n >= 220) { if (QL.acc / QL.n > 1 / 26) applyQuality('low'); QL.acc = 0; QL.n = 0; } }
   if (DEBUG) { fpsN++; fpsT += raw; if (fpsT >= 0.5) { $('#fps').hidden = false; $('#fps').textContent = `${Math.round(fpsN / fpsT)} fps ${QL.tier}\n${renderer.info.render.calls} calls\n${renderer.info.render.triangles} tris\nstage ${G.stage} ${G.phase}${AUTO.on ? ' auto' : ''}`; fpsN = 0; fpsT = 0; } }
 }

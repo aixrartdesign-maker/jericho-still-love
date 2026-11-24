@@ -117,11 +117,23 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     }
   }
   const n = specs.length; W.n = n;
-  const stone = tex('stone', [0.62, 0.46]), stoneN = texLoader.load('/assets/tex/stone_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(0.62, 0.46);
-  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1, metalness: 0 });
-  wallMat.onBeforeCompile = (sh) => { // centuries of dust: darker toward the foot of the wall
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.66, 1.05, smoothstep(0.0, 9.0, vWy));');
+  const stone = tex('stone2', [1.15, 0.8]), stoneN = texLoader.load('/assets/tex/stone2_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(1.15, 0.8);
+  stoneN.anisotropy = stone.anisotropy;
+  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0 });
+  wallMat.onBeforeCompile = (sh) => { // each block its own patch of stone, chiselled edges, dark joints, dust toward the foot
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFace = uv;\n#ifdef USE_INSTANCING\nfloat hI = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);\nvec2 oI = vec2(hI, fract(hI * 31.7));\nvMapUv += oI; vNormalMapUv += oI;\n#endif')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+      .replace('#include <map_fragment>', [
+        '#include <map_fragment>',
+        'float eX = min(vFace.x, 1.0 - vFace.x), eY = min(vFace.y, 1.0 - vFace.y);',
+        'float joint = 1.0 - smoothstep(0.003, 0.013, eX) * smoothstep(0.004, 0.019, eY);',
+        'float lip = max(1.0 - smoothstep(0.013, 0.05, eX), 1.0 - smoothstep(0.019, 0.07, eY));',
+        'diffuseColor.rgb *= mix(1.0 + 0.07 * lip, 0.4, joint);',
+        'diffuseColor.rgb *= mix(0.62, 1.04, smoothstep(0.0, 9.0, vWy));',
+      ].join('\n'))
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nvec2 bev = vec2((1.0 - smoothstep(0.0, 0.05, vFace.x)) - (1.0 - smoothstep(0.0, 0.05, 1.0 - vFace.x)), (1.0 - smoothstep(0.0, 0.07, vFace.y)) - (1.0 - smoothstep(0.0, 0.07, 1.0 - vFace.y)));\nmapN.xy -= bev * 0.85;'));
   };
   wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD), wallMat, n);
   wall.frustumCulled = false; wall.castShadow = true; wall.receiveShadow = true;
@@ -136,7 +148,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     W.delay[i] = (GT - r) * 0.085 + R() * 0.5 + (Math.abs(Math.atan2(x - CFG.cx, z - CFG.cz)) / Math.PI) * 1.7;
     W.rest[i] = 0.45 * sy + R() * R() * 2.4;
     planFall(i); setBlock(i);
-    const v = 0.78 + R() * 0.2; wall.setColorAt(i, col.setRGB(v, v * 0.985, v * 0.95));
+    const v = 0.74 + R() * 0.26, w = (R() - 0.5) * 0.09; wall.setColorAt(i, col.setRGB(v * (1 + w), v, v * (1 - w * 1.4) * 0.97));
   });
   scene.add(wall);
   // battered stone base: stays after the fall, open where the gatehouse stands and where the north road leaves

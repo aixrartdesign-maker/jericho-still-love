@@ -4,14 +4,15 @@ const QL = { tier: 'high', acc: 0, n: 0 };
 function pickTier() { if (SET.quality === 'high' || SET.quality === 'low') return SET.quality; const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4; return COARSE && (mem <= 3 || cores <= 4) ? 'low' : 'high'; }
 function applyQuality(tier) {
   QL.tier = tier; const hi = tier === 'high';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.25));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, hi ? (COARSE ? 1.6 : 2) : 1.25));
   if (renderer.shadowMap.enabled !== hi) { renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }); }
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
   if (COMP.some((c) => c.on)) showCompanions(false);
+  setPost(hi);
   resize();
 }
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); postSize(); }
 addEventListener('resize', resize);
 
 // ── scene flow ─────────────────────────────────────────────────────────────

@@ -123,6 +123,7 @@ let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { $('#nogl').hidden = false; $('#title').hidden = true; throw e; }
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping; // highlights roll off instead of clipping; the post pass uses the same curve
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#lost').hidden = false; });
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, 1, 0.3, 700);
@@ -135,17 +136,29 @@ const MOOD = {
   wA1: new THREE.Color(0x3d5f6e), wA2: new THREE.Color(0x6a5a40), wB1: new THREE.Color(0x7fa2af), wB2: new THREE.Color(0xe9bd7c),
   moteA: new THREE.Color(0xc9bea6), moteB: new THREE.Color(0xfff0c4),
   ridgeFarA: new THREE.Color(0x7f8187), ridgeFarB: new THREE.Color(0xe0b48a), ridgeNearA: new THREE.Color(0x6c6c70), ridgeNearB: new THREE.Color(0xc79368),
-  dirA: new THREE.Vector3(-0.35, 0.8, 0.45).normalize(), dirB: new THREE.Vector3(-0.14, 0.3, -0.94).normalize(),
+  dirA: new THREE.Vector3(-0.62, 0.52, 0.58).normalize(), dirB: new THREE.Vector3(-0.14, 0.3, -0.94).normalize(),
 };
 const SUNDIR = MOOD.dirA.clone(), WHITE = new THREE.Color(0xffffff);
 scene.background = MOOD.bgA.clone();
 scene.fog = new THREE.FogExp2(MOOD.fogA.getHex(), 0.0105);
-const hemi = new THREE.HemisphereLight(0xbfc3cc, 0x6b655c, 1.7);
-const sun = new THREE.DirectionalLight(0xd4d7dd, 1.5);
+const hemi = new THREE.HemisphereLight(0xbfc3cc, 0x6b655c, 0.85);
+const sun = new THREE.DirectionalLight(0xd4d7dd, 2.5);
 sun.shadow.mapSize.set(2048, 2048);
 { const sc = sun.shadow.camera; sc.left = -46; sc.right = 46; sc.top = 46; sc.bottom = -46; sc.near = 1; sc.far = 260; }
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
 scene.add(hemi, sun, sun.target);
+// sky light for every material: a soft gradient dome with its sun, baked once for the grey days and once for the dawn
+const ENV = { maps: [], pick: -1 };
+function bakeEnv(zen, hor, gnd, dir, sunCol) {
+  const s = new THREE.Scene(), m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+    uniforms: { zen: { value: new THREE.Color(zen) }, hor: { value: new THREE.Color(hor) }, gnd: { value: new THREE.Color(gnd) }, sd: { value: dir.clone() }, sc: { value: new THREE.Color(sunCol) } },
+    vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 zen, hor, gnd, sd, sc; varying vec3 vD; void main() { float y = vD.y; vec3 c = y > 0.0 ? mix(hor, zen, pow(y, 0.55)) : mix(hor, gnd, pow(-y, 0.35)); float k = max(dot(vD, sd), 0.0); c += sc * (pow(k, 64.0) * 5.0 + pow(k, 5.0) * 0.4); gl_FragColor = vec4(c, 1.0); }' });
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), m));
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(s, 0); pm.dispose(); m.dispose(); return rt.texture;
+}
+ENV.maps = [bakeEnv(0x7c8494, 0xa29d95, 0x6e655a, MOOD.dirA, 0xd9dce2), bakeEnv(0x86a3c6, 0xf4c995, 0xa07d55, MOOD.dirB, 0xffc77a)];
+scene.environmentIntensity = 0.45;
 const WORLD = { mouth: [0.75, 0.45, 0.03, -0.03], citadelYaw: 0, tentYaw: 0, fireOff: [0, 0] }; // things applyMood and the frame loop reach into once built
 function applyMood(h) {
   scene.fog.color.lerpColors(MOOD.fogA, MOOD.fogB, h);
@@ -153,10 +166,11 @@ function applyMood(h) {
   scene.background.lerpColors(MOOD.bgA, MOOD.bgB, h);
   hemi.color.lerpColors(MOOD.hemiSkyA, MOOD.hemiSkyB, h);
   hemi.groundColor.lerpColors(MOOD.hemiGndA, MOOD.hemiGndB, h);
-  hemi.intensity = lerp(1.7, 2.0, h);
+  hemi.intensity = lerp(0.85, 1.1, h);
   sun.color.lerpColors(MOOD.sunA, MOOD.sunB, h);
-  sun.intensity = lerp(1.5, 2.9, h);
-  sun.shadow.intensity = lerp(0.42, 0.8, h);
+  sun.intensity = lerp(2.5, 3.6, h);
+  { const k = h < 0.5 ? 0 : 1; if (ENV.pick !== k && ENV.maps[k]) { ENV.pick = k; scene.environment = ENV.maps[k]; } }
+  sun.shadow.intensity = lerp(0.68, 0.85, h);
   SUNDIR.lerpVectors(MOOD.dirA, MOOD.dirB, h).normalize();
   if (WORLD.skyHope) {
     WORLD.skyHope.material.opacity = h; WORLD.skyFear.visible = h < 1;
@@ -178,7 +192,7 @@ function tex(name, repeat, ext = 'jpg') {
   const t = texLoader.load(`/assets/tex/${name}.${ext}`);
   t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-  t.anisotropy = 4;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   return t;
 }
 const glb = (name) => new Promise((res) => gltfLoader.load(`/assets/models/${name}.glb`, res, undefined, () => res(null)));
