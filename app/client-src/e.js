@@ -151,7 +151,7 @@ function closeWrite(text) {
   $('#write').hidden = true; G.phase = 'cine'; WORLD.stone.visible = true; WORLD.stone.userData.t = G.now; play('chime', 0.7); drum(0.5); buzz(30);
   for (let i = 7; i < 17; i++) FL.start[i] = G.now + 0.7 + (i - 7) * 0.13;
   later(1.6, () => { HERO.kneelGoal = HERO.act.Kneel ? HERO.act.Kneel.getClip().duration : 0; });
-  later(3.8, () => { G.kneel = false; setStage(6); drop('jericho:save'); const shot = snapshot(1080, 440); (document.fonts && document.fonts.load ? document.fonts.load('800 72px "JM"').catch(() => {}) : Promise.resolve()).then(() => { drawCard(shot); G.phase = 'modal'; $('#card').hidden = false; play('chime', 0.6); }); });
+  later(3.8, () => { G.kneel = false; setStage(6); drop('jericho:save'); const shot = snapshot(1080, 640); (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 72px "JM"'), document.fonts.load('500 20px "Pretendard Variable"')]).catch(() => {}) : Promise.resolve()).then(() => { drawCard(shot); G.phase = 'modal'; $('#card').hidden = false; play('chime', 0.6); }); });
 }
 function goOn() {
   $('#card').hidden = true; if (G.ended) return;
@@ -187,21 +187,26 @@ function wrap(c, text, maxW) {
 }
 function drawCard(shot) {
   const cv = $('#cardCanvas'), c = cv.getContext('2d'), w = cv.width, h = cv.height, f = G.fear || FEARS[0];
-  const serif = '"JM","Noto Serif KR","AppleMyungjo","Batang",serif', sans = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
-  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#efe6d2'); bg.addColorStop(1, '#e3d5b6'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  if (shot) { c.drawImage(shot, 0, 0, w, 440); const g = c.createLinearGradient(0, 300, 0, 442); g.addColorStop(0, 'rgba(239,230,210,0)'); g.addColorStop(1, '#eee4cf'); c.fillStyle = g; c.fillRect(0, 300, w, 142); }
-  c.strokeStyle = '#c9a24a'; c.lineWidth = 3; c.strokeRect(36, 36, w - 72, h - 72);
-  c.textAlign = 'center'; c.fillStyle = '#9a7b2f'; c.font = `600 24px ${sans}`; c.fillText(STR.cardTop, w / 2, 506);
-  c.fillStyle = '#2a241c'; c.font = `800 74px ${serif}`; c.fillText(STR.cardTitle[0], w / 2, 598); c.fillText(STR.cardTitle[1], w / 2, 686);
-  const rr = rng(f.id.length * 97 + 3);
-  for (let i = 0; i < 22; i++) { const x = 150 + rr() * (w - 300), y = 722 + rr() * 30, r = 5 + rr() * 7; c.fillStyle = rr() < 0.5 ? '#e3b857' : '#fffaf0'; for (let p = 0; p < 5; p++) { const a = (p / 5) * TAU; c.beginPath(); c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.62, 0, TAU); c.fill(); } c.fillStyle = '#c98f2b'; c.beginPath(); c.arc(x, y, r * 0.45, 0, TAU); c.fill(); }
-  c.fillStyle = '#7a756f'; c.font = `500 30px ${sans}`; c.fillText(STR.cardMine, w / 2, 812);
-  c.fillStyle = '#2a241c'; c.font = `800 96px ${serif}`; c.fillText(f.label, w / 2, 912);
-  c.fillStyle = '#2a241c'; c.font = `400 38px ${serif}`; let y = 990; for (const ln of wrap(c, f.msg, w - 220)) { c.fillText(ln, w / 2, y); y += 54; }
-  c.fillStyle = '#9a7b2f'; c.font = `500 28px ${sans}`; c.fillText(f.ref, w / 2, y); y += 58;
-  if (G.note) { c.fillStyle = '#4a4238'; c.font = `500 31px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 240).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 44; } }
-  c.fillStyle = '#2a241c'; c.font = `800 29px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 118);
-  c.fillStyle = '#6b655c'; c.font = `500 24px ${sans}`; c.fillText(STR.cardWho, w / 2, h - 72);
+  const serif = '"JM","Noto Serif KR","AppleMyungjo","Batang",serif', sans = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  const spaced = (t, x, y, sp) => { const ws = [...t].map((ch) => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let cx = x - tot / 2; c.textAlign = 'left'; [...t].forEach((ch, i) => { c.fillText(ch, cx, y); cx += ws[i] + sp; }); c.textAlign = 'center'; };
+  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f4ecdc'); bg.addColorStop(1, '#eadfc8'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const gr = rng(7); for (let i = 0; i < 9000; i++) { c.fillStyle = gr() < 0.5 ? 'rgba(90,70,40,.035)' : 'rgba(255,255,255,.06)'; c.fillRect(gr() * w, gr() * h, 1.6, 1.6); } // paper tooth
+  const PH = 640; if (shot) { const sh = shot.height * (w / shot.width); c.drawImage(shot, 0, 0, w, Math.max(PH, sh)); }
+  else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, '#d8b98a'); g0.addColorStop(1, '#efe3cb'); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
+  const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); fade.addColorStop(0, 'rgba(244,236,220,0)'); fade.addColorStop(0.7, 'rgba(244,236,220,.82)'); fade.addColorStop(1, '#f2e9d7'); c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
+  c.strokeStyle = 'rgba(176,138,60,.42)'; c.lineWidth = 1.5; c.strokeRect(30, 30, w - 60, h - 60);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#9a7b2f'; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
+  c.fillStyle = '#3a3126'; c.font = `400 40px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 728);
+  const flower = (x, y, r) => { c.fillStyle = '#e8c36a'; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, r * 0.5, a, 0, TAU); c.fill(); } c.fillStyle = '#b9812a'; c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill(); };
+  flower(w / 2, 786, 9); c.fillStyle = 'rgba(176,138,60,.5)'; c.fillRect(w / 2 - 96, 785, 64, 1.5); c.fillRect(w / 2 + 32, 785, 64, 1.5);
+  c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 852, 3);
+  c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 980);
+  c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1062; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
+  c.fillStyle = '#a5823a'; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
+  if (G.note) { c.fillStyle = '#5a5045'; c.font = `400 27px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 260).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 40; } }
+  c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 104);
+  c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 66, 1.5);
 }
 function saveCard() {
   $('#cardCanvas').toBlob(async (blob) => {
