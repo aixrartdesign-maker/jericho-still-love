@@ -66,6 +66,47 @@ function updateBloom(im, D) {
   for (let i = 0; i < D.n; i++) { if (D.done[i]) continue; const t = (G.now - D.start[i]) / 1.5; if (!(t > 0)) continue; writeBloom(im, D, i, t >= 1 ? 1 : easeOutBack(t)); if (t >= 1) D.done[i] = 1; dirty = true; }
   if (dirty) im.instanceMatrix.needsUpdate = true;
 }
+const BUSH_TINT = [[1, 1, 1], [0.86, 0.93, 0.74], [0.9, 0.9, 0.86], [1.06, 0.9, 0.76], [1.1, 1.06, 0.94], [0.78, 0.8, 0.66]]; // straw, olive, sage, rust, bleached, shade
+function putBushes(im, list, kind) { // grow each spot into a clump: one plant of its own height and spread, smaller ones leaning in around it
+  if (!im) return; const rows = [];
+  for (const [x, z, ry, s0] of list) {
+    const s = kind ? s0 : s0 * (0.75 + R2() * R2() * 1.6); // a few grown into real thickets
+    const n = kind ? 1 + (R2() < 0.35) : 1 + ((R2() * 3) | 0);
+    for (let k = 0; k < n && rows.length < im.count; k++) {
+      const a = R2() * TAU, d = k ? 0.4 + R2() * 0.9 * s : 0, ks = k ? 0.45 + R2() * 0.4 : 1, wide = 0.65 + R2() * 0.8;
+      rows.push([x + Math.sin(a) * d, z + Math.cos(a) * d, ry + R2() * TAU, s * ks * wide * (R2() < 0.5 ? -1 : 1), s * ks * (0.55 + R2() * 0.85), (R2() - 0.5) * 0.24, (R2() - 0.5) * 0.24]);
+    }
+  }
+  const c = new THREE.Color();
+  for (let i = 0; i < im.count; i++) {
+    const p = rows[i];
+    if (p) { dummy.position.set(p[0], groundY(p[0], p[1]) - 0.04, p[1]); dummy.rotation.set(p[5], p[2], p[6]); dummy.scale.set(p[3], p[4], Math.abs(p[3])); }
+    else { dummy.position.set(0, -50, 0); dummy.scale.setScalar(0.0001); }
+    dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+    const t = BUSH_TINT[(R2() * BUSH_TINT.length) | 0], g = 0.82 + R2() * 0.3; im.setColorAt(i, c.setRGB(t[0] * g, t[1] * g, t[2] * g));
+  }
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
+}
+function makePebbles() { // grit and stones of every size: most a thumbnail, a few a fist, now and then one you would step around
+  const geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshStandardMaterial({ map: tex('stone2', [0.35, 0.35]), roughness: 0.95, metalness: 0, flatShading: true });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE).replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ float h = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453); vec3 q = transformed * 1.3 + h * 37.0; transformed *= 0.7 + 0.6 * vnoise(q); transformed.y *= 0.5 + 0.25 * fract(h * 7.0); }\n#endif');
+  };
+  const N = CFG.n.pebbles, big = Math.round(N[0] * 0.09), BIG = [big, Math.round(big * 0.6)], SMALL = [N[0] - big, N[1] - BIG[1]];
+  const meshes = [[BIG, true], [SMALL, false]].map(([cnt, sh]) => { const im = new THREE.InstancedMesh(geo, mat, cnt[0]); im.castShadow = sh; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); DENS.push({ im, hi: cnt[0], lo: cnt[1] }); return im; });
+  const c = new THREE.Color(), cols = [[0.86, 0.8, 0.68], [0.72, 0.68, 0.62], [0.8, 0.7, 0.56], [0.6, 0.55, 0.5], [0.92, 0.88, 0.8]];
+  meshes.forEach((im, m) => {
+    for (let i = 0; i < im.count; i++) {
+      let x, z, guard = 0;
+      do { const a = R2() * TAU, r = R2() < 0.55 ? CFG.wallR - 8 + R2() * (CFG.beaconR - CFG.wallR + 26) : 3 + R2() * 112; x = CFG.cx + Math.sin(a) * r; z = CFG.cz + Math.cos(a) * r; }
+      while (guard++ < 30 && (Math.hypot(x, z - CFG.wz) > CFG.wr - 3 || groundY(x, z) < RIV.level + 0.15));
+      const s = m === 0 ? 0.24 + R2() * R2() * 0.55 : 0.05 + Math.pow(R2(), 2.0) * 0.22;
+      dummy.position.set(x, groundY(x, z) - s * 0.18, z); dummy.rotation.set((R2() - 0.5) * 0.5, R2() * TAU, (R2() - 0.5) * 0.5); dummy.scale.set(s * (0.8 + R2() * 0.5), s, s * (0.8 + R2() * 0.5)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+      const k = cols[(R2() * cols.length) | 0], g = 0.8 + R2() * 0.3; im.setColorAt(i, c.setRGB(k[0] * g, k[1] * g, k[2] * g));
+    }
+    im.instanceMatrix.needsUpdate = true;
+  });
+}
 function layoutScenery() {
   const awayFromCamp = (x, z) => !(Math.abs(x) < 26 && z > 70);
   const ring = (r) => { const a = R() * TAU; return [CFG.cx + Math.sin(a) * r, CFG.cz + Math.cos(a) * r]; };
@@ -105,9 +146,11 @@ function layoutScenery() {
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
-  put(M.grass, grass);
+  putBushes(M.grass, grass, 0);
   const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; reeds.push([s * (4.9 + R() * R() * 80), north ? CFG.riverZ0 - 0.2 - R() * 1.2 : CFG.riverZ1 + 0.2 + R() * 1.2, R() * TAU, 0.8 + R() * 0.7, 0]); }
   put(M.reeds, reeds);
+  putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]), 1);
+  makePebbles();
 }
 
 // ── guidance: flowing chevrons on the ground toward the next light ────────

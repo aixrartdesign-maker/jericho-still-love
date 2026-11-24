@@ -22,7 +22,11 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 function lerpAngle(a, b, t) { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + d * t; }
 function easeOutBack(t) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const R = rng(20261207);
+const R = rng(20261207), R2 = rng(5871); // R2: shape and colour variation only, so the layout drawn from R stays put
+const GLSL_NOISE = `float h31(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vnoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 const load = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const drop = (k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } };
@@ -105,7 +109,7 @@ const CFG = {
   riverZ0: 50, riverZ1: 66, pathHalf: 3.4, startZ: 84, blowSeconds: 1.3, gravity: -18,
   camDist: 6.8, camPitch: 0.3, endZ: -92,
   // instance counts: [high, low]
-  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [170, 80], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
+  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [260, 120], shrub: [80, 36], pebbles: [3200, 1000], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
 };
 
 // ── state ──────────────────────────────────────────────────────────────────
@@ -359,11 +363,25 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   const n = specs.length; W.n = n;
   const stone = tex('stone2', [1.15, 0.8]), stoneN = texLoader.load('/assets/tex/stone2_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(1.15, 0.8);
   stoneN.anisotropy = stone.anisotropy;
-  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0 });
+  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0, flatShading: true });
+  const HS = `vec3(${((bw + 0.05) / 2).toFixed(3)}, ${(CFG.blockH / 2).toFixed(3)}, ${(BD / 2).toFixed(3)})`;
   wallMat.onBeforeCompile = (sh) => { // each block its own patch of stone, chiselled edges, dark joints, dust toward the foot
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;\n' + GLSL_NOISE)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFace = uv;\n#ifdef USE_INSTANCING\nfloat hI = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);\nvec2 oI = vec2(hI, fract(hI * 31.7));\nvMapUv += oI; vNormalMapUv += oI;\n#endif')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + `
+#ifdef USE_INSTANCING
+{ // hand-dressed field stone: every block its own outline, rounded toward the faces, the wall's core left solid
+  vec3 hs = HSV, c = transformed / hs, a = abs(c), sd = vec3(hI * 17.0, fract(hI * 3.7) * 29.0, fract(hI * 9.1) * 41.0);
+  float face = smoothstep(0.35, 1.0, a.z);
+  float corner = face * (a.x * a.y + 0.45 * (a.x + a.y));
+  transformed.xy *= 1.0 - corner * (0.045 + 0.05 * fract(hI * 7.3));
+  transformed.z *= 1.0 - a.x * a.y * (0.03 + 0.04 * fract(hI * 5.9));
+  vec3 q = transformed * 0.85 + sd;
+  vec3 nz = vec3(vnoise(q), vnoise(q + 7.1), vnoise(q * 1.9 + 13.3)) - 0.5;
+  transformed += nz * vec3(0.32, 0.24, 0.22) * (0.25 + 0.75 * face);
+  transformed.x *= 1.0 + (fract(hI * 3.1) - 0.5) * 0.14 * c.y * face;
+}
+#endif`.replace('HSV', HS) + '\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
       .replace('#include <map_fragment>', [
         '#include <map_fragment>',
@@ -375,20 +393,25 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
       ].join('\n'))
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nvec2 bev = vec2((1.0 - smoothstep(0.0, 0.05, vFace.x)) - (1.0 - smoothstep(0.0, 0.05, 1.0 - vFace.x)), (1.0 - smoothstep(0.0, 0.07, vFace.y)) - (1.0 - smoothstep(0.0, 0.07, 1.0 - vFace.y)));\nmapN.xy -= bev * 0.85;'));
   };
-  wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD), wallMat, n);
+  wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD, 5, 3, 3), wallMat, n);
   wall.frustumCulled = false; wall.castShadow = true; wall.receiveShadow = true;
   for (const k of ['px', 'py', 'pz', 'vx', 'vy', 'vz', 'rx', 'ry', 'rz', 'ax', 'ay', 'az', 'sx', 'sy', 'sz', 'delay', 'rest', 'lx', 'lz']) W[k] = new Float32Array(n);
   W.state = new Uint8Array(n);
-  const col = new THREE.Color();
+  const col = new THREE.Color(), MUD = new THREE.Color();
+  const STONES = [[0.9, 0.84, 0.72], [0.84, 0.76, 0.62], [0.93, 0.88, 0.78], [0.76, 0.72, 0.66], [0.86, 0.72, 0.55], [0.66, 0.6, 0.52], [0.74, 0.62, 0.5]]; // limestone, honey, chalk, grey, ochre, weathered, iron-stained
   specs.forEach(([x, z, ry, r, sx, sy, sz, ox, oz, spd], i) => {
     W.px[i] = x; W.pz[i] = z; W.ry[i] = ry; W.sx[i] = sx; W.sy[i] = sy; W.sz[i] = sz; W.py[i] = r * CFG.blockH + (CFG.blockH * sy) / 2;
+    W.sx[i] *= 0.99 + R2() * 0.2; W.sy[i] *= 0.97 + R2() * 0.14; W.sz[i] *= 0.92 + R2() * 0.18; // no two stones cut alike
+    W.rx[i] = (R2() - 0.5) * 0.05; W.rz[i] = (R2() - 0.5) * 0.06; W.ry[i] += (R2() - 0.5) * 0.06; W.py[i] += (R2() - 0.5) * 0.12;
     const sp = (1.2 + R() * spd) * (R() < 0.7 ? 1 : -0.55);
     W.vx[i] = ox * sp + (R() - 0.5) * 2; W.vz[i] = oz * sp + (R() - 0.5) * 2; W.vy[i] = R() * 3.5;
     W.ax[i] = (R() - 0.5) * 4; W.ay[i] = (R() - 0.5) * 2; W.az[i] = (R() - 0.5) * 4;
     W.delay[i] = (GT - r) * 0.085 + R() * 0.5 + (Math.abs(Math.atan2(x - CFG.cx, z - CFG.cz)) / Math.PI) * 1.7;
     W.rest[i] = 0.45 * sy + R() * R() * 2.4;
     planFall(i); setBlock(i);
-    const v = 0.74 + R() * 0.26, w = (R() - 0.5) * 0.09; wall.setColorAt(i, col.setRGB(v * (1 + w), v, v * (1 - w * 1.4) * 0.97));
+    const v = 0.74 + R() * 0.26, w = (R() - 0.5) * 0.09; R2();
+    const pc = STONES[Math.min(STONES.length - 1, (R2() * R2() * STONES.length * 1.6) | 0)], g = 0.84 + R2() * 0.26, mud = r >= ROWS - 3 && sz > 0.9 ? 0.55 : 0; // the upper courses carry the mud-brick of the Bronze Age town
+    col.setRGB(pc[0] * g, pc[1] * g, pc[2] * g).lerp(MUD.setRGB(0.86 * g, 0.66 * g, 0.5 * g), mud * (0.6 + R2() * 0.4)); col.multiplyScalar(v / 0.87); col.r *= 1 + w; col.b *= 1 - w * 1.4; wall.setColorAt(i, col);
   });
   scene.add(wall);
   // battered stone base: stays after the fall, open where the gatehouse stands and where the north road leaves
@@ -447,11 +470,51 @@ function drawWord(label) {
 
 // ── beacon (the light the player follows) ─────────────────────────────────
 const beacon = new THREE.Group(); beacon.visible = false; scene.add(beacon);
-{
-  const alpha = canvasTex(8, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#000'); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 70, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe3a3, alphaMap: alpha, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
-  beam.position.y = 35; beacon.add(beam); beacon.userData.beam = beam;
-  const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.75, 48), new THREE.MeshBasicMaterial({ color: 0xffd97a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+{ // a column of light that breathes: soft core, a wider haze, motes rising with their own after-glow, ripples on the ground
+  const H = 64, U = { t: { value: 0 } }; beacon.userData.U = U; beacon.userData.ops = [];
+  const beamShader = (r0, r1, sharp, op, col) => {
+    const u = { t: U.t, op: { value: op }, sharp: { value: sharp }, col: { value: new THREE.Color(col) } }; beacon.userData.ops.push({ u: u.op, base: op });
+    const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+      vertexShader: ['uniform float t;', 'varying vec3 vN; varying vec3 vV; varying float vY; varying float vA;', 'void main() {',
+        '  vec3 p = position; float y = clamp(p.y / ' + H.toFixed(1) + ' + 0.5, 0.0, 1.0); vY = y; vA = uv.x * 6.2831853;',
+        '  p.xz *= (1.0 + 1.6 * pow(y, 1.3)) * (1.0 + 0.16 * sin(y * 31.0 - t * 1.6) + 0.12 * sin(uv.x * 12.566 + y * 17.0 + t));',
+        '  p.x += sin(t * 0.6 + y * 3.1) * y * y * 2.2; p.z += cos(t * 0.47 + y * 2.3) * y * y * 1.8;',
+        '  vec4 mv = modelViewMatrix * vec4(p, 1.0); vV = mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }'].join('\n'),
+      fragmentShader: ['uniform float t; uniform float op; uniform float sharp; uniform vec3 col;', 'varying vec3 vN; varying vec3 vV; varying float vY; varying float vA;', GLSL_NOISE, 'void main() {',
+        '  float f = abs(dot(normalize(vN), normalize(-vV))); float core = pow(f, sharp);',
+        '  float vert = smoothstep(0.0, 0.05, vY) * pow(1.0 - vY, 1.7) + exp(-vY * 18.0) * 0.9;',
+        '  float n = vnoise(vec3(cos(vA) * 2.0, sin(vA) * 2.0, vY * 9.0 - t * 0.8)) * 0.7 + vnoise(vec3(cos(vA) * 5.0, sin(vA) * 5.0, vY * 23.0 - t * 1.7)) * 0.3;',
+        '  float a = op * core * vert * (0.55 + 0.9 * n);',
+        '  gl_FragColor = vec4(col * (1.0 + exp(-vY * 10.0) * 0.6), a);', '  #include <tonemapping_fragment>', '  #include <colorspace_fragment>', '}'].join('\n') });
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, H, 32, 24, true), m); b.position.y = H / 2 - 0.4; b.frustumCulled = false; beacon.add(b); return b;
+  };
+  beacon.userData.beam = beamShader(0.6, 0.42, 1.7, 0.62, 0xfff0c8);
+  beamShader(1.6, 1.2, 1.2, 0.3, 0xffd98f);
+  beamShader(3.4, 2.6, 1.0, 0.14, 0xffc773);
+  const glowTex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,246,220,1)'); g.addColorStop(0.18, 'rgba(255,226,160,.7)'); g.addColorStop(0.5, 'rgba(255,190,100,.18)'); g.addColorStop(1, 'rgba(255,160,60,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0.8 }));
+  glow.position.y = 1.4; glow.scale.setScalar(7); beacon.add(glow); beacon.userData.glow = glow; beacon.userData.ops.push({ u: glow.material, base: 0.8, key: 'opacity' });
+  const MN = 70, seed = new Float32Array(MN * 3); for (let i = 0; i < MN * 3; i++) seed[i] = R2();
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(MN * 3), 3)); mg.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 3));
+  const mu = { t: U.t, op: { value: 1 }, px: { value: Math.min(devicePixelRatio || 1, 2) } }; beacon.userData.ops.push({ u: mu.op, base: 1 });
+  const motes = new THREE.Points(mg, new THREE.ShaderMaterial({ uniforms: mu, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    vertexShader: ['uniform float t; uniform float px; attribute vec3 seed; varying float vA;', 'void main() {',
+      '  float ph = fract(seed.x + t * (0.035 + 0.05 * seed.y)); float y = ph * 30.0 + 0.3;',
+      '  float ang = seed.z * 6.2831853 + t * (0.4 + seed.y * 0.5) + y * 0.12; float r = 0.35 + seed.y * 1.6 + y * 0.05;',
+      '  vec4 mv = modelViewMatrix * vec4(cos(ang) * r, y, sin(ang) * r, 1.0); gl_Position = projectionMatrix * mv;',
+      '  vA = sin(ph * 3.14159) * (0.5 + 0.5 * seed.x); gl_PointSize = px * (70.0 + 60.0 * seed.z) / max(-mv.z, 1.0); }'].join('\n'),
+    fragmentShader: ['uniform float op; varying float vA;', 'void main() {', '  vec2 q = gl_PointCoord * 2.0 - 1.0; float u = gl_PointCoord.y;',
+      '  float tail = exp(-q.x * q.x * 55.0) * smoothstep(0.08, 0.22, u) * exp(-(u - 0.22) * 3.2);',
+      '  float head = exp(-(q.x * q.x + (u - 0.2) * (u - 0.2) * 4.0) * 26.0);',
+      '  float a = (tail * 0.55 + head) * vA * op; if (a < 0.003) discard;', '  gl_FragColor = vec4(1.0, 0.9, 0.68, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
+  motes.frustumCulled = false; beacon.add(motes);
+  const ru = { t: U.t, op: { value: 0.9 } }; beacon.userData.ops.push({ u: ru.op, base: 0.9 });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShaderMaterial({ uniforms: ru, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+    vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: ['uniform float t; uniform float op; varying vec2 vU;', 'void main() {', '  float r = length(vU - 0.5) * 12.0;',
+      '  float a = exp(-pow((r - 2.5) / 0.32, 2.0)) * 0.75 + exp(-r * r * 0.22) * 0.35;',
+      '  for (int k = 0; k < 3; k++) { float f = fract(t * 0.28 + float(k) / 3.0); a += exp(-pow((r - (2.3 + f * 3.4)) / (0.2 + f * 0.35), 2.0)) * (1.0 - f) * (1.0 - f) * 0.55; }',
+      '  a *= op * smoothstep(6.0, 5.0, r); gl_FragColor = vec4(1.0, 0.86, 0.55, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.32; beacon.add(ring); beacon.userData.ring = ring;
 }
 const beaconPos = (i) => { const a = (i * TAU) / 7; return { x: CFG.cx + Math.sin(a) * CFG.beaconR, z: CFG.cz + Math.cos(a) * CFG.beaconR }; };
@@ -610,6 +673,47 @@ function updateBloom(im, D) {
   for (let i = 0; i < D.n; i++) { if (D.done[i]) continue; const t = (G.now - D.start[i]) / 1.5; if (!(t > 0)) continue; writeBloom(im, D, i, t >= 1 ? 1 : easeOutBack(t)); if (t >= 1) D.done[i] = 1; dirty = true; }
   if (dirty) im.instanceMatrix.needsUpdate = true;
 }
+const BUSH_TINT = [[1, 1, 1], [0.86, 0.93, 0.74], [0.9, 0.9, 0.86], [1.06, 0.9, 0.76], [1.1, 1.06, 0.94], [0.78, 0.8, 0.66]]; // straw, olive, sage, rust, bleached, shade
+function putBushes(im, list, kind) { // grow each spot into a clump: one plant of its own height and spread, smaller ones leaning in around it
+  if (!im) return; const rows = [];
+  for (const [x, z, ry, s0] of list) {
+    const s = kind ? s0 : s0 * (0.75 + R2() * R2() * 1.6); // a few grown into real thickets
+    const n = kind ? 1 + (R2() < 0.35) : 1 + ((R2() * 3) | 0);
+    for (let k = 0; k < n && rows.length < im.count; k++) {
+      const a = R2() * TAU, d = k ? 0.4 + R2() * 0.9 * s : 0, ks = k ? 0.45 + R2() * 0.4 : 1, wide = 0.65 + R2() * 0.8;
+      rows.push([x + Math.sin(a) * d, z + Math.cos(a) * d, ry + R2() * TAU, s * ks * wide * (R2() < 0.5 ? -1 : 1), s * ks * (0.55 + R2() * 0.85), (R2() - 0.5) * 0.24, (R2() - 0.5) * 0.24]);
+    }
+  }
+  const c = new THREE.Color();
+  for (let i = 0; i < im.count; i++) {
+    const p = rows[i];
+    if (p) { dummy.position.set(p[0], groundY(p[0], p[1]) - 0.04, p[1]); dummy.rotation.set(p[5], p[2], p[6]); dummy.scale.set(p[3], p[4], Math.abs(p[3])); }
+    else { dummy.position.set(0, -50, 0); dummy.scale.setScalar(0.0001); }
+    dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+    const t = BUSH_TINT[(R2() * BUSH_TINT.length) | 0], g = 0.82 + R2() * 0.3; im.setColorAt(i, c.setRGB(t[0] * g, t[1] * g, t[2] * g));
+  }
+  im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
+}
+function makePebbles() { // grit and stones of every size: most a thumbnail, a few a fist, now and then one you would step around
+  const geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshStandardMaterial({ map: tex('stone2', [0.35, 0.35]), roughness: 0.95, metalness: 0, flatShading: true });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_NOISE).replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ float h = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453); vec3 q = transformed * 1.3 + h * 37.0; transformed *= 0.7 + 0.6 * vnoise(q); transformed.y *= 0.5 + 0.25 * fract(h * 7.0); }\n#endif');
+  };
+  const N = CFG.n.pebbles, big = Math.round(N[0] * 0.09), BIG = [big, Math.round(big * 0.6)], SMALL = [N[0] - big, N[1] - BIG[1]];
+  const meshes = [[BIG, true], [SMALL, false]].map(([cnt, sh]) => { const im = new THREE.InstancedMesh(geo, mat, cnt[0]); im.castShadow = sh; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); DENS.push({ im, hi: cnt[0], lo: cnt[1] }); return im; });
+  const c = new THREE.Color(), cols = [[0.86, 0.8, 0.68], [0.72, 0.68, 0.62], [0.8, 0.7, 0.56], [0.6, 0.55, 0.5], [0.92, 0.88, 0.8]];
+  meshes.forEach((im, m) => {
+    for (let i = 0; i < im.count; i++) {
+      let x, z, guard = 0;
+      do { const a = R2() * TAU, r = R2() < 0.55 ? CFG.wallR - 8 + R2() * (CFG.beaconR - CFG.wallR + 26) : 3 + R2() * 112; x = CFG.cx + Math.sin(a) * r; z = CFG.cz + Math.cos(a) * r; }
+      while (guard++ < 30 && (Math.hypot(x, z - CFG.wz) > CFG.wr - 3 || groundY(x, z) < RIV.level + 0.15));
+      const s = m === 0 ? 0.24 + R2() * R2() * 0.55 : 0.05 + Math.pow(R2(), 2.0) * 0.22;
+      dummy.position.set(x, groundY(x, z) - s * 0.18, z); dummy.rotation.set((R2() - 0.5) * 0.5, R2() * TAU, (R2() - 0.5) * 0.5); dummy.scale.set(s * (0.8 + R2() * 0.5), s, s * (0.8 + R2() * 0.5)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+      const k = cols[(R2() * cols.length) | 0], g = 0.8 + R2() * 0.3; im.setColorAt(i, c.setRGB(k[0] * g, k[1] * g, k[2] * g));
+    }
+    im.instanceMatrix.needsUpdate = true;
+  });
+}
 function layoutScenery() {
   const awayFromCamp = (x, z) => !(Math.abs(x) < 26 && z > 70);
   const ring = (r) => { const a = R() * TAU; return [CFG.cx + Math.sin(a) * r, CFG.cz + Math.cos(a) * r]; };
@@ -649,9 +753,11 @@ function layoutScenery() {
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
-  put(M.grass, grass);
+  putBushes(M.grass, grass, 0);
   const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; reeds.push([s * (4.9 + R() * R() * 80), north ? CFG.riverZ0 - 0.2 - R() * 1.2 : CFG.riverZ1 + 0.2 + R() * 1.2, R() * TAU, 0.8 + R() * 0.7, 0]); }
   put(M.reeds, reeds);
+  putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]), 1);
+  makePebbles();
 }
 
 // ── guidance: flowing chevrons on the ground toward the next light ────────
@@ -1537,7 +1643,8 @@ function update(dt) {
   if (G.hope < 1 && G.now > G.hopeStart) { G.hope = Math.min(1, (G.now - G.hopeStart) / 8); applyMood(smooth(G.hope)); }
   if (subsOff && G.now > subsOff) { subsEl.classList.remove('on'); $('#subBand').classList.remove('on'); subsOff = 0; }
   const pulse = 1 + Math.sin(G.now * 3) * 0.08; beacon.userData.ring.scale.set(pulse, pulse, 1);
-  if (G.target) beacon.userData.beam.material.opacity = 0.42 * clamp((Math.hypot(G.target.x - P.x, G.target.z - P.z) - 3) / 14, 0.14, 1);
+  beacon.userData.U.t.value = G.now; beacon.userData.glow.scale.setScalar(7 * (1 + Math.sin(G.now * 1.7) * 0.06 + Math.sin(G.now * 4.3) * 0.03));
+  if (G.target) { const k = clamp((Math.hypot(G.target.x - P.x, G.target.z - P.z) - 3) / 14, 0.14, 1); for (const o of beacon.userData.ops) { if (o.key) o.u[o.key] = o.base * (0.55 + 0.45 * k); else o.u.value = o.base * (o.base > 0.9 ? k : 0.5 + 0.5 * k); } }
   updateCamera(dt);
   sun.target.position.set(P.x, 0, P.z - 4); sun.position.copy(sun.target.position).addScaledVector(SUNDIR, 130);
   if (SND.ctx) {
@@ -1615,7 +1722,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.flower = billboards('flower', CFG.n.flowers, 1.2, 0.714, 1.06); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
-  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
+  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
   layoutScenery();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);
