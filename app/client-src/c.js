@@ -111,13 +111,13 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
 const ANIMALS = [];
 function layoutAnimals() {
   const herds = [ // centre, radius
-    { x: -34, z: 88, r: 7, sheep: 6, goat: 3, dog: 1 }, { x: 37, z: 95, r: 6, sheep: 5, goat: 3, dog: 1 }, { x: 58, z: -8, r: 6.5, sheep: 5, goat: 3, dog: 1 }];
+    { x: -14, z: 75, r: 4.5, sheep: 4, goat: 2, dog: 1 }, { x: 15, z: 30, r: 5, sheep: 5, goat: 3, dog: 1 },
+    { x: CFG.cx + Math.sin(1.25) * 57, z: CFG.cz + Math.cos(1.25) * 57, r: 4.5, sheep: 4, goat: 2, dog: 1 }, { x: CFG.cx + Math.sin(-2.1) * 57, z: CFG.cz + Math.cos(-2.1) * 57, r: 4.5, sheep: 3, goat: 2, dog: 1 }];
   const rows = { sheep: [], goat: [], donkey: [], ox: [], dog: [] };
   const spot = (cx, cz, r) => { for (let k = 0; k < 20; k++) { const a = R2() * TAU, d = Math.sqrt(R2()) * r, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d; if (!COL.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 0.9) && ![...rows.sheep, ...rows.goat].some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.3)) return [x, z]; } return [cx + (R2() - 0.5) * r, cz + (R2() - 0.5) * r]; };
   for (const h of herds) for (const kind of ['sheep', 'goat', 'dog']) for (let i = 0; i < h[kind]; i++) { const [x, z] = kind === 'dog' ? [h.x + h.r + 1.2, h.z + (R2() - 0.5) * 3] : spot(h.x, h.z, h.r); rows[kind].push([x, z, R2() * TAU, 0.85 + R2() * 0.3]); }
-  for (const [x, z] of [[-18, 86.5], [22.5, 93], [-9.5, 108.5]]) rows.donkey.push([x, z, R2() * TAU, 0.92 + R2() * 0.16]);
-  for (const [x, z] of [[29, 79.5], [32.5, 83], [-27, 105]]) rows.ox.push([x, z, R2() * TAU, 0.9 + R2() * 0.2]);
-  rows.dog.push([4.2, 93.5, R2() * TAU, 0.95]);
+  for (const [x, z] of [[9.5, 79], [-11, 42], [-9.5, 108.5]]) rows.donkey.push([x, z, R2() * TAU, 0.92 + R2() * 0.16]);
+  for (const [x, z] of [[12, 71], [-16, 24], [29, 79.5]]) rows.ox.push([x, z, R2() * TAU, 0.9 + R2() * 0.2]);
   const tint = new THREE.Color();
   for (const kind in rows) {
     const im = M[kind]; if (!im) continue;

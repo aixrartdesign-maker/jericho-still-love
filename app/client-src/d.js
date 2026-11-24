@@ -12,6 +12,8 @@ function decode(n) {
 function startAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC || SND.ctx) return;
   try { SND.ctx = new AC(); } catch { return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older browsers */ }
+  try { const el = new Audio('/assets/audio/silence.mp3'); el.loop = true; el.setAttribute('playsinline', ''); el.play().catch(() => {}); SND.keep = el; } catch { /* ignore */ }
   const c = SND.ctx, bus = (to) => { const g = c.createGain(); g.connect(to); return g; };
   SND.master = bus(c.destination); SND.master.gain.value = SET.sound ? 0.9 : 0;
   SND.music = bus(SND.master); SND.sfx = bus(SND.master); SND.vo = bus(SND.master); SND.vo.gain.value = 1.15;
@@ -107,7 +109,7 @@ canvas.addEventListener('pointermove', (e) => {
 const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
-  const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 450 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 14; TAP.id = null;
+  const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
   pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
@@ -152,10 +154,13 @@ const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubb
   c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
 });
 function npcBubbles(dt) {
+  const say = $('#npcSay'), c = NPC.cur; let show = false;
+  if (c && G.now < NPC.until && G.phase === 'play') { V1.set(c.x, (c.y || 0) + 2.05, c.z).project(camera); if (V1.z < 1 && Math.abs(V1.x) < 1.1 && Math.abs(V1.y) < 1.1) { show = true; say.style.left = clamp((V1.x * 0.5 + 0.5) * innerWidth, 150, innerWidth - 150) + 'px'; say.style.top = Math.max(90, (-V1.y * 0.5 + 0.5) * innerHeight) + 'px'; } }
+  say.classList.toggle('on', show);
   for (const c of COMP) {
     if (!c.on) continue;
     if (!c.bub) { c.bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: BUBBLE, transparent: true, depthWrite: false, opacity: 0, fog: false })); c.bub.scale.setScalar(0.42); c.holder.add(c.bub); }
-    const near = G.phase === 'play' && c.talk < G.now && Math.hypot(c.x - P.x, c.z - P.z) < 10;
+    const near = G.phase === 'play' && c.talk < G.now && Math.hypot(c.x - P.x, c.z - P.z) < 12;
     c.bub.material.opacity = damp(c.bub.material.opacity, near ? 0.9 : 0, 5, dt); c.bub.visible = c.bub.material.opacity > 0.02;
     c.bub.position.y = 2.02 + Math.sin(G.now * 2.2 + c.lag) * 0.04;
   }
@@ -165,11 +170,10 @@ function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collap
 function npcTalk(c) {
   const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
-  c.talk = G.now + 4.5; buzz(8);
-  subsEl.innerHTML = ''; const who = document.createElement('small'); who.className = 'who'; who.textContent = STR.npcName[role] || ''; subsEl.append(who, document.createTextNode(line));
-  subsEl.classList.add('on'); $('#subBand').classList.add('on'); subsOff = G.now + 4.5;
+  c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
+  const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName[role] || ''; el.append(who, document.createTextNode(line));
   if (!SND.ctx || !SET.voice) return;
-  const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; subsOff = G.now + b.duration + 1.4; fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
+  const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
   fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
 }
