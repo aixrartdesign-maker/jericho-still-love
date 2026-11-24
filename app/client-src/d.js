@@ -134,16 +134,31 @@ function jump() {
   if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
   P.jv = CFG.jumpV; buzz(12);
 }
-function hitNpc(sx, sy) { // is this tap on one of the companions?
-  if (G.phase !== 'play') return null; let best = null, bd = Math.max(46, Math.min(innerWidth, innerHeight) * 0.07);
+function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
+  if (G.phase !== 'play' && G.phase !== 'beat') return null; let best = null, bd = Infinity;
   for (const c of COMP) {
-    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 32) continue;
-    for (const hy of [0.5, 1.0, 1.5]) {
-      V1.set(c.x, (c.y || 0) + hy, c.z).project(camera); if (V1.z > 1 || V1.z < -1) continue;
-      const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = c; }
-    }
+    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 40) continue;
+    V1.set(c.x, (c.y || 0) + 0.1, c.z).project(camera); V2.set(c.x, (c.y || 0) + 1.75, c.z).project(camera); if (V1.z > 1 || V2.z > 1) continue;
+    const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
+    const L = Math.hypot(bx - ax, by - ay) || 1, t = clamp(((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L), 0, 1), d = Math.hypot(ax + (bx - ax) * t - sx, ay + (by - ay) * t - sy);
+    if (d < Math.max(34, L * 0.34) && d < bd) { bd = d; best = c; }
   }
   return best;
+}
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && input.lookId === null) canvas.style.cursor = hitNpc(e.clientX, e.clientY) ? 'pointer' : ''; });
+const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubble with three dots, no outline
+  c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(246,238,220,.94)'; c.beginPath(); c.roundRect(14, 22, 100, 64, 30); c.fill();
+  c.beginPath(); c.moveTo(48, 80); c.lineTo(40, 104); c.lineTo(66, 82); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
+});
+function npcBubbles(dt) {
+  for (const c of COMP) {
+    if (!c.on) continue;
+    if (!c.bub) { c.bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: BUBBLE, transparent: true, depthWrite: false, opacity: 0, fog: false })); c.bub.scale.setScalar(0.42); c.holder.add(c.bub); }
+    const near = G.phase === 'play' && c.talk < G.now && Math.hypot(c.x - P.x, c.z - P.z) < 10;
+    c.bub.material.opacity = damp(c.bub.material.opacity, near ? 0.9 : 0, 5, dt); c.bub.visible = c.bub.material.opacity > 0.02;
+    c.bub.position.y = 2.02 + Math.sin(G.now * 2.2 + c.lag) * 0.04;
+  }
 }
 const NPC = { n: {}, buf: {}, busy: false };
 function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collapsed ? 'fallen' : 'gate') : G.stage === 5 ? (G.now - (G.tCol || 0) < 30 ? 'fallen' : 'ruins') : G.stage >= 6 ? 'again' : 'hello'; }

@@ -111,7 +111,7 @@ const CFG = {
   riverZ0: 50, riverZ1: 66, pathHalf: 3.4, startZ: 84, blowSeconds: 1.3, gravity: -18,
   camDist: 6.8, camPitch: 0.3, endZ: -92,
   // instance counts: [high, low]
-  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [260, 120], shrub: [80, 36], pebbles: [3200, 1000], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
+  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [260, 120], shrub: [80, 36], pebbles: [3200, 1000], sheep: [16, 9], goat: [9, 5], donkey: [3, 2], ox: [3, 2], dog: [4, 3], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
 };
 
 // ── state ──────────────────────────────────────────────────────────────────
@@ -561,13 +561,75 @@ function updateSky(dt) {
     if (p[k + 2] - P.z > hb) p[k + 2] -= box; else if (p[k + 2] - P.z < -hb) p[k + 2] += box;
     if (p[k + 1] < 0.1) p[k + 1] = 12 + (i % 7) * 0.2;
   }
-  a.needsUpdate = true;
+  a.needsUpdate = true; updateFlocks(dt);
   const b = WORLD.birds, bu = b.userData;
   if (bu.t >= 0) {
     bu.t += dt; const bx = 150 - bu.t * 10;
     for (let i = 0; i < 9; i++) { const o = bu.off[i]; dummy.position.set(CFG.cx + bx + o[0] + o[2], 30 + o[1] + Math.sin(t + o[3]) * 0.6, CFG.cz - 46 + o[2] * 0.4 - o[0] * 0.5); dummy.rotation.set(0, -Math.PI / 2, 0); dummy.scale.set(o[4], Math.sin(t * 7 + o[3]) * 0.9 + 0.2, o[4]); dummy.updateMatrix(); b.setMatrixAt(i, dummy.matrix); }
     b.instanceMatrix.needsUpdate = true; if (bx < -170) { bu.t = -1; b.visible = false; later(38, flyBirds); }
   }
+}
+// ── the birds of the valley, and butterflies ─────────────────────────────
+const FLOCK = {};
+{
+  const bird = new THREE.BufferGeometry(); // body along +z; wings out to ±x and raised, so a squashed y folds them
+  bird.setAttribute('position', new THREE.Float32BufferAttribute([
+    0, 0, 0.16, -0.5, 0.18, -0.02, 0, 0, -0.08, 0, 0, 0.16, 0.5, 0.18, -0.02, 0, 0, -0.08, // wings
+    0, 0, -0.06, -0.09, 0, -0.3, 0.09, 0, -0.3, // tail
+    0, 0.04, 0.2, 0, -0.05, 0.02, 0, 0.02, -0.12], 3)); // keel, so it reads from the side too
+  bird.computeVertexNormals();
+  const fly = new THREE.BufferGeometry();
+  fly.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.05, -0.5, 0.25, 0.2, -0.45, 0.25, -0.25, 0, 0, 0.05, 0.5, 0.25, 0.2, 0.45, 0.25, -0.25, 0, 0, 0.05, -0.45, 0.25, -0.25, 0, 0, -0.1, 0, 0, 0.05, 0.45, 0.25, -0.25, 0, 0, -0.1], 3));
+  fly.computeVertexNormals();
+  const mk = (name, geo, n, color, size) => {
+    const im = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide }), n); im.frustumCulled = false; im.castShadow = false; scene.add(im);
+    const s = []; for (let i = 0; i < n; i++) s.push({ ph: R2() * 100, k: R2(), x: 0, y: -50, z: 0, h: R2() * TAU, rest: 0, tx: 0, tz: 0, t0: 0, sz: size * (0.85 + R2() * 0.3), on: 0 });
+    FLOCK[name] = { im, s };
+  };
+  mk('raven', bird, 7, 0x16130f, 1.7); mk('dove', bird, 16, 0xfbf8f1, 1.05); mk('sparrow', bird, 9, 0x6e5a42, 0.42); mk('fly', fly, 12, 0xffffff, 0.24);
+  const c = new THREE.Color(); FLOCK.fly.s.forEach((b, i) => FLOCK.fly.im.setColorAt(i, c.set([0xfff7e6, 0xf4d35e, 0xf6efe0, 0xe9b44c][i % 4])));
+}
+const BD = new THREE.Object3D(); BD.rotation.order = 'YXZ';
+function placeBird(im, i, b, flap, roll, pitch) {
+  BD.position.set(b.x, b.y, b.z); BD.rotation.set(pitch || 0, b.h, roll || 0); BD.scale.set(b.sz, b.sz * flap || 1e-4, b.sz); if (b.y < -10) BD.scale.setScalar(1e-4); BD.updateMatrix(); im.setMatrixAt(i, BD.matrix);
+}
+function updateFlocks(dt) {
+  const t = G.now, hope = G.hope || 0, col = G.collapsed;
+  // ravens: high, slow circles over the shut city while it stands; they leave when it falls
+  { const F = FLOCK.raven, want = !col && G.stage <= 4 ? 1 : 0;
+    F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 6 + b.k * 9 + (1 - b.on) * 120, a = t * (0.16 + b.k * 0.07) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz + CFG.wallR + 15;
+      b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 9 + b.k * 7 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
+      const glide = Math.sin(t * 0.7 + b.ph) > 0.55; placeBird(F.im, i, b, glide ? 0.25 + Math.sin(t * 9 + b.ph) * 0.75 : 0.32, (i % 2 ? -1 : 1) * 0.35); });
+    F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
+  // doves: a small flock over the camp; after the fall, all of them rise out of the ruins and wheel above
+  { const F = FLOCK.dove, burst = col ? clamp((t - (G.tCol || -100) - 3) / 6, 0, 1) : 0;
+    F.s.forEach((b, i) => { const ruins = col && (i >= 5 || G.stage >= 5), cx = ruins ? lerp(CFG.cx, P.x, 0.45) : 0, cz = ruins ? lerp(CFG.cz, P.z, 0.45) : 92, r = ruins ? 6 + b.k * 8 : 5 + b.k * 5;
+      const vis = ruins ? burst : i < 5 && G.stage <= 2 ? 1 : 0; b.on = damp(b.on, vis, 1.2, dt);
+      const a = t * (0.45 + b.k * 0.25) + b.ph, rise = ruins ? (1 - burst) * -14 : 0;
+      b.x = cx + Math.cos(a) * r; b.z = cz + Math.sin(a) * r; b.y = (ruins ? 6 : 7) + b.k * 5 + Math.sin(t * 0.9 + b.ph) * 1.2 + rise; b.h = Math.atan2(-Math.sin(a), Math.cos(a));
+      if (b.on < 0.02) b.y = -50; placeBird(F.im, i, b, 0.15 + Math.abs(Math.sin(t * 11 + b.ph)) * 0.95, -0.4); });
+    F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
+  // sparrows: flit from spot to spot around your feet, rest on the ground, fly on when you come close
+  { const F = FLOCK.sparrow, live = G.phase !== 'intro' && (G.stage === 1 || G.stage >= 4);
+    F.s.forEach((b, i) => {
+      if (!live) { b.y = -50; placeBird(F.im, i, b, 0.1); return; }
+      const near = Math.hypot(b.x - P.x, b.z - P.z);
+      if (b.y < -10 || near > 22) { const a = R2() * TAU, d = 6 + R2() * 9; b.x = P.x + Math.sin(a) * d; b.z = P.z + Math.cos(a) * d; b.y = groundY(b.x, b.z) + 0.05; b.rest = t + R2() * 3; b.fly = 0; }
+      if (!b.fly && (t > b.rest || near < 2.4)) { const a = R2() * TAU, d = 2.5 + R2() * 5; b.sx = b.x; b.sz2 = b.z; b.sy = b.y; b.tx = P.x + Math.sin(a) * (4 + d); b.tz = P.z + Math.cos(a) * (4 + d); b.t0 = t; b.fly = 1; b.h = Math.atan2(b.tx - b.x, b.tz - b.z); }
+      if (b.fly) { const k = clamp((t - b.t0) / 1.1, 0, 1), gy = groundY(b.tx, b.tz) + 0.05; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz2, b.tz, k); b.y = lerp(b.sy, gy, k) + Math.sin(k * Math.PI) * 1.6;
+        placeBird(F.im, i, b, 0.2 + Math.abs(Math.sin(t * 26 + b.ph)), 0, -0.15); if (k >= 1) { b.fly = 0; b.rest = t + 1 + R2() * 3.5; } }
+      else { if (Math.sin(t * 3 + b.ph) > 0.92) b.h += (R2() - 0.5) * 1.2; placeBird(F.im, i, b, 0.12, 0, 0.1 + Math.max(0, Math.sin(t * 5 + b.ph)) * 0.35); } });
+    F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; }
+  // butterflies: by the horn, and among the flowers at the cairn
+  { const F = FLOCK.fly, live = G.stage >= 4;
+    F.s.forEach((b, i) => {
+      if (!live) { b.y = -50; placeBird(F.im, i, b, 0.1); return; }
+      const ax = G.stage >= 5 && i % 2 ? CFG.cx : P.x, az = G.stage >= 5 && i % 2 ? CFG.cz : P.z;
+      if (b.y < -10 || Math.hypot(b.ax - ax, b.az - az) > 30 || b.ax === undefined) { const a = R2() * TAU, d = 2 + R2() * 5; b.ax = ax + Math.sin(a) * d; b.az = az + Math.cos(a) * d; }
+      b.x = b.ax + Math.sin(t * (0.7 + b.k * 0.5) + b.ph) * 1.8 + Math.sin(t * 2.3 + b.ph) * 0.3; b.z = b.az + Math.cos(t * (0.6 + b.k * 0.4) + b.ph * 1.3) * 1.8;
+      b.y = groundY(b.x, b.z) + 0.6 + Math.sin(t * 1.7 + b.ph) * 0.45 + Math.abs(Math.sin(t * 5 + b.ph)) * 0.15; b.h = t * 0.5 + b.ph;
+      placeBird(F.im, i, b, 0.1 + Math.abs(Math.sin(t * 24 + b.ph)) * 1.1, 0, -0.5); });
+    F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; if (F.im.instanceColor) F.im.instanceColor.needsUpdate = true; }
 }
 function flyBirds() { if (G.ended) return; WORLD.birds.userData.t = 0; WORLD.birds.visible = true; }
 
@@ -715,6 +777,37 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
     }
     im.instanceMatrix.needsUpdate = true;
   });
+}
+// ── animals: flocks grazing by the camp and outside the walls ─────────────
+const ANIMALS = [];
+function layoutAnimals() {
+  const herds = [ // centre, radius
+    { x: -34, z: 88, r: 7, sheep: 6, goat: 3, dog: 1 }, { x: 37, z: 95, r: 6, sheep: 5, goat: 3, dog: 1 }, { x: 58, z: -8, r: 6.5, sheep: 5, goat: 3, dog: 1 }];
+  const rows = { sheep: [], goat: [], donkey: [], ox: [], dog: [] };
+  const spot = (cx, cz, r) => { for (let k = 0; k < 20; k++) { const a = R2() * TAU, d = Math.sqrt(R2()) * r, x = cx + Math.sin(a) * d, z = cz + Math.cos(a) * d; if (!COL.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 0.9) && ![...rows.sheep, ...rows.goat].some((p) => Math.hypot(p[0] - x, p[1] - z) < 1.3)) return [x, z]; } return [cx + (R2() - 0.5) * r, cz + (R2() - 0.5) * r]; };
+  for (const h of herds) for (const kind of ['sheep', 'goat', 'dog']) for (let i = 0; i < h[kind]; i++) { const [x, z] = kind === 'dog' ? [h.x + h.r + 1.2, h.z + (R2() - 0.5) * 3] : spot(h.x, h.z, h.r); rows[kind].push([x, z, R2() * TAU, 0.85 + R2() * 0.3]); }
+  for (const [x, z] of [[-18, 86.5], [22.5, 93], [-9.5, 108.5]]) rows.donkey.push([x, z, R2() * TAU, 0.92 + R2() * 0.16]);
+  for (const [x, z] of [[29, 79.5], [32.5, 83], [-27, 105]]) rows.ox.push([x, z, R2() * TAU, 0.9 + R2() * 0.2]);
+  rows.dog.push([4.2, 93.5, R2() * TAU, 0.95]);
+  const tint = new THREE.Color();
+  for (const kind in rows) {
+    const im = M[kind]; if (!im) continue;
+    rows[kind].forEach((p, i) => { if (i >= im.count) return; const y = groundY(p[0], p[1]); ANIMALS.push({ im, i, kind, x: p[0], z: p[1], y, ry: p[2], s: p[3], ph: R2() * 100 }); COL.push({ x: p[0], z: p[1], r: kind === 'ox' || kind === 'donkey' ? 0.9 : 0.45 }); const v = 0.86 + R2() * 0.2; im.setColorAt(i, tint.setRGB(v, v, v * 0.98)); });
+    for (let i = rows[kind].length; i < im.count; i++) { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
+    if (im.instanceColor) im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
+  }
+  updateAnimals(0, true);
+}
+function updateAnimals(dt, all) { // grazing life: slow turns and breathing
+  const t = G.now, dirty = new Set();
+  for (const a of ANIMALS) {
+    if (!all && Math.abs(a.x - P.x) + Math.abs(a.z - P.z) > 70) continue;
+    const grazer = a.kind === 'sheep' || a.kind === 'goat';
+    a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
+    const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
+    dummy.position.set(a.x, a.y - 0.03, a.z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
+  }
+  for (const im of dirty) im.instanceMatrix.needsUpdate = true;
 }
 function layoutScenery() {
   const awayFromCamp = (x, z) => !(Math.abs(x) < 26 && z > 70);
@@ -1222,16 +1315,31 @@ function jump() {
   if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
   P.jv = CFG.jumpV; buzz(12);
 }
-function hitNpc(sx, sy) { // is this tap on one of the companions?
-  if (G.phase !== 'play') return null; let best = null, bd = Math.max(46, Math.min(innerWidth, innerHeight) * 0.07);
+function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
+  if (G.phase !== 'play' && G.phase !== 'beat') return null; let best = null, bd = Infinity;
   for (const c of COMP) {
-    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 32) continue;
-    for (const hy of [0.5, 1.0, 1.5]) {
-      V1.set(c.x, (c.y || 0) + hy, c.z).project(camera); if (V1.z > 1 || V1.z < -1) continue;
-      const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = c; }
-    }
+    if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 40) continue;
+    V1.set(c.x, (c.y || 0) + 0.1, c.z).project(camera); V2.set(c.x, (c.y || 0) + 1.75, c.z).project(camera); if (V1.z > 1 || V2.z > 1) continue;
+    const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
+    const L = Math.hypot(bx - ax, by - ay) || 1, t = clamp(((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L), 0, 1), d = Math.hypot(ax + (bx - ax) * t - sx, ay + (by - ay) * t - sy);
+    if (d < Math.max(34, L * 0.34) && d < bd) { bd = d; best = c; }
   }
   return best;
+}
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && input.lookId === null) canvas.style.cursor = hitNpc(e.clientX, e.clientY) ? 'pointer' : ''; });
+const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubble with three dots, no outline
+  c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(246,238,220,.94)'; c.beginPath(); c.roundRect(14, 22, 100, 64, 30); c.fill();
+  c.beginPath(); c.moveTo(48, 80); c.lineTo(40, 104); c.lineTo(66, 82); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
+});
+function npcBubbles(dt) {
+  for (const c of COMP) {
+    if (!c.on) continue;
+    if (!c.bub) { c.bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: BUBBLE, transparent: true, depthWrite: false, opacity: 0, fog: false })); c.bub.scale.setScalar(0.42); c.holder.add(c.bub); }
+    const near = G.phase === 'play' && c.talk < G.now && Math.hypot(c.x - P.x, c.z - P.z) < 10;
+    c.bub.material.opacity = damp(c.bub.material.opacity, near ? 0.9 : 0, 5, dt); c.bub.visible = c.bub.material.opacity > 0.02;
+    c.bub.position.y = 2.02 + Math.sin(G.now * 2.2 + c.lag) * 0.04;
+  }
 }
 const NPC = { n: {}, buf: {}, busy: false };
 function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collapsed ? 'fallen' : 'gate') : G.stage === 5 ? (G.now - (G.tCol || 0) < 30 ? 'fallen' : 'ruins') : G.stage >= 6 ? 'again' : 'hello'; }
@@ -1685,7 +1793,7 @@ function update(dt) {
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
   P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt);
+  updateCompanions(dt); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2);
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -1777,7 +1885,7 @@ function buildOptions() {
   $('#endCard').addEventListener('click', () => { $('#card').hidden = false; });
   applyText(); buildOptions();
 }
-const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel'];
+const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog'];
 Promise.all(MODELS.map(glb)).then((arr) => {
   const g = Object.fromEntries(MODELS.map((n, i) => [n, arr[i]]));
   if (LAB) { lab(g); return; }
@@ -1786,7 +1894,9 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
-  layoutScenery();
+  M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
+  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true);
+  layoutScenery(); layoutAnimals();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(c), s = b.getSize(new THREE.Vector3()), holder = new THREE.Group();
@@ -1803,7 +1913,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon };
+  window.__g = { G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   if (qs.get('stage') && SAVE) begin('resume');
 });
 requestAnimationFrame(frame);
