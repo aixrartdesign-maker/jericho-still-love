@@ -341,6 +341,17 @@ function tuneClip(clip, root, o) { // retouch a clip pose by pose: longer stride
   }
   return { toeOut: legs.map((L) => L.toeOut), turn: legs.map((L) => L.turn), lift: legs.map((L) => L.lift), drop: Math.max(...drop), stride };
 }
+function runPace(rig, root) { // the Run clip measured the same way as the walk
+  const r = rig.act.Run; if (!r) return null; const w = rig.act.Walk; delete rig.act.Run; rig.act.Walk = r; const p = walkPace(rig, root); rig.act.Walk = w; rig.act.Run = r; r.setEffectiveWeight(0);
+  if (p.natural) p.natural *= 1.7; return p.natural ? p : null; // a running stride carries on through the air: about 1.7x what the planted foot sweeps
+}
+function jumpWindow(clip) { // when the hips leave and come back: play only that, and let the physics carry the height
+  const tr = clip.tracks.find((t) => t.name === 'Hips.position'); if (!tr) return [0, clip.duration];
+  const v = tr.values, t = tr.times, base = v[1]; let hi = -Infinity; for (let i = 1; i < v.length; i += 3) hi = Math.max(hi, v[i]);
+  const cut = base + (hi - base) * 0.3; let a = -1, b = -1; for (let i = 0; i < t.length; i++) if (v[i * 3 + 1] > cut) { if (a < 0) a = t[i]; b = t[i]; }
+  for (let i = 0; i < v.length; i += 3) v[i + 1] = base; // flat hips: the body rises only by the jump itself
+  return a < 0 ? [0, clip.duration] : [Math.max(0, a - 0.04), Math.min(clip.duration, b + 0.04)];
+}
 function walkPace(rig, root) { // what the Walk clip really covers: metres per second, metres per step, steps per second
   const a = rig.act.Walk; let foot = null; root.traverse((o) => { if (o.isBone && o.name === 'LeftFoot') foot = o; });
   if (!a || !foot || !root.parent) return { natural: 0, step: 0, steps: 0 };
@@ -376,19 +387,23 @@ function setupHero(g) {
   if (!g) { const cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.05, 6, 12), new THREE.MeshStandardMaterial({ color: 0xe8dec8, roughness: 1 })); cap.position.y = 0.85; hero.add(cap); return; }
   const root = g.scene; fitHuman(root, 1.75); hero.add(root); HERO.root = root; HERO.body = root;
   root.traverse((o) => { if (o.isBone) HERO.bones[o.name] = o; });
-  Object.assign(HERO, rigActions(g, root, ['Horn', 'Kneel']));
+  if (g.animations.find((c) => c.name === 'Jump')) HERO.jumpT = jumpWindow(g.animations.find((c) => c.name === 'Jump'));
+  Object.assign(HERO, rigActions(g, root, ['Horn', 'Kneel', 'Jump']));
   { const A0 = HERO.act; for (const k of Object.keys(A0)) if (k.includes('|')) { A0[k].stop(); delete A0[k]; } } // the rig's own demo clip is not used
   const B = HERO.bones;
   if (HERO.act.Horn && B.Head && B.RightHand && B.LeftHand) HERO.hornT = scan(HERO, 'Horn', () => Math.min(B.RightHand.getWorldPosition(V1).distanceTo(B.Head.getWorldPosition(V2)), B.LeftHand.getWorldPosition(V3).distanceTo(V2)));
   if (HERO.act.Kneel && B.Hips) HERO.kneelT = scan(HERO, 'Kneel', () => B.Hips.getWorldPosition(V1).y);
   HERO.stride = fitWalk(HERO, g, root, 1.75, -0.28);
+  { const rp = runPace(HERO, root); if (rp) { HERO.runNat = rp.natural; HERO.runSteps = rp.steps; CFG.run = clamp(rp.natural / CFG.speed, 2.3, 2.8); HERO.act.Run.timeScale = (CFG.run * CFG.speed) / rp.natural; } }
   for (const k in HERO.act) { HERO.w[k] = k === 'Idle' ? 1 : 0; HERO.act[k].setEffectiveWeight(HERO.w[k]); }
   HERO.mixer.update(0);
 }
 function heroAnim(dt) {
   if (!HERO.mixer) return; const A = HERO.act; let want = P.state; if (!A[want]) want = 'Idle';
-  for (const k in A) { HERO.w[k] = damp(HERO.w[k] || 0, k === want ? 1 : 0, 8, dt); A[k].setEffectiveWeight(HERO.w[k]); }
-  if (A.Walk) A.Walk.timeScale = P.jh > 0.02 ? HERO.stride * 0.25 : HERO.stride * (P.running ? 1.72 : 1);
+  const rate = want === 'Jump' || HERO.last === 'Jump' ? 16 : 8; HERO.last = want;
+  for (const k in A) { HERO.w[k] = damp(HERO.w[k] || 0, k === want ? 1 : 0, rate, dt); A[k].setEffectiveWeight(HERO.w[k]); }
+  if (A.Walk) A.Walk.timeScale = A.Run ? HERO.stride : P.jh > 0.02 ? HERO.stride * 0.25 : HERO.stride * (P.running ? 1.72 : 1);
+  if (A.Jump && HERO.jumpT) A.Jump.time = lerp(HERO.jumpT[0], HERO.jumpT[1], clamp((CFG.jumpV - (P.jv || 0)) / (2 * CFG.jumpV), 0, 1));
   if (A.Horn) { HERO.hornK = damp(HERO.hornK, want === 'Horn' ? 1 : 0, 7, dt); A.Horn.time = HERO.hornT * HERO.hornK; }
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
@@ -424,7 +439,8 @@ function addCompanions(list) { // list of [gltf, height]
     if (act.Cheer) act.Cheer.setLoop(THREE.LoopRepeat);
     const rig = { mixer, act }, rate = round === 0 ? (g.userData.rate = fitWalk(rig, g, root, height, -0.33)) : g.userData.rate || 1;
     for (const k in act) act[k].time = R() * 2;
-    COMP.push({ role: ['priest', 'woman', 'elder'][idx % 3], talk: 0, holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, tune: rig.tune, stride: rate * (0.97 + R() * 0.06) });
+    const runNat = round === 0 ? (g.userData.runNat = (runPace(rig, root) || {}).natural || 0) : g.userData.runNat || 0;
+    COMP.push({ role: ['priest', 'woman', 'elder'][idx % 3], talk: 0, runNat, holder, mixer, act, w: {}, x: 0, z: 0, heading: 0, lag: 2.6 + idx * 1.5, side: (idx % 2 ? 1 : -1) * (0.75 + R() * 0.85), state: 'Idle', on: false, tune: rig.tune, stride: rate * (0.97 + R() * 0.06) });
     idx++;
   }
 }
@@ -451,13 +467,13 @@ function updateCompanions(dt) {
     else if (c.talk > G.now) c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-6 * dt));
     else {
       trailPoint(c.lag, c.side, WP); const dx = WP.x - c.x, dz = WP.z - c.z, d = Math.hypot(dx, dz);
-      if (d > 0.35) { const sp = Math.min(CFG.speed * (AX.run ? CFG.run * 1.1 : 1.2), d * 2.2 + 0.4); c.pace = sp / CFG.speed; const k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = 'Walk'; }
+      if (d > 0.35) { const sp = Math.min(CFG.speed * (AX.run ? CFG.run * 1.1 : 1.2), d * 2.2 + 0.4); c.pace = sp / CFG.speed; const k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = c.pace > 1.6 && c.act.Run && c.runNat ? 'Run' : 'Walk'; if (want === 'Run') c.act.Run.timeScale = clamp(sp / c.runNat, 0.8, 2.3); }
       else if (G.stage === 4 || G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
-    if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, 1.8);
+    if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
   }
 }
