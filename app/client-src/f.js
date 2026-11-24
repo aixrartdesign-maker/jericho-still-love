@@ -172,7 +172,7 @@ function buildOptions() {
   $('#endCard').addEventListener('click', () => { $('#card').hidden = false; });
   applyText(); buildOptions();
 }
-const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog'];
+const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick'];
 Promise.all(MODELS.map(glb)).then((arr) => {
   const g = Object.fromEntries(MODELS.map((n, i) => [n, arr[i]]));
   if (LAB) { lab(g); return; }
@@ -182,7 +182,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
-  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true);
+  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true, false); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
   layoutScenery(); layoutAnimals();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);

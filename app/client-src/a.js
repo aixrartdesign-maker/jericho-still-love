@@ -111,7 +111,7 @@ const CFG = {
   riverZ0: 50, riverZ1: 66, pathHalf: 3.4, startZ: 84, blowSeconds: 1.3, gravity: -18,
   camDist: 6.8, camPitch: 0.3, endZ: -92,
   // instance counts: [high, low]
-  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [260, 120], shrub: [80, 36], pebbles: [3200, 1000], sheep: [16, 9], goat: [9, 5], donkey: [3, 2], ox: [3, 2], dog: [4, 3], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
+  n: { flowers: [150, 90], rubble: [12, 8], palms: [20, 11], acacia: [9, 5], rocks: [40, 22], grass: [260, 120], shrub: [80, 36], pebbles: [3200, 1000], sheep: [16, 9], goat: [9, 5], donkey: [3, 2], ox: [6, 6], dog: [8, 8], hen: [12, 12], chick: [18, 18], reeds: [46, 22], houses: [10, 6], comp: [6, 3] },
 };
 
 // ── state ──────────────────────────────────────────────────────────────────
