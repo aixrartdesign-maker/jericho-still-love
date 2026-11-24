@@ -194,12 +194,11 @@ function drawCard(shot) {
   const PH = 640; if (shot) { const sh = shot.height * (w / shot.width); c.drawImage(shot, 0, 0, w, Math.max(PH, sh)); }
   else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, '#d8b98a'); g0.addColorStop(1, '#efe3cb'); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
   const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); fade.addColorStop(0, 'rgba(244,236,220,0)'); fade.addColorStop(0.7, 'rgba(244,236,220,.82)'); fade.addColorStop(1, '#f2e9d7'); c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
-  c.strokeStyle = 'rgba(176,138,60,.42)'; c.lineWidth = 1.5; c.strokeRect(30, 30, w - 60, h - 60);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   c.fillStyle = '#9a7b2f'; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
   c.fillStyle = '#3a3126'; c.font = `400 40px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 728);
   const flower = (x, y, r) => { c.fillStyle = '#e8c36a'; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, r * 0.5, a, 0, TAU); c.fill(); } c.fillStyle = '#b9812a'; c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill(); };
-  flower(w / 2, 786, 9); c.fillStyle = 'rgba(176,138,60,.5)'; c.fillRect(w / 2 - 96, 785, 64, 1.5); c.fillRect(w / 2 + 32, 785, 64, 1.5);
+  flower(w / 2, 786, 9);
   c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 852, 3);
   c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 980);
   c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1062; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
