@@ -29,7 +29,7 @@ function updateCamera(dt) {
   if (!G.collapsed) { const dx = x - CFG.cx, dz = z - CFG.cz, r = Math.hypot(dx, dz), min = CFG.keepOut - 0.5; if (r < min) { x = CFG.cx + (dx / (r || 1)) * min; z = CFG.cz + (dz / (r || 1)) * min; } }
   y = Math.max(y, groundY(x, z) + 0.75);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt / 6);
-  if (HERO.body) HERO.body.visible = G.camDist > 0.9; HERO.blob.visible = QL.tier !== 'high';
+  if (HERO.body) HERO.body.visible = G.camDist > 0.9; HERO.blob.visible = false;
   if (G.phase === 'intro') { // a slow descent from above the camp to the pilgrim's shoulder
     const k = smooth(G.intro / 8.2);
     camera.position.set(lerp(P.x + 27, x, k), lerp(23, y, k), lerp(P.z + 17, z, k)); camera.lookAt(lerp(CFG.cx, P.x, k), lerp(9, P.y + G.lookY, k), lerp(CFG.cz + 34, P.z, k)); return;
@@ -80,7 +80,7 @@ function update(dt) {
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
   P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2);
+  updateCompanions(dt); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -180,9 +180,9 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.flower = billboards('flower', CFG.n.flowers, 1.2, 0.714, 1.06); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
-  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
+  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
-  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true, false); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
+  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
   layoutScenery(); layoutAnimals();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);

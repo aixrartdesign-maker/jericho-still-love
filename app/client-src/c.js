@@ -135,7 +135,7 @@ function layoutAnimals() {
     for (let i = rows[kind].length; i < im.count; i++) { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
     if (im.instanceColor) im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
   }
-  updateAnimals(0, true);
+  updateAnimals(0, true); initShadows();
 }
 function updateAnimals(dt, all) { // grazing life: slow turns and breathing
   const t = G.now, dirty = new Set();
@@ -148,7 +148,7 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       y = groundY(x, z) - 0.01 + (ch ? Math.abs(Math.sin(t * 9 + a.ph)) * 0.025 : 0); if (!ch && Math.sin(t * 2.1 + a.ph) > 0.55) sq = 0.88;
     } else a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
     const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
-    dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
+    a.px = x; a.pz = z; dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
   }
   for (const im of dirty) im.instanceMatrix.needsUpdate = true;
 }
@@ -521,4 +521,59 @@ function updateCompanions(dt) {
     if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
   }
+}
+
+// ── grounding shadows: soft occlusion under everything that stands on the ground ──
+// high tier: real sun shadows plus a soft contact/ambient pool; low tier: a pool cast away from the sun
+const SHD = { ready: false, core: null, halo: null, stat: [], nStat: 0, t: 0 };
+const SHD_UP = new THREE.Vector3(0, 1, 0), SHD_N = new THREE.Vector3(), SHD_QA = new THREE.Quaternion(), SHD_QB = new THREE.Quaternion(), SHD_M = new THREE.Matrix4(), SHD_S = new THREE.Vector3(), SHD_P = new THREE.Vector3();
+const SHD_KIND = { sheep: [1.15, 0.62, 0.85], goat: [1.0, 0.48, 0.85], donkey: [1.75, 0.62, 1.35], ox: [2.1, 0.9, 1.45], dog: [0.85, 0.36, 0.55], hen: [0.42, 0.32, 0.4], chick: [0.15, 0.13, 0.12] };
+function shadowLayer(n, opacity, order) {
+  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x140c05, map: SHD.tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.renderOrder = order; im.count = 0; scene.add(im); return im;
+}
+function shadowPut(im, i, x, z, ry, wid, len) { // a soft ellipse lying on the slope of the ground
+  const e = 0.4, y = groundY(x, z);
+  SHD_N.set(groundY(x - e, z) - groundY(x + e, z), 2 * e, groundY(x, z - e) - groundY(x, z + e)).normalize();
+  SHD_QA.setFromUnitVectors(SHD_UP, SHD_N); SHD_QB.setFromAxisAngle(SHD_UP, ry); SHD_QA.multiply(SHD_QB);
+  SHD_P.set(x, y + 0.03, z); SHD_S.set(wid, 1, len); SHD_M.compose(SHD_P, SHD_QA, SHD_S); im.setMatrixAt(i, SHD_M);
+}
+function shadowPair(i, x, z, ry, len, wid, h, k = 1) { // core: tight contact; halo: wide pool (thrown away from the sun when there are no real shadows)
+  shadowPut(SHD.core, i, x, z, ry, wid * 1.15 * k, len * 1.05 * k);
+  if (QL.tier === 'high') { shadowPut(SHD.halo, i, x, z, ry, wid * 1.75 * k, len * 1.45 * k); return; }
+  const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, cot = Math.min(2.6, hl / Math.max(0.2, SUNDIR.y)), L = h * cot * k, r = Math.max(len, wid);
+  shadowPut(SHD.halo, i, x + (hx / hl) * L * 0.45, z + (hz / hl) * L * 0.45, Math.atan2(hx, hz), wid * 1.35 * k, (r + L) * 1.05);
+}
+function initShadows() {
+  SHD.tex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 63); for (let k = 0; k <= 12; k++) { const r = k / 12; g.addColorStop(r, `rgba(255,255,255,${Math.pow(1 - r, 1.5).toFixed(3)})`); } c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+  SHD.core = shadowLayer(320, 0.72, 2); SHD.halo = shadowLayer(320, QL.tier === 'high' ? 0.4 : 0.58, 1);
+  const kinds = [['rubble', 0.62, 0.35, 'rock'], ['rock', 0.8, 0.5, 'rock'], ['tent', 0.92, 0.6, 'rock'], ['jars', 0.7, 0.6, 'rock'], ['house', 0.95, 0.5, 'rock'], ['cairn', 0.9, 0.7, 'rock'], ['palm', 0.2, 1, 'tree'], ['acacia', 0.22, 1, 'tree']];
+  for (const [name, foot, hk, type] of kinds) { const im = M[name]; if (im) { im.geometry.computeBoundingBox(); SHD.stat.push({ im, foot, hk, type, bb: im.geometry.boundingBox }); } }
+  SHD.ready = true; shadowStatics(); updateShadows();
+}
+function shadowStatics() { // trees, rocks, tents and houses: placed once (and again when the sun or the quality changes)
+  let i = 0; const q = new THREE.Quaternion();
+  for (const s of SHD.stat) {
+    const bx = s.bb.max.x - s.bb.min.x, bz = s.bb.max.z - s.bb.min.z, by = s.bb.max.y - s.bb.min.y;
+    for (let j = 0; j < s.im.count && i < 150; j++) {
+      s.im.getMatrixAt(j, SHD_M); SHD_M.decompose(SHD_P, q, SHD_S); if (SHD_P.y < -20 || SHD_S.x < 0.01) continue;
+      const ry = new THREE.Euler().setFromQuaternion(q, 'YXZ').y, w = bx * SHD_S.x, l = bz * SHD_S.z, h = by * SHD_S.y;
+      if (s.type === 'tree') { // a narrow trunk on the ground, a broad canopy pool around it
+        const cw = Math.max(w, l); shadowPut(SHD.core, i, SHD_P.x, SHD_P.z, ry, cw * s.foot, cw * s.foot);
+        if (QL.tier === 'high') shadowPut(SHD.halo, i, SHD_P.x, SHD_P.z, ry, cw * 0.95, cw * 0.95);
+        else { const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, off = Math.min(2.2, hl / Math.max(0.25, SUNDIR.y)) * h * 0.55; shadowPut(SHD.halo, i, SHD_P.x + (hx / hl) * off, SHD_P.z + (hz / hl) * off, Math.atan2(hx, hz), cw * 0.9, cw * 1.15); }
+      } else shadowPair(i, SHD_P.x, SHD_P.z, ry, l * s.foot / 0.95, w * s.foot / 0.95, h * s.hk);
+      i++;
+    }
+  }
+  SHD.nStat = i;
+}
+function updateShadows() {
+  if (!SHD.ready) return; let i = SHD.nStat;
+  if (++SHD.t % 240 === 0 && QL.tier !== 'high') shadowStatics();
+  for (const a of ANIMALS) { const k = SHD_KIND[a.kind]; if (!k) continue; shadowPair(i++, a.px ?? a.x, a.pz ?? a.z, a.ry, k[0] * a.s, k[1] * a.s, k[2] * a.s); }
+  for (const c of COMP) if (c.on && c.holder.visible) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7);
+  if (HERO.body && HERO.body.visible) { const f = 1 / (1 + Math.max(0, P.jh || 0) * 0.8); shadowPair(i++, P.x, P.z, P.heading, 0.6, 0.46, 1.75, f); }
+  SHD.core.count = SHD.halo.count = i; SHD.core.instanceMatrix.needsUpdate = true; SHD.halo.instanceMatrix.needsUpdate = true;
 }

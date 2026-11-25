@@ -43,8 +43,8 @@ const STR = {
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
   hintTouch: '왼쪽을 끌어 걷기 · 끝까지 밀면 달리기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
-  npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인' }, npcHint: '함께 걷는 사람을 누르면, 이야기를 들을 수 있어요.', jump: '점프',
-  npc: {"march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일을 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
+  npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
+  npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일을 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
   hintEasyTouch: '자동으로 걷는 중 · 화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
   auto: '자동 걷기', warp: '빛으로\n바로 가기', hintWarp: '빛을 누르면 그 자리로 바로 갑니다',
@@ -806,7 +806,7 @@ function layoutAnimals() {
     for (let i = rows[kind].length; i < im.count; i++) { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
     if (im.instanceColor) im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
   }
-  updateAnimals(0, true);
+  updateAnimals(0, true); initShadows();
 }
 function updateAnimals(dt, all) { // grazing life: slow turns and breathing
   const t = G.now, dirty = new Set();
@@ -819,7 +819,7 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       y = groundY(x, z) - 0.01 + (ch ? Math.abs(Math.sin(t * 9 + a.ph)) * 0.025 : 0); if (!ch && Math.sin(t * 2.1 + a.ph) > 0.55) sq = 0.88;
     } else a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
     const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
-    dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
+    a.px = x; a.pz = z; dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
   }
   for (const im of dirty) im.instanceMatrix.needsUpdate = true;
 }
@@ -1194,6 +1194,61 @@ function updateCompanions(dt) {
   }
 }
 
+// ── grounding shadows: soft occlusion under everything that stands on the ground ──
+// high tier: real sun shadows plus a soft contact/ambient pool; low tier: a pool cast away from the sun
+const SHD = { ready: false, core: null, halo: null, stat: [], nStat: 0, t: 0 };
+const SHD_UP = new THREE.Vector3(0, 1, 0), SHD_N = new THREE.Vector3(), SHD_QA = new THREE.Quaternion(), SHD_QB = new THREE.Quaternion(), SHD_M = new THREE.Matrix4(), SHD_S = new THREE.Vector3(), SHD_P = new THREE.Vector3();
+const SHD_KIND = { sheep: [1.15, 0.62, 0.85], goat: [1.0, 0.48, 0.85], donkey: [1.75, 0.62, 1.35], ox: [2.1, 0.9, 1.45], dog: [0.85, 0.36, 0.55], hen: [0.42, 0.32, 0.4], chick: [0.15, 0.13, 0.12] };
+function shadowLayer(n, opacity, order) {
+  const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ color: 0x140c05, map: SHD.tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.renderOrder = order; im.count = 0; scene.add(im); return im;
+}
+function shadowPut(im, i, x, z, ry, wid, len) { // a soft ellipse lying on the slope of the ground
+  const e = 0.4, y = groundY(x, z);
+  SHD_N.set(groundY(x - e, z) - groundY(x + e, z), 2 * e, groundY(x, z - e) - groundY(x, z + e)).normalize();
+  SHD_QA.setFromUnitVectors(SHD_UP, SHD_N); SHD_QB.setFromAxisAngle(SHD_UP, ry); SHD_QA.multiply(SHD_QB);
+  SHD_P.set(x, y + 0.03, z); SHD_S.set(wid, 1, len); SHD_M.compose(SHD_P, SHD_QA, SHD_S); im.setMatrixAt(i, SHD_M);
+}
+function shadowPair(i, x, z, ry, len, wid, h, k = 1) { // core: tight contact; halo: wide pool (thrown away from the sun when there are no real shadows)
+  shadowPut(SHD.core, i, x, z, ry, wid * 1.15 * k, len * 1.05 * k);
+  if (QL.tier === 'high') { shadowPut(SHD.halo, i, x, z, ry, wid * 1.75 * k, len * 1.45 * k); return; }
+  const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, cot = Math.min(2.6, hl / Math.max(0.2, SUNDIR.y)), L = h * cot * k, r = Math.max(len, wid);
+  shadowPut(SHD.halo, i, x + (hx / hl) * L * 0.45, z + (hz / hl) * L * 0.45, Math.atan2(hx, hz), wid * 1.35 * k, (r + L) * 1.05);
+}
+function initShadows() {
+  SHD.tex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 63); for (let k = 0; k <= 12; k++) { const r = k / 12; g.addColorStop(r, `rgba(255,255,255,${Math.pow(1 - r, 1.5).toFixed(3)})`); } c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+  SHD.core = shadowLayer(320, 0.72, 2); SHD.halo = shadowLayer(320, QL.tier === 'high' ? 0.4 : 0.58, 1);
+  const kinds = [['rubble', 0.62, 0.35, 'rock'], ['rock', 0.8, 0.5, 'rock'], ['tent', 0.92, 0.6, 'rock'], ['jars', 0.7, 0.6, 'rock'], ['house', 0.95, 0.5, 'rock'], ['cairn', 0.9, 0.7, 'rock'], ['palm', 0.2, 1, 'tree'], ['acacia', 0.22, 1, 'tree']];
+  for (const [name, foot, hk, type] of kinds) { const im = M[name]; if (im) { im.geometry.computeBoundingBox(); SHD.stat.push({ im, foot, hk, type, bb: im.geometry.boundingBox }); } }
+  SHD.ready = true; shadowStatics(); updateShadows();
+}
+function shadowStatics() { // trees, rocks, tents and houses: placed once (and again when the sun or the quality changes)
+  let i = 0; const q = new THREE.Quaternion();
+  for (const s of SHD.stat) {
+    const bx = s.bb.max.x - s.bb.min.x, bz = s.bb.max.z - s.bb.min.z, by = s.bb.max.y - s.bb.min.y;
+    for (let j = 0; j < s.im.count && i < 150; j++) {
+      s.im.getMatrixAt(j, SHD_M); SHD_M.decompose(SHD_P, q, SHD_S); if (SHD_P.y < -20 || SHD_S.x < 0.01) continue;
+      const ry = new THREE.Euler().setFromQuaternion(q, 'YXZ').y, w = bx * SHD_S.x, l = bz * SHD_S.z, h = by * SHD_S.y;
+      if (s.type === 'tree') { // a narrow trunk on the ground, a broad canopy pool around it
+        const cw = Math.max(w, l); shadowPut(SHD.core, i, SHD_P.x, SHD_P.z, ry, cw * s.foot, cw * s.foot);
+        if (QL.tier === 'high') shadowPut(SHD.halo, i, SHD_P.x, SHD_P.z, ry, cw * 0.95, cw * 0.95);
+        else { const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, off = Math.min(2.2, hl / Math.max(0.25, SUNDIR.y)) * h * 0.55; shadowPut(SHD.halo, i, SHD_P.x + (hx / hl) * off, SHD_P.z + (hz / hl) * off, Math.atan2(hx, hz), cw * 0.9, cw * 1.15); }
+      } else shadowPair(i, SHD_P.x, SHD_P.z, ry, l * s.foot / 0.95, w * s.foot / 0.95, h * s.hk);
+      i++;
+    }
+  }
+  SHD.nStat = i;
+}
+function updateShadows() {
+  if (!SHD.ready) return; let i = SHD.nStat;
+  if (++SHD.t % 240 === 0 && QL.tier !== 'high') shadowStatics();
+  for (const a of ANIMALS) { const k = SHD_KIND[a.kind]; if (!k) continue; shadowPair(i++, a.px ?? a.x, a.pz ?? a.z, a.ry, k[0] * a.s, k[1] * a.s, k[2] * a.s); }
+  for (const c of COMP) if (c.on && c.holder.visible) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7);
+  if (HERO.body && HERO.body.visible) { const f = 1 / (1 + Math.max(0, P.jh || 0) * 0.8); shadowPair(i++, P.x, P.z, P.heading, 0.6, 0.46, 1.75, f); }
+  SHD.core.count = SHD.halo.count = i; SHD.core.instanceMatrix.needsUpdate = true; SHD.halo.instanceMatrix.needsUpdate = true;
+}
+
 // ── audio: music, ambience, effects, narration ────────────────────────────
 const SND = { ctx: null, master: null, music: null, sfx: null, vo: null, raw: {}, buf: {}, wait: {}, voNow: null };
 const LOOPS = {};
@@ -1305,7 +1360,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -1342,14 +1397,15 @@ function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on t
   }
   return best;
 }
-canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && input.lookId === null) canvas.style.cursor = hitNpc(e.clientX, e.clientY) ? 'pointer' : ''; });
+canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && input.lookId === null) canvas.style.cursor = hitNpc(e.clientX, e.clientY) || hitHero(e.clientX, e.clientY) ? 'pointer' : ''; });
 const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubble with three dots, no outline
-  c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(246,238,220,.94)'; c.beginPath(); c.roundRect(14, 22, 100, 64, 30); c.fill();
+  c.clearRect(0, 0, 128, 128); c.fillStyle = 'rgba(246,238,220,.94)'; c.beginPath(); if (c.roundRect) c.roundRect(14, 22, 100, 64, 30); else { const x = 14, y = 22, w = 100, h = 64, r = 30; c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); } c.fill();
   c.beginPath(); c.moveTo(48, 80); c.lineTo(40, 104); c.lineTo(66, 82); c.closePath(); c.fill();
   c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
 });
 function npcBubbles(dt) {
   const say = $('#npcSay'), c = NPC.cur; let show = false;
+  if (c === HERO_TALK) { c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; }
   if (c && G.now < NPC.until && G.phase === 'play') { V1.set(c.x, (c.y || 0) + 2.05, c.z).project(camera); if (V1.z < 1 && Math.abs(V1.x) < 1.1 && Math.abs(V1.y) < 1.1) { show = true; say.style.left = clamp((V1.x * 0.5 + 0.5) * innerWidth, 150, innerWidth - 150) + 'px'; say.style.top = Math.max(90, (-V1.y * 0.5 + 0.5) * innerHeight) + 'px'; } }
   say.classList.toggle('on', show);
   for (const c of COMP) {
@@ -1362,12 +1418,32 @@ function npcBubbles(dt) {
 }
 const NPC = { n: {}, buf: {}, busy: false };
 function npcScene() { return G.stage === 3 ? 'march' : G.stage === 4 ? (G.collapsed ? 'fallen' : 'gate') : G.stage === 5 ? (G.now - (G.tCol || 0) < 30 ? 'fallen' : 'ruins') : G.stage >= 6 ? 'again' : 'hello'; }
+function hitHero(sx, sy) { // the pilgrim you walk as: tap anywhere on the body
+  if ((G.phase !== 'play' && G.phase !== 'beat') || !HERO.body || !HERO.body.visible) return false;
+  const y = P.y || 0; V1.set(P.x, y + 0.1, P.z).project(camera); V2.set(P.x, y + 1.7, P.z).project(camera); if (V1.z > 1 || V2.z > 1) return false;
+  const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
+  const L = Math.hypot(bx - ax, by - ay) || 1, t = clamp(((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L), 0, 1), dd = Math.hypot(ax + (bx - ax) * t - sx, ay + (by - ay) * t - sy);
+  return dd < Math.max(34, L * 0.34);
+}
+const HERO_TALK = { x: 0, y: 0, z: 0, holder: null, role: 'self' };
+function heroTalk() {
+  const sc = npcScene(), k = sc + '_self'; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
+  const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_self_1'];
+  const c = HERO_TALK; c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
+  const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName.self; el.append(who, document.createTextNode(line));
+  if (!SND.ctx || !SET.voice) return;
+  if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
+  const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
+  if (NPC.buf[key]) { go(NPC.buf[key]); return; }
+  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (NPC.cur === c && NPC.until > G.now) go(b); }).catch(() => {});
+}
 function npcTalk(c) {
   const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
   c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName[role] || ''; el.append(who, document.createTextNode(line));
   if (!SND.ctx || !SET.voice) return;
+  if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
   fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
@@ -1423,7 +1499,7 @@ function applyQuality(tier) {
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
   if (COMP.some((c) => c.on)) showCompanions(false);
-  setPost(hi);
+  setPost(hi); if (SHD.ready) { SHD.halo.material.opacity = hi ? 0.4 : 0.58; shadowStatics(); }
   resize();
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); postSize(); }
@@ -1760,7 +1836,7 @@ function updateCamera(dt) {
   if (!G.collapsed) { const dx = x - CFG.cx, dz = z - CFG.cz, r = Math.hypot(dx, dz), min = CFG.keepOut - 0.5; if (r < min) { x = CFG.cx + (dx / (r || 1)) * min; z = CFG.cz + (dz / (r || 1)) * min; } }
   y = Math.max(y, groundY(x, z) + 0.75);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt / 6);
-  if (HERO.body) HERO.body.visible = G.camDist > 0.9; HERO.blob.visible = QL.tier !== 'high';
+  if (HERO.body) HERO.body.visible = G.camDist > 0.9; HERO.blob.visible = false;
   if (G.phase === 'intro') { // a slow descent from above the camp to the pilgrim's shoulder
     const k = smooth(G.intro / 8.2);
     camera.position.set(lerp(P.x + 27, x, k), lerp(23, y, k), lerp(P.z + 17, z, k)); camera.lookAt(lerp(CFG.cx, P.x, k), lerp(9, P.y + G.lookY, k), lerp(CFG.cz + 34, P.z, k)); return;
@@ -1811,7 +1887,7 @@ function update(dt) {
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
   P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2);
+  updateCompanions(dt); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -1911,9 +1987,9 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.flower = billboards('flower', CFG.n.flowers, 1.2, 0.714, 1.06); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
-  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45);
+  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
-  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true, false); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
+  M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
   layoutScenery(); layoutAnimals();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);

@@ -9,7 +9,7 @@ function applyQuality(tier) {
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
   if (COMP.some((c) => c.on)) showCompanions(false);
-  setPost(hi);
+  setPost(hi); if (SHD.ready) { SHD.halo.material.opacity = hi ? 0.4 : 0.58; shadowStatics(); }
   resize();
 }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 72 : 56; camera.updateProjectionMatrix(); postSize(); }
