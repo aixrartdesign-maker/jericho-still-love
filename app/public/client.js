@@ -44,7 +44,7 @@ const STR = {
   skip: '화면을 누르면 건너뜁니다',
   hintTouch: '왼쪽을 끌어 걷기 · 끝까지 밀면 달리기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
   npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
-  npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일을 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
+  npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
   hintEasyTouch: '자동으로 걷는 중 · 화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
   auto: '자동 걷기', warp: '빛으로\n바로 가기', hintWarp: '빛을 누르면 그 자리로 바로 갑니다',
@@ -142,6 +142,7 @@ const MOOD = {
   wA1: new THREE.Color(0x3d5f6e), wA2: new THREE.Color(0x6a5a40), wB1: new THREE.Color(0x7fa2af), wB2: new THREE.Color(0xe9bd7c),
   moteA: new THREE.Color(0xc9bea6), moteB: new THREE.Color(0xfff0c4),
   ridgeFarA: new THREE.Color(0x7f8187), ridgeFarB: new THREE.Color(0xe0b48a), ridgeNearA: new THREE.Color(0x6c6c70), ridgeNearB: new THREE.Color(0xc79368),
+  fogDA: 0.0105, hemiIA: 0.85, sunIA: 2.5, tintA: new THREE.Color(1, 1, 1),
   dirA: new THREE.Vector3(-0.62, 0.52, 0.58).normalize(), dirB: new THREE.Vector3(-0.14, 0.3, -0.94).normalize(),
 };
 const SUNDIR = MOOD.dirA.clone(), WHITE = new THREE.Color(0xffffff);
@@ -168,25 +169,56 @@ scene.environmentIntensity = 0.45;
 const WORLD = { mouth: [0.75, 0.45, 0.03, -0.03], citadelYaw: 0, tentYaw: 0, fireOff: [0, 0] }; // things applyMood and the frame loop reach into once built
 function applyMood(h) {
   scene.fog.color.lerpColors(MOOD.fogA, MOOD.fogB, h);
-  scene.fog.density = lerp(0.0105, 0.0052, h);
+  scene.fog.density = lerp(MOOD.fogDA, 0.0052, h);
   scene.background.lerpColors(MOOD.bgA, MOOD.bgB, h);
   hemi.color.lerpColors(MOOD.hemiSkyA, MOOD.hemiSkyB, h);
   hemi.groundColor.lerpColors(MOOD.hemiGndA, MOOD.hemiGndB, h);
-  hemi.intensity = lerp(0.85, 1.1, h);
+  hemi.intensity = lerp(MOOD.hemiIA, 1.1, h);
   sun.color.lerpColors(MOOD.sunA, MOOD.sunB, h);
-  sun.intensity = lerp(2.5, 3.6, h);
+  sun.intensity = lerp(MOOD.sunIA, 3.6, h);
   { const k = h < 0.5 ? 0 : 1; if (ENV.pick !== k && ENV.maps[k]) { ENV.pick = k; scene.environment = ENV.maps[k]; } }
   sun.shadow.intensity = lerp(0.68, 0.85, h);
   SUNDIR.lerpVectors(MOOD.dirA, MOOD.dirB, h).normalize();
   if (WORLD.skyHope) {
-    WORLD.skyHope.material.opacity = h; WORLD.skyFear.visible = h < 1;
+    WORLD.skyHope.material.opacity = h; WORLD.skyFear.visible = h < 1; WORLD.skyFear.material.color.copy(MOOD.tintA);
     if (h >= 1 && WORLD.skyHope.material.transparent) { WORLD.skyHope.material.transparent = false; WORLD.skyHope.material.needsUpdate = true; WORLD.skyHope.renderOrder = -11; }
   }
   if (WORLD.waterU) { WORLD.waterU.cA.value.lerpColors(MOOD.wA1, MOOD.wA2, h); WORLD.waterU.cB.value.lerpColors(MOOD.wB1, MOOD.wB2, h); if (WORLD.wallMat) WORLD.wallMat.color.copy(WORLD.waterU.cB.value).lerp(WHITE, 0.25); }
   if (WORLD.sunSprite) WORLD.sunSprite.material.opacity = h * 0.95;
-  if (WORLD.ridges) for (const r of WORLD.ridges) r.material.color.lerpColors(r.userData.near ? MOOD.ridgeNearA : MOOD.ridgeFarA, r.userData.near ? MOOD.ridgeNearB : MOOD.ridgeFarB, h);
+  if (WORLD.ridges) for (const r of WORLD.ridges) { r.material.color.lerpColors(r.userData.near ? MOOD.ridgeNearA : MOOD.ridgeFarA, r.userData.near ? MOOD.ridgeNearB : MOOD.ridgeFarB, h); if (r.userData.haze) r.userData.haze.value.copy(scene.fog.color); }
   if (WORLD.fires) for (const f of WORLD.fires) if (f.userData.wall) f.visible = !G.collapsed;
   if (WORLD.motes) { const m = WORLD.motes.material; m.color.lerpColors(MOOD.moteA, MOOD.moteB, h); m.opacity = lerp(0.28, 0.9, h); m.size = lerp(0.2, 0.34, h); }
+}
+
+// ── time of day: each day of the march has its own hour and light ──
+const TOD = { key: null, on: false, t0: -100, dur: 6, from: null, to: null };
+const todP = (fog, fd, bg, hs, hi, hg, sun, si, dir, tint, ei = 0.45) => ({ ei, fog: new THREE.Color(fog), fd, bg: new THREE.Color(bg), hs: new THREE.Color(hs), hi, hg: new THREE.Color(hg), sun: new THREE.Color(sun), si, dir: new THREE.Vector3(...dir).normalize(), tint: new THREE.Color().setRGB(...tint) });
+const todSnap = () => ({ ei: scene.environmentIntensity, fog: MOOD.fogA.clone(), fd: MOOD.fogDA, bg: MOOD.bgA.clone(), hs: MOOD.hemiSkyA.clone(), hi: MOOD.hemiIA, hg: MOOD.hemiGndA.clone(), sun: MOOD.sunA.clone(), si: MOOD.sunIA, dir: MOOD.dirA.clone(), tint: MOOD.tintA.clone() });
+TOD.base = todSnap();
+TOD.days = [
+  todP(0xb7b0a4, 0.0085, 0xa6a8ac, 0xd6d6d4, 0.9, 0x7a6c58, 0xffe2bf, 2.8, [0.75, 0.38, 0.25], [0.92, 0.92, 0.9]),   // 1: morning, eight o'clock
+  todP(0xe2dccd, 0.0055, 0xbccfdc, 0xeaf1f8, 1.15, 0xb09468, 0xfff6e6, 3.9, [0.18, 0.95, 0.2], [1.25, 1.32, 1.42], 0.62),   // 2: noon, the sun straight overhead
+  todP(0x3a3845, 0.012, 0x2e3040, 0x666c90, 0.42, 0x33291f, 0xff7a3a, 1.25, [-0.85, 0.08, 0.52], [0.4, 0.4, 0.52], 0.22),     // 3: dark evening
+  todP(0xd8c5a2, 0.0065, 0xd0bc99, 0xeee0c8, 1.0, 0x98764c, 0xffd496, 3.3, [-0.72, 0.38, 0.35], [1.15, 1.02, 0.85]),  // 4: four in the afternoon
+  todP(0x9d9a95, 0.0095, 0x85878c, 0xc8ccd3, 0.9, 0x70695f, 0xdcdfe4, 2.6, [0.5, 0.55, 0.5], [1.0, 1.0, 1.02]),       // 5: overcast forenoon
+  todP(0xc79a72, 0.008, 0xb2805e, 0xe2b48c, 0.85, 0x7a5638, 0xff9a52, 2.7, [-0.86, 0.18, 0.45], [1.05, 0.78, 0.6], 0.38),   // 6: just before sunset
+  todP(0x5e6478, 0.011, 0x4d5468, 0x8890b0, 0.65, 0x4a4238, 0xb9c4e0, 1.4, [0.6, 0.16, -0.7], [0.62, 0.66, 0.8], 0.26),     // 7: before dawn
+];
+const TODC = new THREE.Color();
+function todDeriveRidges() { // the hills take the colour of the air in front of them, darker where nearer
+  MOOD.ridgeFarA.copy(MOOD.fogA).multiplyScalar(0.8).lerp(MOOD.bgA, 0.3);
+  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.8).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.9), 0.22);
+}
+todDeriveRidges();
+function tickTOD(now, h) {
+  const k = G.stage === 3 ? clamp(G.day | 0, 0, 6) : -1;
+  if (k !== TOD.key) { const first = TOD.key === null || (TOD.key === -1 && k > 0); TOD.key = k; TOD.from = todSnap(); TOD.to = k < 0 ? TOD.base : TOD.days[k]; TOD.t0 = first ? now - 100 : now; TOD.on = true; }
+  if (!TOD.on) return;
+  const u = clamp((now - TOD.t0) / TOD.dur, 0, 1), s = u * u * (3 - 2 * u), a = TOD.from, b = TOD.to;
+  MOOD.fogA.lerpColors(a.fog, b.fog, s); MOOD.bgA.lerpColors(a.bg, b.bg, s); MOOD.hemiSkyA.lerpColors(a.hs, b.hs, s); MOOD.hemiGndA.lerpColors(a.hg, b.hg, s);
+  MOOD.sunA.lerpColors(a.sun, b.sun, s); MOOD.tintA.lerpColors(a.tint, b.tint, s); MOOD.dirA.lerpVectors(a.dir, b.dir, s).normalize();
+  scene.environmentIntensity = lerp(a.ei, b.ei, s); MOOD.fogDA = lerp(a.fd, b.fd, s); MOOD.hemiIA = lerp(a.hi, b.hi, s); MOOD.sunIA = lerp(a.si, b.si, s);
+  todDeriveRidges(); applyMood(h); if (u >= 1) TOD.on = false;
 }
 
 // ── loading helpers ────────────────────────────────────────────────────────
@@ -292,7 +324,14 @@ function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groun
     const rp = [], ri = [], nr = 150;
     for (let i = 0; i <= nr; i++) { const a = (i / nr) * TAU, k = Math.abs(Math.sin(a * 2.5 + seed)) * 0.5 + Math.abs(Math.sin(a * 6.3 + seed * 2)) * 0.3 + Math.abs(Math.sin(a * 17 + seed * 3)) * 0.2; rp.push(Math.sin(a) * rad, -6, CFG.wz + Math.cos(a) * rad, Math.sin(a) * rad, hMin + k * (hMax - hMin), CFG.wz + Math.cos(a) * rad); if (i < nr) { const v = i * 2; ri.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); } }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setIndex(ri);
-    const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide, fog: false })); m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
+    const rmat = new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide, fog: false }), haze = { value: new THREE.Color(0x8d8a86) }, top = hMax;
+    rmat.onBeforeCompile = (sh) => {
+      sh.uniforms.haze = haze;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRh; varying vec2 vRp;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRh = clamp((position.y + 6.0) / ${top.toFixed(1)}, 0.0, 1.0); vRp = position.xz;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze; varying float vRh; varying vec2 vRp;')
+        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\noutgoingLight *= 0.94 + 0.1 * rn * smoothstep(0.2, 0.9, vRh);\noutgoingLight = mix(haze, outgoingLight, smoothstep(0.0, 0.75, vRh) * 0.85 + 0.1);\n#include <opaque_fragment>`);
+    };
+    const m = new THREE.Mesh(rg, rmat); m.userData.haze = haze; m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
   }
   const makeSky = (name, opaque) => {
     const t = tex(name); t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.x = 2;
@@ -1404,6 +1443,7 @@ const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubb
   c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
 });
 function npcBubbles(dt) {
+  { const el = $('#npcSay'); if (el.classList.contains('on')) el.classList.remove('on'); return; }
   const say = $('#npcSay'), c = NPC.cur; let show = false;
   if (c === HERO_TALK) { c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; }
   if (c && G.now < NPC.until && G.phase === 'play') { V1.set(c.x, (c.y || 0) + 2.05, c.z).project(camera); if (V1.z < 1 && Math.abs(V1.x) < 1.1 && Math.abs(V1.y) < 1.1) { show = true; say.style.left = clamp((V1.x * 0.5 + 0.5) * innerWidth, 150, innerWidth - 150) + 'px'; say.style.top = Math.max(90, (-V1.y * 0.5 + 0.5) * innerHeight) + 'px'; } }
@@ -1431,7 +1471,7 @@ function heroTalk() {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_self_1'];
   const c = HERO_TALK; c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName.self; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) return;
+  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
@@ -1442,7 +1482,7 @@ function npcTalk(c) {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
   c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName[role] || ''; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) return;
+  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
@@ -1904,6 +1944,7 @@ function update(dt) {
   const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); }
   if (WORLD.fires) WORLD.fires.forEach((f, i) => { if (f.visible) f.scale.setScalar(f.userData.s * (0.88 + 0.16 * Math.sin(G.now * 12 + i * 2) + 0.08 * Math.sin(G.now * 29 + i))); });
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
+  if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
   if (G.hope < 1 && G.now > G.hopeStart) { G.hope = Math.min(1, (G.now - G.hopeStart) / 8); applyMood(smooth(G.hope)); }
   if (subsOff && G.now > subsOff) { subsEl.classList.remove('on'); $('#subBand').classList.remove('on'); subsOff = 0; }
   const pulse = 1 + Math.sin(G.now * 3) * 0.08; beacon.userData.ring.scale.set(pulse, pulse, 1);

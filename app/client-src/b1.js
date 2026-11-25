@@ -46,7 +46,14 @@
     const rp = [], ri = [], nr = 150;
     for (let i = 0; i <= nr; i++) { const a = (i / nr) * TAU, k = Math.abs(Math.sin(a * 2.5 + seed)) * 0.5 + Math.abs(Math.sin(a * 6.3 + seed * 2)) * 0.3 + Math.abs(Math.sin(a * 17 + seed * 3)) * 0.2; rp.push(Math.sin(a) * rad, -6, CFG.wz + Math.cos(a) * rad, Math.sin(a) * rad, hMin + k * (hMax - hMin), CFG.wz + Math.cos(a) * rad); if (i < nr) { const v = i * 2; ri.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); } }
     const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.setIndex(ri);
-    const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide, fog: false })); m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
+    const rmat = new THREE.MeshBasicMaterial({ color: 0x777777, side: THREE.DoubleSide, fog: false }), haze = { value: new THREE.Color(0x8d8a86) }, top = hMax;
+    rmat.onBeforeCompile = (sh) => {
+      sh.uniforms.haze = haze;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRh; varying vec2 vRp;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRh = clamp((position.y + 6.0) / ${top.toFixed(1)}, 0.0, 1.0); vRp = position.xz;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze; varying float vRh; varying vec2 vRp;')
+        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\noutgoingLight *= 0.94 + 0.1 * rn * smoothstep(0.2, 0.9, vRh);\noutgoingLight = mix(haze, outgoingLight, smoothstep(0.0, 0.75, vRh) * 0.85 + 0.1);\n#include <opaque_fragment>`);
+    };
+    const m = new THREE.Mesh(rg, rmat); m.userData.haze = haze; m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
   }
   const makeSky = (name, opaque) => {
     const t = tex(name); t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.x = 2;

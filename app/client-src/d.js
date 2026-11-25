@@ -154,6 +154,7 @@ const BUBBLE = canvasTex(128, 128, (c) => { // a soft speech mark: a filled bubb
   c.fillStyle = 'rgba(60,46,26,.85)'; for (const x of [44, 64, 84]) { c.beginPath(); c.arc(x, 54, 6.5, 0, TAU); c.fill(); }
 });
 function npcBubbles(dt) {
+  { const el = $('#npcSay'); if (el.classList.contains('on')) el.classList.remove('on'); return; }
   const say = $('#npcSay'), c = NPC.cur; let show = false;
   if (c === HERO_TALK) { c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; }
   if (c && G.now < NPC.until && G.phase === 'play') { V1.set(c.x, (c.y || 0) + 2.05, c.z).project(camera); if (V1.z < 1 && Math.abs(V1.x) < 1.1 && Math.abs(V1.y) < 1.1) { show = true; say.style.left = clamp((V1.x * 0.5 + 0.5) * innerWidth, 150, innerWidth - 150) + 'px'; say.style.top = Math.max(90, (-V1.y * 0.5 + 0.5) * innerHeight) + 'px'; } }
@@ -181,7 +182,7 @@ function heroTalk() {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_self_1'];
   const c = HERO_TALK; c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName.self; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) return;
+  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
@@ -192,7 +193,7 @@ function npcTalk(c) {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
   c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName[role] || ''; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) return;
+  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
