@@ -209,8 +209,8 @@ TOD.days = [
 ];
 const TODC = new THREE.Color();
 function todDeriveRidges() { // the hills take the colour of the air in front of them, darker where nearer
-  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.6);
-  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.78).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
+  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.86); // far hills sit in the haze, only a little darker than the air
+  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.86).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
 }
 todDeriveRidges();
 function tickTOD(now, h) {
@@ -1036,7 +1036,7 @@ function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groun
       sh.uniforms.haze = haze;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRh; varying vec2 vRp;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRh = clamp((position.y + 6.0) / ${top.toFixed(1)}, 0.0, 1.0); vRp = position.xz;`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze; varying float vRh; varying vec2 vRp;')
-        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\nfloat rn2 = fract(sin(dot(floor(vRp * 0.21 + vec2(vRh * 9.0, 0.0)), vec2(39.3468, 11.135))) * 24634.6345);\noutgoingLight *= (0.86 + 0.12 * rn + 0.08 * rn2) * mix(0.9, 1.0, vRh);\noutgoingLight = mix(haze * 0.92, outgoingLight, smoothstep(0.0, 0.6, vRh) * 0.7 + 0.3);\n#include <opaque_fragment>`);
+        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\nfloat rn2 = fract(sin(dot(floor(vRp * 0.21 + vec2(vRh * 9.0, 0.0)), vec2(39.3468, 11.135))) * 24634.6345);\noutgoingLight *= (0.86 + 0.12 * rn + 0.08 * rn2) * mix(0.9, 1.0, vRh);\noutgoingLight = mix(haze * 0.97, outgoingLight, smoothstep(0.0, 0.7, vRh) * 0.5 + 0.25);\n#include <opaque_fragment>`);
     };
     const m = new THREE.Mesh(rg, rmat); m.userData.haze = haze; m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
   }

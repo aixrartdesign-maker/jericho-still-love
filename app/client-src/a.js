@@ -209,8 +209,8 @@ TOD.days = [
 ];
 const TODC = new THREE.Color();
 function todDeriveRidges() { // the hills take the colour of the air in front of them, darker where nearer
-  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.6);
-  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.78).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
+  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.86); // far hills sit in the haze, only a little darker than the air
+  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.86).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
 }
 todDeriveRidges();
 function tickTOD(now, h) {
