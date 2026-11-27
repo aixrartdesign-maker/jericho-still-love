@@ -23,7 +23,7 @@
 }
 function updateSky(dt) {
   const h = G.hope, t = G.now;
-  WORLD.waterU.t.value = t;
+  { const u = WORLD.waterU; u.t.value = t; u.cHor.value.copy(scene.fog.color); u.cZen.value.copy(scene.fog.color).lerp(hemi.color, 0.3).multiplyScalar(0.9); u.cSun.value.copy(sun.color); u.sunDir.value.copy(SUNDIR); u.glint.value = 0.4 + 0.6 * h; }
   WORLD.skyFear.position.x = WORLD.skyHope.position.x = P.x; WORLD.skyFear.position.z = WORLD.skyHope.position.z = P.z;
   WORLD.skyFear.rotation.y = t * 0.0035;
   WORLD.sunSprite.position.set(P.x - 28, 24, P.z - 190);

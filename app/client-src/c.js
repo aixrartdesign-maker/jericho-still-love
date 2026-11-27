@@ -66,6 +66,98 @@ function updateBloom(im, D) {
   for (let i = 0; i < D.n; i++) { if (D.done[i]) continue; const t = (G.now - D.start[i]) / 1.5; if (!(t > 0)) continue; writeBloom(im, D, i, t >= 1 ? 1 : easeOutBack(t)); if (t >= 1) D.done[i] = 1; dirty = true; }
   if (dirty) im.instanceMatrix.needsUpdate = true;
 }
+// ── flowers of the Jordan valley: six kinds, each a small clump with real petals, centres, stalks and leaves ──
+// (anemone, crown daisy, blue lupine, pink flax, chamomile, poppy — seen from above they are rosettes, not crossed cards)
+const FLOWERS = { meshes: [], map: [], t: { value: 0 }, instanceMatrix: {} };
+FLOWERS.setMatrixAt = (i, m) => { const e = FLOWERS.map[i]; if (!e) return; const im = FLOWERS.meshes[e[0]]; im.setMatrixAt(e[1], m); im.instanceMatrix.needsUpdate = true; };
+function flowerGeo(kind, seed) {
+  let s = seed >>> 0; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const P = [], C = [], N = [], V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), n = V(), e = V(), lin = (v) => Math.pow(v, 2.2);
+  const tri = (a, b, c, ca, cb, cc) => {
+    n.subVectors(b, a).cross(e.subVectors(c, a)); if (n.lengthSq() < 1e-16) return; n.normalize(); if (n.y < 0) n.negate(); n.multiplyScalar(0.4).addScaledVector(UP, 0.6).normalize();
+    P.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); for (const col of [ca, cb || ca, cc || ca]) C.push(lin(col[0]), lin(col[1]), lin(col[2])); for (let i = 0; i < 3; i++) N.push(n.x, n.y, n.z);
+  };
+  const kite = (base, dir, up, len, hw, lift, tipLift, cb, ct) => { // a petal or a leaf
+    const side = V().crossVectors(up, dir).normalize(), mid = base.clone().addScaledVector(dir, len * 0.55).addScaledVector(up, lift * 0.6);
+    const l = mid.clone().addScaledVector(side, hw), r = mid.clone().addScaledVector(side, -hw), tip = base.clone().addScaledVector(dir, len).addScaledVector(up, tipLift);
+    tri(base, l, r, cb, ct, ct); tri(l, tip, r, ct, ct, ct);
+  };
+  const frame = (axis) => { const ref = Math.abs(axis.y) > 0.92 ? V(1, 0, 0) : UP, ex = V().crossVectors(ref, axis).normalize(); return [ex, V().crossVectors(axis, ex)]; };
+  const head = (c, axis, R, o) => { // a flower head facing along its axis
+    const [ex, ez] = frame(axis), a0 = rnd() * TAU;
+    for (let i = 0; i < o.petals; i++) {
+      const a = a0 + (i / o.petals) * TAU + (rnd() - 0.5) * 0.1, dir = ex.clone().multiplyScalar(Math.cos(a)).addScaledVector(ez, Math.sin(a)), len = R * (0.88 + rnd() * 0.24), up = len * Math.sin(o.cup);
+      kite(c.clone().addScaledVector(dir, R * o.core * 0.5), dir, axis, len, len * o.hw, up, up * o.tip, o.base, o.col);
+    }
+    const top = c.clone().addScaledVector(axis, R * o.dome), k = o.core * R;
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, b = ((i + 1) / 6) * TAU; tri(top, c.clone().addScaledVector(ex, Math.cos(a) * k).addScaledVector(ez, Math.sin(a) * k), c.clone().addScaledVector(ex, Math.cos(b) * k).addScaledVector(ez, Math.sin(b) * k), o.eye); }
+  };
+  const stem = (a, b, w, col) => { // a thin three-sided stalk with a slight bow
+    const m = a.clone().lerp(b, 0.5).add(V((rnd() - 0.5) * 0.04, 0, (rnd() - 0.5) * 0.04)); let p0 = a;
+    for (const p1 of [m, b]) {
+      const d = p1.clone().sub(p0).normalize(), [e1, e2] = frame(d);
+      for (let i = 0; i < 3; i++) { const u0 = (i / 3) * TAU, u1 = ((i + 1) / 3) * TAU, o0 = e1.clone().multiplyScalar(Math.cos(u0) * w).addScaledVector(e2, Math.sin(u0) * w), o1 = e1.clone().multiplyScalar(Math.cos(u1) * w).addScaledVector(e2, Math.sin(u1) * w);
+        tri(p0.clone().add(o0), p0.clone().add(o1), p1.clone().add(o1), col); tri(p0.clone().add(o0), p1.clone().add(o1), p1.clone().add(o0), col); }
+      p0 = p1;
+    }
+  };
+  const G1 = [0.2, 0.36, 0.13], G2 = [0.3, 0.46, 0.18], G3 = [0.37, 0.5, 0.27];
+  const clump = (count, spread) => { const out = []; for (let i = 0; i < count; i++) { const a = (i / count) * TAU + rnd() * 0.9, r = spread * (0.25 + 0.75 * Math.sqrt(rnd())); out.push([Math.sin(a) * r, Math.cos(a) * r, a]); } return out; };
+  const leaves = (cnt, len, hw, c0, c1) => { for (let i = 0; i < cnt; i++) { const a = (i / cnt) * TAU + rnd(), dir = V(Math.sin(a), 0, Math.cos(a)), l = len * (0.7 + rnd() * 0.6); kite(V(dir.x * 0.02, 0.012, dir.z * 0.02), dir, UP, l, l * hw, l * 0.75, l * 0.3, c0, c1); } };
+  const bloom = (x, z, a, h, R, lean, o, sw, sc) => { // one stalk and its flower, leaning out of the clump
+    const top = V(x + Math.sin(a) * h * lean * 0.5, h, z + Math.cos(a) * h * lean * 0.5), axis = V(Math.sin(a) * lean, 1, Math.cos(a) * lean).normalize();
+    stem(V(x * 0.35, 0, z * 0.35), top, sw, sc); head(top, axis, R, o);
+  };
+  if (kind === 0) { // red anemone
+    leaves(7, 0.13, 0.3, G1, G2);
+    for (const [x, z, a] of clump(5, 0.2)) bloom(x, z, a, 0.2 + rnd() * 0.17, 0.068 + rnd() * 0.02, 0.3, { petals: 6, hw: 0.42, cup: 0.5, tip: 1.3, core: 0.3, dome: 0.14, col: [0.86, 0.08, 0.06], base: [0.98, 0.9, 0.86], eye: [0.07, 0.04, 0.09] }, 0.006, G2);
+  } else if (kind === 1) { // crown daisy, cream and gold
+    leaves(6, 0.12, 0.22, G1, G3);
+    for (const [x, z, a] of clump(7, 0.24)) bloom(x, z, a, 0.26 + rnd() * 0.22, 0.05 + rnd() * 0.014, 0.28, { petals: 13, hw: 0.17, cup: 0.14, tip: 0.6, core: 0.42, dome: 0.34, col: rnd() < 0.5 ? [1, 0.96, 0.72] : [0.99, 0.83, 0.13], base: [0.98, 0.78, 0.1], eye: [0.9, 0.55, 0.05] }, 0.0055, G3);
+  } else if (kind === 2) { // blue lupine: spikes of small florets over hand-shaped leaves
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + rnd(), h = 0.1 + rnd() * 0.06, c = V(Math.sin(a) * 0.1, h, Math.cos(a) * 0.1); stem(V(0, 0, 0), c, 0.004, G1); for (let k = 0; k < 7; k++) { const b = (k / 7) * TAU, dir = V(Math.sin(b), 0, Math.cos(b)); kite(c.clone(), dir, UP, 0.075, 0.016, 0.012, -0.004, G1, G2); } }
+    for (const [x, z, a] of clump(4, 0.16)) {
+      const h0 = 0.16 + rnd() * 0.1, hs = 0.2 + rnd() * 0.1, bx = x + Math.sin(a) * 0.03, bz = z + Math.cos(a) * 0.03, base = V(bx, h0, bz), tip = V(bx + Math.sin(a) * 0.03, h0 + hs, bz + Math.cos(a) * 0.03);
+      stem(V(x * 0.3, 0, z * 0.3), tip, 0.005, G2);
+      for (let j = 0; j < 7; j++) { const f = j / 7, c = base.clone().lerp(tip, f), sz = 0.036 * (1 - f * 0.55), cb = [0.3 + f * 0.25, 0.27 + f * 0.25, 0.82 + f * 0.1], ct = j % 3 === 0 ? [0.86, 0.84, 0.98] : [0.4 + f * 0.2, 0.36 + f * 0.2, 0.92];
+        for (let k = 0; k < 5; k++) { const b = (k / 5) * TAU + j * 0.63, dir = V(Math.sin(b), 0, Math.cos(b)); kite(c.clone().addScaledVector(dir, 0.004), dir, UP, sz, sz * 0.55, sz * 0.5, sz * 0.75, cb, ct); } }
+    }
+  } else if (kind === 3) { // pink flax
+    leaves(8, 0.09, 0.14, G2, G3);
+    for (const [x, z, a] of clump(6, 0.2)) bloom(x, z, a, 0.14 + rnd() * 0.16, 0.046 + rnd() * 0.012, 0.4, { petals: 5, hw: 0.46, cup: 0.32, tip: 0.9, core: 0.2, dome: 0.1, col: [0.96, 0.54, 0.68], base: [0.74, 0.22, 0.4], eye: [0.96, 0.82, 0.25] }, 0.0045, G3);
+  } else if (kind === 4) { // chamomile: many small white heads
+    leaves(9, 0.1, 0.1, G2, G3);
+    for (const [x, z, a] of clump(8, 0.27)) bloom(x, z, a, 0.1 + rnd() * 0.17, 0.042 + rnd() * 0.012, 0.45, { petals: 10, hw: 0.3, cup: -0.12, tip: 1.6, core: 0.46, dome: 0.5, col: [0.99, 0.99, 0.95], base: [0.97, 0.97, 0.9], eye: [0.97, 0.8, 0.1] }, 0.0035, G3);
+  } else { // poppy, with one nodding bud
+    leaves(6, 0.14, 0.2, G1, G2);
+    for (const [x, z, a] of clump(4, 0.2)) bloom(x, z, a, 0.28 + rnd() * 0.2, 0.07 + rnd() * 0.018, 0.25, { petals: 4, hw: 0.62, cup: 0.42, tip: 1.2, core: 0.22, dome: 0.16, col: [0.97, 0.34, 0.07], base: [0.12, 0.02, 0.03], eye: [0.1, 0.12, 0.06] }, 0.0045, G2);
+    const a = rnd() * TAU, top = V(Math.sin(a) * 0.12, 0.3, Math.cos(a) * 0.12); stem(V(0, 0, 0), top, 0.004, G2); for (let k = 0; k < 4; k++) { const b = (k / 4) * TAU, dir = V(Math.sin(b), 0, Math.cos(b)); kite(top.clone(), dir, V(0, -1, 0), 0.03, 0.012, 0.03, 0.045, G2, G1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.scale(1.5, 1.5, 1.5); return g;
+}
+function buildFlowers(n) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => { // a light breeze through the stalks, and petals that keep a little glow of their own
+    sh.uniforms.uFT = FLOWERS.t;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23, k = smoothstep(0.04, 0.6, transformed.y); transformed.x += sin(uFT * 1.7 + ph + transformed.y * 4.0) * 0.03 * k; transformed.z += cos(uFT * 1.3 + ph * 1.3) * 0.022 * k; }
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.1;');
+  };
+  for (let k = 0; k < 6; k++) { const im = new THREE.InstancedMesh(flowerGeo(k, 1234 + k * 977), mat, n); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.count = 0; scene.add(im); FLOWERS.meshes.push(im); }
+  return FLOWERS;
+}
+function assignFlowers() { // which kind grows where: a different flower for each day, then loose patches of one kind with others mixed in
+  const n = FL.n, lo = CFG.n.flowers[1], cnt = [0, 0, 0, 0, 0, 0], cntLo = [0, 0, 0, 0, 0, 0], DAY = [0, 1, 3, 2, 4, 5, 0], RING = [1, 4, 0, 3, 2, 5, 4, 1, 0, 3], col = new THREE.Color();
+  const patch = (x, z) => { const u = Math.sin(x * 0.11 + 1.7) + Math.sin(z * 0.13 + 0.4) + Math.sin((x + z) * 0.07); return Math.floor(((u + 3) / 6) * 5.999); };
+  FLOWERS.map.length = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i < 7 ? DAY[i] : i < 17 ? RING[i - 7] : R2() < 0.62 ? patch(FL.x[i], FL.z[i]) : (R2() * 6) | 0;
+    FLOWERS.map.push([k, cnt[k]]); const g = 0.9 + R2() * 0.2; FLOWERS.meshes[k].setColorAt(cnt[k], col.setRGB(g, g * (0.97 + R2() * 0.06), g * (0.94 + R2() * 0.1))); cnt[k]++; if (i < lo) cntLo[k]++;
+  }
+  FLOWERS.meshes.forEach((im, k) => { im.count = cnt[k]; if (im.instanceColor) im.instanceColor.needsUpdate = true; DENS.push({ im, hi: cnt[k], lo: cntLo[k] }); });
+}
 const BUSH_TINT = [[1, 1, 1], [0.86, 0.93, 0.74], [0.9, 0.9, 0.86], [1.06, 0.9, 0.76], [1.1, 1.06, 0.94], [0.78, 0.8, 0.66]]; // straw, olive, sage, rust, bleached, shade
 function putBushes(im, list, kind) { // grow each spot into a clump: one plant of its own height and spread, smaller ones leaning in around it
   if (!im) return; const rows = [];
@@ -224,6 +316,7 @@ function layoutScenery() {
     let a = 0.42 + (i / RB.n) * (TAU - 0.84) + (R() - 0.5) * 0.2; if (Math.abs(a - Math.PI) < 0.32) a += 0.5;
     const r = CFG.wallR - 2 + R() * 7; RB.x[i] = CFG.cx + Math.sin(a) * r; RB.z[i] = CFG.cz + Math.cos(a) * r; RB.y[i] = groundY(RB.x[i], RB.z[i]) - 0.25; RB.ry[i] = R() * TAU; RB.s[i] = 0.8 + R() * 0.6;
   }
+  if (M.flower) assignFlowers();
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
   const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.25 * s, 0.9]; });
   for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.25 * s, 0.9]); }
@@ -246,7 +339,7 @@ function layoutScenery() {
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
   putBushes(M.grass, grass, 0);
-  const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; reeds.push([s * (4.9 + R() * R() * 80), north ? CFG.riverZ0 - 0.2 - R() * 1.2 : CFG.riverZ1 + 0.2 + R() * 1.2, R() * TAU, 0.8 + R() * 0.7, 0]); }
+  const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; const rx = s * (4.9 + R() * R() * 80), rb = riverBend(rx); reeds.push([rx, north ? CFG.riverZ0 - 0.2 - R() * 1.2 + rb[0] : CFG.riverZ1 + 0.2 + R() * 1.2 + rb[1], R() * TAU, 0.8 + R() * 0.7, 0]); }
   put(M.reeds, reeds);
   putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]), 1);
   makePebbles();
@@ -628,96 +721,206 @@ function updateShadows() {
   if (++SHD.t % 240 === 0 && QL.tier !== 'high') shadowStatics();
   for (const a of ANIMALS) { const k = SHD_KIND[a.kind]; if (!k) continue; shadowPair(i++, a.px ?? a.x, a.pz ?? a.z, a.ry, k[0] * a.s, k[1] * a.s, k[2] * a.s); }
   for (const c of COMP) if (c.on && c.holder.visible) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7);
+  if (PROC.on) { for (const c of PROC.people) if (c.on) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7); const a = PROC.ark; if (a && a.on) shadowPair(i++, a.x, a.z, a.heading, 1.5, 0.95, 2); }
   if (HERO.body && HERO.body.visible) { const f = 1 / (1 + Math.max(0, P.jh || 0) * 0.8); shadowPair(i++, P.x, P.z, P.heading, 0.6, 0.46, 1.75, f); }
   SHD.core.count = SHD.halo.count = i; SHD.core.instanceMatrix.needsUpdate = true; SHD.halo.instanceMatrix.needsUpdate = true;
 }
 
-// ── the people of Israel around Jericho (Joshua 6): armed men ahead, seven priests with shofars,
-// the ark on its bearers' shoulders, then the people and a rear guard. They walk the ring with you,
-// stop when you stop, face the city at the gate, and pour in through the fallen walls.
-const CROWD = { list: [], on: 0, D: 0, th: null, built: false };
-function buildCrowd(g, src) { // g: the baked crowd model (two walking poses per body); src: { priest, woman, elder } gltfs for their materials
-  if (!g) return;
-  const geos = {}; g.scene.traverse((o) => { if (o.isMesh) geos[o.name] = o.geometry; });
-  const matOf = (gl) => { let m = null; gl && gl.scene.traverse((o) => { if (o.isMesh && !m) m = o.material; }); m = m ? m.clone() : new THREE.MeshStandardMaterial({ color: 0xcdbb9e }); fixMat(m); return m; };
-  const hi = QL.tier === 'high', L = CROWD.list, col = new THREE.Color();
-  const add = (role, body, s, l, tint) => L.push({ role, body, s, l, tint, ph: R2() * 0.8, sw: (R2() - 0.5) * 0.25, h: 0.94 + R2() * 0.1 });
-  const ROBE = [[0.86, 0.74, 0.58], [0.72, 0.58, 0.44], [0.62, 0.52, 0.42], [0.8, 0.66, 0.5], [0.58, 0.46, 0.36], [0.9, 0.84, 0.72], [0.66, 0.42, 0.34]];
-  const ARMS = [[0.7, 0.42, 0.32], [0.62, 0.46, 0.34], [0.74, 0.5, 0.36]];
-  const pick = (a) => a[(R2() * a.length) | 0];
-  for (let r = 0; r < (hi ? 10 : 6); r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', 36 - r * 1.35 + (R2() - 0.5) * 0.9, (k - 1.5) * 1.15 + (R2() - 0.5) * 0.5, pick(ARMS));
-  for (let k = 0; k < 7; k++) add('horn', 'priest', 21 - k * 1.05 + (R2() - 0.5) * 0.5, (k % 3 - 1) * 0.9 + (R2() - 0.5) * 0.3, [1, 1, 1]);
-  for (const [ds, dl] of [[0.95, -0.72], [0.95, 0.72], [-0.95, -0.72], [-0.95, 0.72]]) add('bearer', 'priest', 12.5 + ds, dl, [1, 1, 1]);
-  for (const s of [7.5, 6.2, 4.9]) for (const l of [-2.6, 2.6]) add('people', pick(['woman', 'elder', 'priest']), s, l + (R2() - 0.5) * 0.4, pick(ROBE));
-  const rows = hi ? 30 : 14;
-  for (let r = 0; r < rows; r++) { const w = 4 + ((R2() * 3) | 0); for (let k = 0; k < w; k++) add('people', pick(['woman', 'woman', 'elder', 'priest']), -12.5 - r * 1.25 + (R2() - 0.5) * 1.1, (k - (w - 1) / 2) * (1.05 + R2() * 0.3) + Math.sin(r * 0.7) * 0.9 + (R2() - 0.5) * 0.6, pick(ROBE)); }
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', -12.5 - rows * 1.25 - 1.6 - r * 1.35, (k - 1.5) * 1.05, pick(ARMS));
-  CROWD.mesh = {};
-  for (const body of ['priest', 'woman', 'elder']) {
-    const mat = matOf(src[body]), n = L.filter((p) => p.body === body).length;
-    for (const pose of [0, 1]) {
-      const geo = geos[`${body}_${pose}`]; if (!geo) continue;
-      const im = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); im.frustumCulled = false; im.castShadow = hi; im.receiveShadow = true; im.visible = false; scene.add(im);
-      CROWD.mesh[`${body}_${pose}`] = im;
-    }
-  }
-  const idx = { priest: 0, woman: 0, elder: 0 };
-  for (const p of L) { p.i = idx[p.body]++; for (const pose of [0, 1]) { const im = CROWD.mesh[`${p.body}_${pose}`]; if (im) im.setColorAt(p.i, col.setRGB(p.tint[0], p.tint[1], p.tint[2])); } }
-  for (const k in CROWD.mesh) if (CROWD.mesh[k].instanceColor) CROWD.mesh[k].instanceColor.needsUpdate = true;
-  // what they carry: spears and wicker shields for the armed men, shofars for the seven, the ark for its bearers
-  const arms = L.filter((p) => p.role === 'arms'), horns = L.filter((p) => p.role === 'horn');
-  const spearG = new THREE.CylinderGeometry(0.022, 0.026, 2.5, 5); spearG.translate(0, 1.25, 0);
-  const tip = new THREE.ConeGeometry(0.05, 0.22, 5); tip.translate(0, 2.6, 0);
-  CROWD.spear = new THREE.InstancedMesh(mergeGeos([spearG, tip]), new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.8 }), arms.length);
-  const shG = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 18); shG.rotateX(Math.PI / 2);
-  CROWD.shield = new THREE.InstancedMesh(shG, new THREE.MeshStandardMaterial({ color: 0x9c7a4a, roughness: 0.95 }), arms.length);
-  let hornG = null; if (src.shofar) src.shofar.scene.traverse((o) => { if (o.isMesh && !hornG) { hornG = o.geometry.clone(); o.updateMatrixWorld(true); hornG.applyMatrix4(o.matrixWorld); CROWD.hornMat = o.material; } });
-  if (hornG) { hornG.computeBoundingBox(); const b = hornG.boundingBox, sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); hornG.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2); hornG.scale(0.62 / m, 0.62 / m, 0.62 / m); }
-  CROWD.horn = new THREE.InstancedMesh(hornG || new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(Math.PI / 2), CROWD.hornMat || new THREE.MeshStandardMaterial({ color: 0xc89a5a }), horns.length);
-  arms.forEach((p, i) => { p.k = i; }); horns.forEach((p, i) => { p.k = i; });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a743, metalness: 0.85, roughness: 0.32, emissive: 0x3a2604, emissiveIntensity: 0.4 });
-  const ark = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.68, 1.15), gold); box.position.y = 0.34; ark.add(box);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.07, 1.23), gold); lid.position.y = 0.7; ark.add(lid);
-  for (const x of [-0.42, 0.42]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 6), gold); pole.rotation.x = Math.PI / 2; pole.position.set(x, 0.12, 0); ark.add(pole); }
-  ark.traverse((o) => { if (o.isMesh) o.castShadow = true; }); ark.visible = false; scene.add(ark); CROWD.ark = ark;
-  for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) { im.frustumCulled = false; im.castShadow = hi; im.visible = false; scene.add(im); }
-  CROWD.built = true;
+// ── the host of Israel around Jericho (Joshua 6:8–9, 13): the armed men go first, then the priests with their horns,
+// then the ark on its bearers' shoulders, and the rear guard after it — and then you, and those who walk with you.
+// Every one of them is a rigged walker like your companions: they walk when you walk and wait when you wait,
+// take their places before the gate, and go in over the fallen wall to stand by the stones.
+const PROC = { walkers: [], people: [], ark: null, on: false, ready: false, want: null, pa: 0, th: 0, call: 0 };
+const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it, place before the gate [x, r] (back from where the wall will fall), lane into the city, seconds it waits before going in, place by the stones [x, z] from the cairn, kept on the lighter tier
+  ['soldier', 21.6, -0.9, [10.9, 50.5], 2.6, 2.0, [8.6, 4.4], true],
+  ['soldier', 20.4, 0.9, [9.4, 49.7], 1.8, 1.0, [9.6, 0.6], true],
+  ['soldier', 19.0, 0, [7.9, 50.4], 1.0, 0, [9.0, -2.8], false],
+  ['horn', 15.6, 0.85, [6.2, 51.2], 2.6, 8.0, [5.7, 3.8], true],
+  ['horn', 14.6, -0.85, [4.7, 51.9], 2.3, 7.0, [6.9, 1.5], true],
+  ['horn', 13.4, 0.05, [3.2, 51.2], 2.0, 6.0, [7.4, -1.2], false],
+  ['ark', 9.4, 0, [-2.6, 51.8], -2.1, 3.4, [-6.0, 0.4], true],
+  ['soldier', 5.4, -1.5, [-5.6, 51.0], -1.7, 11, [-7.4, 3.6], true],
+  ['soldier', 5.0, 1.5, [-7.2, 51.7], -2.4, 12.2, [-5.2, 5.4], false],
+];
+const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
+function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
+  const out = new THREE.BufferGeometry(), pos = [], nor = [], col = [], c = new THREE.Color();
+  list.forEach((g0, i) => { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); if (colors) { c.set(colors[i]); for (let k = 0; k < g1.attributes.position.count; k++) col.push(c.r, c.g, c.b); } });
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); if (colors) out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return out;
 }
-function mergeGeos(list) { const out = new THREE.BufferGeometry(), pos = [], nor = []; for (const g0 of list) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); } out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out; }
-const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
-function updateCrowd(dt) {
-  if (!CROWD.built) return;
-  const t = G.now, march = G.stage === 3 && G.phase !== 'title', gate = G.stage === 4, after = G.collapsed && G.stage <= 5;
-  const want = march || gate || after ? 1 : 0, show = want > 0 || CROWD.on > 0.01;
-  CROWD.on = want; for (const k in CROWD.mesh) CROWD.mesh[k].visible = show; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.visible = show; CROWD.ark.visible = show;
-  if (!show) { CROWD.th = null; return; }
-  const dx = P.x - CFG.cx, dz = P.z - CFG.cz, th = Math.atan2(dx, dz), rp = clamp(Math.hypot(dx, dz), CFG.keepOut + 2.5, 58);
-  if (CROWD.th === null) { CROWD.th = th; CROWD.r = rp; }
-  if (march) { let d = th - CROWD.th; d = Math.atan2(Math.sin(d), Math.cos(d)); CROWD.th = th; if (d > 0) CROWD.D += d * rp; CROWD.r = damp(CROWD.r, rp, 1.5, dt); }
-  const moving = march && P.moving, inward = after ? clamp((t - G.tCol - 2.5) / 14, 0, 1) : 0;
-  for (const p of CROWD.list) {
-    let r = CROWD.r + p.l, a = CROWD.th + p.s / CROWD.r;
-    if (inward > 0) r -= smooth(clamp(inward * 1.25 - (p.s + 40) / 160, 0, 1)) * (r - (CFG.wallR - 8 - (p.l + 2) * 1.4));
-    const x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r, y = groundY(x, z);
-    const ph = (CROWD.D + p.s) / 0.62 + p.ph, step = moving || (inward > 0 && inward < 1);
-    const pose = step ? (Math.floor(ph + (inward > 0 ? t * 1.6 : 0)) & 1) : 0;
-    const hd = gate || (after && inward <= 0) ? Math.atan2(CFG.cx - x, CFG.cz - z) : inward > 0 ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2;
-    const bob = step ? Math.abs(Math.sin(ph * Math.PI)) * 0.04 : 0;
-    CD.position.set(x, y + bob, z); CD.rotation.set(0, hd + p.sw * 0.3, 0); CD.scale.setScalar(p.h); CD.updateMatrix();
-    for (const ps of [0, 1]) { const im = CROWD.mesh[`${p.body}_${ps}`]; if (!im) continue; if (ps === pose) im.setMatrixAt(p.i, CD.matrix); else { CD2.position.set(0, -80, 0); CD2.scale.setScalar(1e-4); CD2.updateMatrix(); im.setMatrixAt(p.i, CD2.matrix); } }
-    const fx = Math.sin(hd), fz = Math.cos(hd), rx = Math.cos(hd), rz = -Math.sin(hd);
-    if (p.role === 'arms') {
-      CD2.position.set(x - rx * 0.32 + fx * 0.12, y + 0.05, z - rz * 0.32 + fz * 0.12); CD2.rotation.set(0.12, hd, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.spear.setMatrixAt(p.k, CD2.matrix);
-      CD2.position.set(x + rx * 0.33 + fx * 0.05, y + 1.05 * p.h, z + rz * 0.33 + fz * 0.05); CD2.rotation.set(0, hd + Math.PI / 2 - 0.25, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.shield.setMatrixAt(p.k, CD2.matrix);
-    } else if (p.role === 'horn') {
-      const blow = G.stage === 4 || after || (march && Math.sin(t * 0.9 + p.k) > 0.2);
-      CD2.position.set(x + fx * 0.42, y + (blow ? 1.62 : 1.2) * p.h, z + fz * 0.42); CD2.rotation.set(blow ? -0.45 : 0.6, hd, 0); CD2.scale.setScalar(1); CD2.updateMatrix(); CROWD.horn.setMatrixAt(p.k, CD2.matrix);
+function dyeCloth(root, kind, hex) { // the same weave in another dye: only the garment's own colour is changed (1: the red tunic, 2: the purple sash)
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || !o.material.map) return;
+    const m = o.material.clone(), tint = new THREE.Color(hex);
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uDye = { value: tint }; sh.uniforms.uKind = { value: kind };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uDye; uniform float uKind;').replace('#include <map_fragment>', ['#include <map_fragment>', '{', '  vec3 c0 = diffuseColor.rgb; float dm, dl;',
+        '  if (uKind < 1.5) { dm = (1.0 - smoothstep(0.12, 0.22, c0.g / max(c0.r, 1e-4))) * step(0.012, c0.r); dl = c0.r / 0.3; }',
+        '  else { dm = smoothstep(2.0, 3.4, min(c0.r, c0.b) / max(c0.g, 1e-4)) * step(0.012, c0.b); dl = max(c0.r, c0.b) / 0.2; }',
+        '  diffuseColor.rgb = mix(c0, uDye * dl, dm);', '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'dye'; o.material = m;
+  });
+}
+function procBone(root, name) { let b = null; root.traverse((o) => { if (o.isBone && o.name === name) b = o; }); return b; }
+function holdPose(base, src, t, bones, name) { // `base`, with the named bones held the way `src` has them at time t
+  const tracks = base.tracks.filter((tr) => !bones.includes(tr.name.split('.')[0]));
+  for (const tr of src.tracks) { const [bone, prop] = tr.name.split('.'); if (!bones.includes(bone) || prop !== 'quaternion') continue; const v = Array.from(tr.createInterpolant().evaluate(t)); tracks.push(new tr.constructor(tr.name, [0, base.duration], v.concat(v))); }
+  return new THREE.AnimationClip(name, base.duration, tracks);
+}
+function procModel(g, height, shoulder) { // one generated walker, fitted once: its size, its gait, its clips
+  const root = g.scene, holder = new THREE.Group(); fitHuman(root, height); holder.add(root); holder.visible = false; scene.add(holder);
+  const rig = rigActions(g, root, []); rig.root = root;
+  const rate = fitWalk(rig, g, root, height, shoulder);
+  return { root, holder, rig, rate, used: false, clip: (n) => g.animations.find((c) => c.name === n) };
+}
+function procBody(M, clips, mirror) { // one more walker from a fitted model: its own skeleton, mixer and actions
+  const first = !M.used, root = first ? M.root : cloneSkinned(M.root), holder = first ? M.holder : new THREE.Group(); M.used = true;
+  if (!first) { holder.add(root); holder.visible = false; scene.add(holder); }
+  if (mirror) holder.scale.x = -1;
+  const mixer = new THREE.AnimationMixer(root), act = {}, t0 = R2() * 3;
+  for (const k in clips) { const a = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); a.time = t0 % clips[k].duration; act[k] = a; }
+  return { root, holder, mixer, act, wt: {}, stride: M.rate * (0.97 + R2() * 0.06), x: 0, y: 0, z: 0, heading: 0, on: false, talk: 0 };
+}
+function buildProcession(sol, lev) {
+  if (!sol || !lev || PROC.ready) return;
+  const S = procModel(sol, 1.78, -0.3), L = procModel(lev, 1.74, -0.33);
+  // the soldier: the spear arm is held where the hand passes the hip, so the spear rides upright beside him
+  const sHand = procBone(S.root, 'RightHand'), sArm = procBone(S.root, 'RightArm');
+  const tG = sHand && sArm ? scan(S.rig, 'Walk', () => Math.abs(sHand.getWorldPosition(V1).z - sArm.getWorldPosition(V2).z - 0.12)) : 0;
+  const sw = S.clip('Walk'), si = S.clip('Idle') || poseClip(sw, 0, 'Idle'), sc = S.clip('Cheer');
+  const solClips = { Walk: holdPose(sw, sw, tG, PROC_ARM('Right'), 'SpearWalk'), Idle: holdPose(si, sw, tG, PROC_ARM('Right'), 'SpearIdle') }; if (sc) solClips.Cheer = sc;
+  // the Levite: one arm lifts the horn to the lips, or steadies the pole of the ark on the shoulder
+  const face = procBone(L.root, 'headfront') || procBone(L.root, 'Head'), head = procBone(L.root, 'Head');
+  const reach = (clip, to) => { // which hand comes nearest, and when
+    let side = 'Right', t = 0, best = Infinity;
+    for (const s of ['Right', 'Left']) { const hand = procBone(L.root, s + 'Hand'); if (!hand || !to) continue; let lo = Infinity; const tt = scan(L.rig, clip, () => { const d = hand.getWorldPosition(V1).distanceTo(to.getWorldPosition(V2)); lo = Math.min(lo, d); return d; }); if (lo < best) { best = lo; side = s; t = tt; } }
+    return { side, t, d: best };
+  };
+  const lw = L.clip('Walk'), li = L.clip('Idle') || poseClip(lw, 0, 'Idle'), drink = L.clip('Drink'), phone = L.clip('Phone');
+  const dr = reach('Drink', face), ph = reach('Phone', head), still = poseClip(li, 0, 'Still');
+  const hornClips = { Walk: lw, Idle: li, HornWalk: drink ? holdPose(lw, drink, dr.t, PROC_ARM(dr.side), 'HornWalk') : lw, HornIdle: drink ? holdPose(li, drink, dr.t, PROC_ARM(dr.side), 'HornIdle') : li };
+  const bearClips = { Walk: phone ? holdPose(lw, phone, ph.t, PROC_ARM(ph.side), 'CarryWalk') : lw, Idle: phone ? holdPose(still, phone, ph.t, PROC_ARM(ph.side), 'CarryIdle') : still };
+  PROC.info = { tG, dr, ph };
+  // what they carry
+  const hi = QL.tier === 'high', kit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
+  const spearG = mergeGeos([new THREE.CylinderGeometry(0.019, 0.023, 2.2, 6).translate(0, 1.1, 0), new THREE.ConeGeometry(0.046, 0.25, 6).translate(0, 2.32, 0)], [0x6b5236, 0xb89052]);
+  const shieldG = mergeGeos([new THREE.CylinderGeometry(0.3, 0.3, 0.04, 22).rotateX(Math.PI / 2), new THREE.TorusGeometry(0.3, 0.024, 6, 24), new THREE.SphereGeometry(0.085, 12, 8).scale(1, 1, 0.55).translate(0, 0, -0.03)], [0x96754a, 0x5e4428, 0xb08c4c]);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4a43c, metalness: 0.4, roughness: 0.42, emissive: 0x5a3a08, emissiveIntensity: 0.38 }), pale = gold.clone(); pale.color.set(0xedc968);
+  const ark = new THREE.Group(), part = (geo, x, y, z, rx, mat, ry) => { const m = new THREE.Mesh(geo, mat || gold); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; m.castShadow = true; ark.add(m); };
+  part(new THREE.BoxGeometry(0.72, 0.68, 1.15), 0, 0.34, 0); part(new THREE.BoxGeometry(0.77, 0.045, 1.2), 0, 0.6, 0, 0, pale); part(new THREE.BoxGeometry(0.8, 0.07, 1.23), 0, 0.715, 0, 0, pale); // the chest, its moulding and its cover
+  for (const x of [-0.42, 0.42]) { part(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 8), x, 0.12, 0, Math.PI / 2); for (const z of [-0.45, 0.45]) part(new THREE.TorusGeometry(0.055, 0.016, 6, 12), x, 0.12, z, 0, pale); } // the two poles in their rings
+  for (const e of [-1, 1]) { // the two cherubim face each other, wings lifted over the cover
+    part(new THREE.SphereGeometry(0.1, 12, 9).scale(0.9, 1.55, 0.8), 0, 0.9, e * 0.5, 0, pale); part(new THREE.SphereGeometry(0.058, 12, 9), 0, 1.1, e * 0.47, 0, pale);
+    const wing = new THREE.BoxGeometry(0.2, 0.02, 0.46), wp = wing.attributes.position; for (let i = 0; i < wp.count; i++) if (wp.getZ(i) * -e > 0) wp.setX(i, wp.getX(i) * 0.28); wing.computeVertexNormals();
+    for (const sx of [-1, 1]) part(wing, sx * 0.2, 1.13, e * 0.27, e * 0.44, pale, sx * e * -0.16);
+  }
+  ark.visible = false; scene.add(ark);
+  const cs = 0.61; let nSol = 0, nHorn = 0;
+  for (const [role, s, l, gate, lane, wait, spot, lo] of PROC_PLAN) {
+    const w = { role, s, l, gate, lane, wait, spot, lo, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
+    if (role === 'ark') {
+      w.mesh = ark; PROC.ark = w;
+      w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
+    } else if (role === 'soldier') {
+      Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder');
+      w.spear = new THREE.Mesh(spearG, kit); w.shield = new THREE.Mesh(shieldG, kit);
+      for (const m of [w.spear, w.shield]) { m.castShadow = hi; m.visible = false; m.frustumCulled = false; scene.add(m); }
+      PROC.people.push(w);
+    } else {
+      Object.assign(w, procBody(L, hornClips)); { const dye = [0, 0x2f4f9a, 0xa8322a][nHorn++ % 3]; if (dye) dyeCloth(w.root, 2, dye); w.holder.scale.multiplyScalar(0.97 + R2() * 0.06); } w.hand = procBone(w.root, dr.side + 'Hand'); w.head = procBone(w.root, 'Head'); w.face = procBone(w.root, 'headfront') || w.head;
+      w.horn = horn ? new THREE.Mesh(horn.geometry, horn.material) : new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(-Math.PI / 2).translate(0, 0, 0.3), kit);
+      w.horn.castShadow = hi; w.horn.visible = false; w.horn.frustumCulled = false; scene.add(w.horn); w.hk = 0; w.ph = R2() * TAU; w.blow = 0;
+      PROC.people.push(w);
+    }
+    PROC.walkers.push(w);
+  }
+  PROC.ready = true; if (PROC.want) showProcession(true);
+}
+function procSlot(w, o) { // where this walker belongs right now; returns the way it faces once it stands there (null: as it is)
+  const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, ga = w.gate[0] / w.gate[1]; o.through = false;
+  if (G.collapsed && w.leg === 0 && G.now - (G.tCol === undefined ? -1e9 : G.tCol) > 9.5 + w.wait) w.leg = 1;
+  if (w.leg > 0) { // in over the fallen wall: along the outside of the rubble to the road, down it through the gap, up the street, then to its place by the stones
+    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; }
+    const p = [[w.lane, CFG.beaconR + 0.3], [w.lane, CFG.keepOut + 0.3], [w.lane, CFG.wallR - 3.4], [w.lane, 6.5], w.spot][w.leg - 1]; o.x = cx + p[0]; o.z = cz + p[1];
+    if (w.leg < 5) { o.through = true; if (Math.hypot(o.x - w.x, o.z - w.z) < 0.9) w.leg++; }
+    return Math.atan2(cx - w.x, cz - w.z);
+  }
+  if (G.stage >= 4) { o.x = cx + Math.sin(ga) * w.gate[1]; o.z = cz + Math.cos(ga) * w.gate[1]; return Math.atan2(cx - w.x, cz - w.z); }
+  const a0 = PROC.th + w.s / R0, A = TAU + ga, a = Math.min(a0, A), r = lerp(w.gate[1], R0 + w.l, clamp(((A - a0) * R0) / w.ease, 0, 1)); // on the seventh round each one stops at its place before the gate
+  o.x = cx + Math.sin(a) * r; o.z = cz + Math.cos(a) * r; return a0 >= A ? Math.atan2(cx - w.x, cz - w.z) : null;
+}
+function showProcession(snap) {
+  if (!PROC.ready) { PROC.want = true; return; }
+  const hi = QL.tier === 'high'; PROC.on = true; PROC.want = null;
+  if (snap) { const raw = Math.atan2(P.x - CFG.cx, P.z - CFG.cz), goal = G.stage >= 4 ? TAU : (G.day * TAU) / 7; PROC.pa = raw + Math.round((goal - raw) / TAU) * TAU; PROC.th = G.stage >= 4 ? TAU : PROC.pa; PROC.call = G.now + 7; }
+  for (const w of PROC.walkers) {
+    w.on = hi || w.lo;
+    if (w.role === 'ark') { w.mesh.visible = w.on; for (const b of w.bearers) { b.on = w.on; b.holder.visible = w.on; } }
+    else { w.holder.visible = w.on; if (w.spear) { w.spear.visible = w.on; w.shield.visible = w.on; } if (w.horn) w.horn.visible = w.on; }
+    if (!w.on || (!snap && w.set)) continue; // (one that only now comes into view is set in its place too)
+    w.set = true; w.leg = G.collapsed ? 5 : 0; const rest = procSlot(w, WP); w.x = WP.x; w.z = WP.z; w.y = groundY(w.x, w.z); w.moving = false;
+    w.heading = rest === null ? Math.atan2(w.x - CFG.cx, w.z - CFG.cz) + Math.PI / 2 : Math.atan2(CFG.cx - w.x, CFG.cz - w.z);
+    for (const m of w.bearers || [w]) { m.y = w.y; for (const k in m.act) { m.wt[k] = k === 'Idle' ? 1 : 0; m.act[k].setEffectiveWeight(m.wt[k]); } }
+  }
+}
+function hideProcession() {
+  PROC.on = false; PROC.want = null;
+  for (const w of PROC.walkers) { w.on = false; if (w.role === 'ark') { w.mesh.visible = false; for (const b of w.bearers) { b.on = false; b.holder.visible = false; } } else { w.holder.visible = false; if (w.spear) { w.spear.visible = false; w.shield.visible = false; } if (w.horn) w.horn.visible = false; } }
+}
+function procAnim(m, want, dt, pace) {
+  for (const k in m.act) { const to = k === want ? 1 : 0; let v = damp(m.wt[k] || 0, to, 7, dt); if (!to && v < 0.004) v = 0; m.wt[k] = v; m.act[k].setEffectiveWeight(v); }
+  const ts = m.stride * clamp(pace || 1, 0.8, 2); if (m.act.Walk) m.act.Walk.timeScale = ts; if (m.act.HornWalk) m.act.HornWalk.timeScale = ts;
+  m.mixer.update(dt);
+}
+function hornCall(c) { // tap a priest and he answers with his horn
+  c.blow = G.now + 3.4; buzz(8); if (!SND.ctx || !SET.sound) return; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
+  const h = play('shofar', 0.5 / (1 + Math.hypot(c.x - P.x, c.z - P.z) / 16)); if (h) h.s.playbackRate.value = 1.1 + Math.random() * 0.14;
+}
+function updateProcession(dt) {
+  if (!PROC.ready || !PROC.on) return;
+  let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) PROC.th = Math.max(PROC.th, PROC.pa); // the host keeps ahead of the furthest point you have reached
+  const march = G.stage === 3 && !G.collapsed, vmax = CFG.speed * (march && AX.run && P.moving ? CFG.run * 1.08 : 1.25), now = G.now;
+  if (march && P.moving && !subsOff && G.phase === 'play' && now > PROC.call) { PROC.call = now + 18 + Math.random() * 10; const h = play('shofar', 0.07); if (h) h.s.playbackRate.value = 1.12 + Math.random() * 0.1; } // the horns, faintly, now and then (Joshua 6:13)
+  for (const w of PROC.walkers) {
+    if (!w.on) continue;
+    const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
+    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), k = Math.min(1, (sp * dt) / dist); w.x += dx * k; w.z += dz * k; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
+    else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
+    w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
+    const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
+    if (w.role === 'ark') { // the bearers keep their places at the poles
+      w.mesh.position.set(w.x, w.y + 1.36 + (go ? Math.abs(Math.sin(now * 5.2)) * 0.012 : 0), w.z); w.mesh.rotation.y = w.heading;
+      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, go ? 'Walk' : 'Idle', dt, w.pace); }
+      continue;
+    }
+    w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
+    if (w.role === 'soldier') {
+      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
+      const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
+      w.spear.quaternion.setFromUnitVectors(SHD_UP, V2); w.spear.position.set(hp.x - V2.x * 0.95, hp.y - V2.y * 0.95, hp.z - V2.z * 0.95);
+      const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3); // the shield is slung across the back
+      w.shield.position.set((a.x + b.x) / 2 - fx * 0.19, (a.y + b.y) / 2 - 0.25, (a.z + b.z) / 2 - fz * 0.19); w.shield.rotation.set(0, w.heading, 0);
+    } else {
+      const blow = w.blow > now || (G.stage === 4 && (ACT.going || G.cheer)) || (march && go && Math.sin(now * 0.55 + w.ph) > -0.25);
+      procAnim(w, go ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
+      const hd = w.head.getWorldPosition(V1), ff = w.face.getWorldPosition(V2), hand = w.hand.getWorldPosition(V3), k = w.hk;
+      const mx = lerp(hd.x, ff.x, 0.75) + fx * 0.03, my = lerp(hd.y, ff.y, 0.45) - 0.03, mz = lerp(hd.z, ff.z, 0.75) + fz * 0.03; // the lips
+      const ux = hand.x - mx, uy = hand.y - my, uz = hand.z - mz, ul = Math.hypot(ux, uy, uz) || 1;
+      const px = lerp(hand.x, mx, k), py = lerp(hand.y - 0.04, my, k), pz = lerp(hand.z, mz, k); // blowing: mouthpiece at the lips, the horn lying along the lifted hand; else it hangs from the hand
+      w.horn.position.set(px, py, pz); w.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k));
     }
   }
-  { const a = CROWD.th + 12.5 / CROWD.r, r = CROWD.r - (inward > 0 ? Math.min(1, inward) * 6 : 0), x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r; CROWD.ark.position.set(x, groundY(x, z) + 1.42 + (moving ? Math.abs(Math.sin(CROWD.D * 2.5)) * 0.03 : 0), z); CROWD.ark.rotation.y = gate ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2; }
-  for (const k in CROWD.mesh) CROWD.mesh[k].instanceMatrix.needsUpdate = true; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.instanceMatrix.needsUpdate = true;
+  const ark = PROC.ark, apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
+  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) apart(c, ark.x, ark.z, 1.5); } // those who walk with you make room for the host
+}
+function procBlock() { // you cannot walk through them either
+  if (!PROC.on) return;
+  const out = (x, z, min) => { const ex = P.x - x, ez = P.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-4) { const k = min / d; P.x = x + ex * k; P.z = z + ez * k; } };
+  for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) out(a.x, a.z, 1.2);
 }
 
+const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
 // ── houses built on top of the wall (cf. Joshua 2:15): small mud-brick rooms that show above the parapet
 const WH = { im: null, list: [] };
 function buildWallHouses() {

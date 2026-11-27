@@ -65,18 +65,52 @@
 }
 
 // ── the Jordan, stopped: a dry gravel bar across the bed, still pools lying lower on both sides ──
+// The water knows how deep it is (from the terrain), so it thins to clear over the sand at its edges, darkens where the
+// bed drops away, mirrors the sky at a low angle and carries small ripples that catch the sun.
 {
+  const rnd = rng(77), waves = [], size = 256, nd = new Uint8Array(size * size * 4); // a tiling map of ripple slopes: whole wave numbers only, so it repeats without a seam
+  for (let i = 0; i < 24; i++) { const k = 1 + Math.floor(rnd() * rnd() * 15), a = rnd() * TAU; let kx = Math.round(Math.cos(a) * k), kz = Math.round(Math.sin(a) * k); if (!kx && !kz) kx = 1; waves.push([kx, kz, rnd() * TAU, 1 / Math.pow(Math.hypot(kx, kz), 1.1)]); }
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const u = i / size, v = j / size; let dx = 0, dz = 0;
+    for (const [kx, kz, ph, amp] of waves) { const c = Math.cos(TAU * (kx * u + kz * v) + ph) * amp; dx += c * kx; dz += c * kz; }
+    const nx = -dx * 0.15, nz = -dz * 0.15, l = Math.hypot(nx, 1, nz), o = (j * size + i) * 4;
+    nd[o] = (nx / l * 0.5 + 0.5) * 255; nd[o + 1] = (nz / l * 0.5 + 0.5) * 255; nd[o + 2] = (1 / l) * 255; nd[o + 3] = 255;
+  }
+  const nmap = new THREE.DataTexture(nd, size, size, THREE.RGBAFormat); nmap.wrapS = nmap.wrapT = THREE.RepeatWrapping; nmap.magFilter = THREE.LinearFilter; nmap.minFilter = THREE.LinearMipmapLinearFilter; nmap.generateMipmaps = true; nmap.needsUpdate = true;
+  const ts = TER.n + 1, dd = new Uint8Array(ts * ts * 4); // how far the bed lies under the surface, one sample per terrain vertex
+  for (let i = 0; i < ts * ts; i++) { dd[i * 4] = clamp((RIV.level - TER.h[i] + 0.25) / 1.25, 0, 1) * 255; dd[i * 4 + 3] = 255; }
+  const dmap = new THREE.DataTexture(dd, ts, ts, THREE.RGBAFormat); dmap.magFilter = dmap.minFilter = THREE.LinearFilter; dmap.needsUpdate = true;
   const waterMat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, cA: { value: MOOD.wA1.clone() }, cB: { value: MOOD.wB1.clone() }, glint: { value: new THREE.Color(0xe8f3f6) } }]),
-    fog: true, transparent: true,
-    vertexShader: ['#include <common>', '#include <fog_pars_vertex>', 'varying vec2 vW;', 'void main() {', '  vec4 wp = modelMatrix * vec4(position, 1.0);', '  vW = wp.xz;', '  vec4 mvPosition = viewMatrix * wp;', '  gl_Position = projectionMatrix * mvPosition;', '  #include <fog_vertex>', '}'].join('\n'),
-    fragmentShader: ['#include <common>', '#include <fog_pars_fragment>', 'uniform float t;', 'uniform vec3 cA;', 'uniform vec3 cB;', 'uniform vec3 glint;', 'varying vec2 vW;', 'void main() {',
-      '  float n = sin(vW.x * 0.31 + t * 0.35) * sin(vW.y * 0.83 - t * 0.5) + 0.5 * sin(vW.x * 1.3 + vW.y * 1.9 + t * 0.9);',
-      '  float s = smoothstep(0.8, 1.4, n);', '  vec3 col = mix(cA, cB, 0.5 + 0.3 * n) + glint * s * 0.3;',
-      '  gl_FragColor = vec4(col, 0.95);', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n'),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, glint: { value: 0.4 }, cA: { value: MOOD.wA1.clone() }, cB: { value: MOOD.wB1.clone() }, cHor: { value: MOOD.fogA.clone() }, cZen: { value: MOOD.hemiSkyA.clone() }, cSun: { value: MOOD.sunA.clone() }, sunDir: { value: MOOD.dirA.clone() },
+      ter: { value: new THREE.Vector4(TER.x0, TER.z0, 1 / TER.cell, 1 / ts) }, nmap: { value: null }, dmap: { value: null } }]),
+    fog: true, transparent: true, depthWrite: false,
+    vertexShader: ['#include <common>', '#include <fog_pars_vertex>', 'varying vec3 vWp;', 'void main() {', '  vec4 wp = modelMatrix * vec4(position, 1.0);', '  vWp = wp.xyz;', '  vec4 mvPosition = viewMatrix * wp;', '  gl_Position = projectionMatrix * mvPosition;', '  #include <fog_vertex>', '}'].join('\n'),
+    fragmentShader: ['#include <common>', '#include <fog_pars_fragment>', 'uniform float t, glint;', 'uniform vec3 cA, cB, cHor, cZen, cSun, sunDir;', 'uniform vec4 ter;', 'uniform sampler2D nmap, dmap;', 'varying vec3 vWp;', 'void main() {',
+      '  vec2 p = vWp.xz;',
+      '  float depth = texture2D(dmap, ((p - ter.xy) * ter.z + 0.5) * ter.w).r * 1.25 - 0.25;',
+      '  if (depth < -0.03) discard;',
+      '  vec2 n1 = texture2D(nmap, p * 0.043 + vec2(t * 0.010, t * 0.006)).xy * 2.0 - 1.0;',
+      '  vec2 n2 = texture2D(nmap, p * 0.127 + vec2(-t * 0.017, t * 0.011)).xy * 2.0 - 1.0;',
+      '  vec2 n3 = texture2D(nmap, p * 0.37 + vec2(t * 0.021, -t * 0.024)).xy * 2.0 - 1.0;',
+      '  float calm = smoothstep(0.0, 0.3, depth);', // the ripples die away in the shallows
+      '  vec2 nn = (n1 * 0.9 + n2 * 0.6 + n3 * 0.34) * (0.3 + 0.7 * calm);',
+      '  vec3 n = normalize(vec3(nn.x * 0.5, 1.0, nn.y * 0.5));',
+      '  vec3 V = normalize(cameraPosition - vWp);',
+      '  float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);',
+      '  float dk = 1.0 - exp(-max(depth, 0.0) * 4.2);',
+      '  vec3 body = mix(cB, cA, dk);',
+      '  vec3 R = reflect(-V, n); R.y = abs(R.y);',
+      '  vec3 sky = mix(cHor, cZen, pow(clamp(R.y, 0.0, 1.0), 0.6));',
+      '  float sd = max(dot(R, sunDir), 0.0);',
+      '  vec3 col = mix(body, sky, fres * 0.88) + cSun * (pow(sd, 240.0) * 1.5 + pow(sd, 16.0) * 0.06) * glint;',
+      '  float lip = 1.0 - smoothstep(0.0, 0.09, depth);', // a pale rim where the water thins out over the sand
+      '  col = mix(col, cHor * 1.06 + 0.04, lip * 0.3 * texture2D(nmap, p * 0.55 + t * 0.008).z);',
+      '  float alpha = smoothstep(-0.03, 0.05, depth) * mix(0.4, 0.97, max(dk, fres));',
+      '  gl_FragColor = vec4(col, alpha);', '  #include <tonemapping_fragment>', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n'),
   });
+  waterMat.uniforms.nmap.value = nmap; waterMat.uniforms.dmap.value = dmap;
   WORLD.waterU = waterMat.uniforms;
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(880, RIV.z1 - RIV.z0 + 2), waterMat);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(880, RIV.z1 - RIV.z0 + 8), waterMat);
   w.rotation.x = -Math.PI / 2; w.position.set(0, RIV.level, (RIV.z0 + RIV.z1) / 2); w.renderOrder = 1; scene.add(w);
 }
 

@@ -111,7 +111,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -139,7 +139,7 @@ function jump() {
 }
 function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
   if (G.phase !== 'play' && G.phase !== 'beat') return null; let best = null, bd = Infinity;
-  for (const c of COMP) {
+  for (const c of PROC.on ? COMP.concat(PROC.people) : COMP) {
     if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 40) continue;
     V1.set(c.x, (c.y || 0) + 0.1, c.z).project(camera); V2.set(c.x, (c.y || 0) + 1.75, c.z).project(camera); if (V1.z > 1 || V2.z > 1) continue;
     const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
@@ -208,7 +208,7 @@ function heroTalk() {
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
-  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (NPC.cur === c && NPC.until > G.now) go(b); }).catch(() => {});
+  fetch(`/assets/audio/npc_${key}.mp3?v=3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (NPC.cur === c && NPC.until > G.now) go(b); }).catch(() => {});
 }
 function npcTalk(c) {
   const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
@@ -219,7 +219,7 @@ function npcTalk(c) {
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
-  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
+  fetch(`/assets/audio/npc_${key}.mp3?v=3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
 }
 
 $('#jumpBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); });
@@ -242,7 +242,9 @@ function setStage(n, quiet) {
   if (!quiet) { sceneCard(n); if (n > 1) netSend({ type: 'advance', to: n }); }
   if (n >= 2 && n <= 5) store('jericho:save', { stage: n, fear: G.fear ? G.fear.id : null, day: G.day, easy: AUTO.easy });
 }
-function setLamps() { lamps.forEach((l, i) => l.classList.toggle('on', i < G.day)); $('#days b').textContent = STR.dayNames[Math.min(G.day, 6)]; }
+function setLamps(hold) { // lit: the days walked; glowing softly: the day you are walking now. `hold` keeps the old name up while its night card shows
+  lamps.forEach((l, i) => { l.classList.toggle('on', i < G.day); l.classList.toggle('now', !hold && i === G.day); }); if (!hold) $('#days b').textContent = STR.dayNames[Math.min(G.day, 6)];
+}
 function setAuto(on, byUser) {
   if (on && (!G.target || G.phase !== 'play')) on = false;
   AUTO.on = on; if (byUser) AUTO.want = on; $('#auto').classList.toggle('on', on); $('#auto').classList.remove('nudge');

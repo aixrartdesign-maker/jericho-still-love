@@ -43,8 +43,8 @@ const STR = {
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
   hintTouch: '왼쪽 끌기 걷기 · 오른쪽 끌기 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
-  npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
-  npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
+  npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나', soldier: '군사' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
+  npc: {"march_soldier_1": "앞길은 저희가 살피겠습니다. 걱정 말고 걸으세요.", "march_soldier_2": "창은 들었지만, 싸움은 그분께 속했습니다.", "gate_soldier_1": "명령이 떨어지면, 힘껏 외치겠습니다.", "fallen_soldier_1": "창 한 번 쓰지 않았는데… 성이 무너졌습니다.", "ruins_soldier_1": "이 돌무더기를 볼 때마다, 오늘을 기억하겠습니다.", "again_soldier_1": "다음 길도 앞서 걷겠습니다. 함께 가시지요.", "hello_soldier_1": "평안하십니까. 길은 저희가 지키겠습니다.", "hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
   hintEasyTouch: '화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
   auto: '자동', warp: '빛으로', hintWarp: '빛을 누르면 바로 갑니다',
@@ -142,7 +142,7 @@ const MOOD = {
   hemiSkyA: new THREE.Color(0xbfc3cc), hemiSkyB: new THREE.Color(0xffe8c2),
   hemiGndA: new THREE.Color(0x6b655c), hemiGndB: new THREE.Color(0x94703f),
   sunA: new THREE.Color(0xd4d7dd), sunB: new THREE.Color(0xffc56e),
-  wA1: new THREE.Color(0x3d5f6e), wA2: new THREE.Color(0x6a5a40), wB1: new THREE.Color(0x7fa2af), wB2: new THREE.Color(0xe9bd7c),
+  wA1: new THREE.Color(0x2b423c), wA2: new THREE.Color(0x4d4a2d), wB1: new THREE.Color(0x8a917a), wB2: new THREE.Color(0xc9a468), // the river: deep, then shallow
   moteA: new THREE.Color(0xc9bea6), moteB: new THREE.Color(0xfff0c4),
   ridgeFarA: new THREE.Color(0x7f8187), ridgeFarB: new THREE.Color(0xe0b48a), ridgeNearA: new THREE.Color(0x6c6c70), ridgeNearB: new THREE.Color(0xc79368),
   fogDA: 0.0105, hemiIA: 0.85, sunIA: 2.5, tintA: new THREE.Color(1, 1, 1),
@@ -186,7 +186,7 @@ function applyMood(h) {
     WORLD.skyHope.material.opacity = h; WORLD.skyFear.visible = h < 1; WORLD.skyFear.material.color.copy(MOOD.tintA);
     if (h >= 1 && WORLD.skyHope.material.transparent) { WORLD.skyHope.material.transparent = false; WORLD.skyHope.material.needsUpdate = true; WORLD.skyHope.renderOrder = -11; }
   }
-  if (WORLD.waterU) { WORLD.waterU.cA.value.lerpColors(MOOD.wA1, MOOD.wA2, h); WORLD.waterU.cB.value.lerpColors(MOOD.wB1, MOOD.wB2, h); if (WORLD.wallMat) WORLD.wallMat.color.copy(WORLD.waterU.cB.value).lerp(WHITE, 0.25); }
+  if (WORLD.waterU) { WORLD.waterU.cA.value.lerpColors(MOOD.wA1, MOOD.wA2, h); WORLD.waterU.cB.value.lerpColors(MOOD.wB1, MOOD.wB2, h); }
   if (WORLD.sunSprite) WORLD.sunSprite.material.opacity = h * 0.95;
   if (WORLD.ridges) for (const r of WORLD.ridges) { r.material.color.lerpColors(r.userData.near ? MOOD.ridgeNearA : MOOD.ridgeFarA, r.userData.near ? MOOD.ridgeNearB : MOOD.ridgeFarB, h); if (r.userData.haze) r.userData.haze.value.copy(scene.fog.color); }
   if (WORLD.fires) for (const f of WORLD.fires) if (f.userData.wall) f.visible = !G.collapsed;
@@ -255,7 +255,7 @@ en: {
   tips: ['Earphones make it deeper', 'Auto walk lets you walk with one hand', 'Tap a distant light to go there at once', 'The whole walk takes about 6 minutes'],
   easy: 'Walk with ease', easySub: 'Follows the path for you', manual: 'Walk yourself', manualSub: 'Steer with your finger', resume: 'Continue walking',
   skip: 'Tap to skip', hintTouch: 'Drag left to walk · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
-  npcName: { priest: 'Priest', woman: 'Woman', elder: 'Elder', self: 'Me' }, npcHint: 'Tap a fellow walker, or yourself, to hear them.', jump: 'Jump',
+  npcName: { priest: 'Priest', woman: 'Woman', elder: 'Elder', self: 'Me', soldier: 'Soldier' }, npcHint: 'Tap a fellow walker, or yourself, to hear them.', jump: 'Jump',
   hintEasyTouch: 'Drag to look around', hintEasyKeys: 'Walking by itself · drag to look · F to stop',
   turn: 'This way', close: 'Close', optView: 'View', v3: '3rd person', v1: '1st person', auto: 'Auto', warp: 'To light', hintWarp: 'Tap the light to go there',
   stages: [['Cross', 'The Jordan has stopped. Walk across the dry riverbed'], ['Face', 'Walk to the light and face the city of Jericho'], ['Go forward', 'Follow the light around the city'], ['Fall', 'Tap the shofar on screen to blow it'], ['Look back', 'Walk to the pile of stones at the heart of the fallen city'], ['Again, go forward', 'Walk out again, toward the rising sun']],
@@ -287,6 +287,7 @@ en: {
   cardMine: 'My Jericho', cardCore: 'God, who still loves us and leads us on a good path', cardWho: 'Gwanglim Church Young Adults Dalet Team × Christian Artists Mission',
   fears: [['Anxiety', 'Even on anxious days, Someone walks with you.', 'Joshua 1:9'], ['Loneliness', 'It was never a road walked alone. He was with you from the start.', 'Isaiah 41:10'], ['Failure', 'Where things fell apart is not the end, but where flowers bloom.', 'Lamentations 3:22–23'], ['Tomorrow', 'Even an unseen tomorrow lies on a good path.', 'Jeremiah 29:11']],
   npc: {
+    march_soldier_1: 'We will watch the road ahead. Walk on without worry.', march_soldier_2: 'I carry a spear, but the battle belongs to Him.', gate_soldier_1: 'When the order comes, I will shout with all my strength.', fallen_soldier_1: 'I never once used my spear… and the city fell.', ruins_soldier_1: 'Whenever I see this heap of stones, I will remember today.', again_soldier_1: 'On the next road too, I will walk ahead. Let us go together.', hello_soldier_1: 'Peace to you. We will guard the road.',
     march_priest_1: 'It is fine to walk in silence. The ark goes before us.', march_priest_2: 'Not the trumpet yet. Today we simply walk together.',
     march_woman_1: 'I was scared at first too. Walking together, my feet feel lighter.', march_woman_2: 'Do not look only at the wall. Look at the people walking beside you.',
     march_elder_1: 'I walked forty years in the wilderness. Seven days will pass quickly.', march_elder_2: 'The promise may seem slow, but it is never late.',
@@ -311,7 +312,7 @@ zh: {
   tips: ['戴上耳机，感受更深', '自动行走可以单手体验', '点击远处的光，可直接到达', '全程约需6分钟'],
   easy: '轻松行走', easySub: '自动沿路前行', manual: '自己行走', manualSub: '用手指控制方向', resume: '继续行走',
   skip: '点击屏幕跳过', hintTouch: '左侧拖动行走 · 右侧拖动环顾', hintKeys: 'WASD 行走 · Shift 奔跑 · 空格 跳跃 · 拖动环顾',
-  npcName: { priest: '祭司', woman: '同行的妇人', elder: '老人', self: '我' }, npcHint: '点击同行的人或自己，可以听到他们说话。', jump: '跳跃',
+  npcName: { priest: '祭司', woman: '同行的妇人', elder: '老人', self: '我', soldier: '士兵' }, npcHint: '点击同行的人或自己，可以听到他们说话。', jump: '跳跃',
   hintEasyTouch: '拖动屏幕环顾四周', hintEasyKeys: '自动行走中 · 拖动环顾 · 按 F 停止',
   turn: '这边', close: '关闭', optView: '视角', v3: '第三人称', v1: '第一人称', auto: '自动', warp: '到光处', hintWarp: '点击光，即可直接到达',
   stages: [['渡过', '约旦河水已停住，走过干涸的河床'], ['面对', '走向光柱，面对耶利哥城'], ['前行', '跟随光，绕城而行'], ['倒塌', '点击屏幕上的羊角号吹响它'], ['回望', '走到倒塌之城中央的石堆'], ['再次前行', '朝着日出的方向，再次走出去']],
@@ -337,6 +338,7 @@ zh: {
   cardMine: '我的耶利哥', cardCore: '即便如此，仍爱我们、引导我们走善路的神', cardWho: '光林教会青年宣教局 Dalet 团队 × 美术人宣教会',
   fears: [['不安', '即使在忧虑的日子，也有一位与你同行。', '约书亚记 1:9'], ['孤独', '这从不是独自走的路，祂从一开始就同在。', '以赛亚书 41:10'], ['失败', '倒塌之处不是终点，而是花开的地方。', '耶利米哀歌 3:22–23'], ['明天', '看不见的明天，也在善的道路上。', '耶利米书 29:11']],
   npc: {
+    march_soldier_1: '前面的路由我们来察看。请放心走吧。', march_soldier_2: '我手里握着长矛，但争战属于祂。', gate_soldier_1: '命令一下，我就尽力呼喊。', fallen_soldier_1: '长矛一次也没用上……城就倒塌了。', ruins_soldier_1: '每次看见这堆石头，我都会记得今天。', again_soldier_1: '下一段路，我也走在前面。我们一起走吧。', hello_soldier_1: '愿你平安。路由我们来守护。',
     march_priest_1: '默默地走也没关系，约柜在前面引领。', march_priest_2: '还不到吹号的时候。今天只是一起行走。',
     march_woman_1: '我一开始也很害怕。一起走，脚步就轻了。', march_woman_2: '不要只看城墙，也看看身边一起走的人。',
     march_elder_1: '我在旷野走了四十年。七天，很快就过去。', march_elder_2: '应许看似迟延，却从不迟到。',
@@ -361,7 +363,7 @@ ja: {
   tips: ['イヤホンをつけると、より深く聞こえます', '自動歩行なら片手でも歩けます', '遠くの光をタップすると、すぐに移動できます', '最後まで歩くのに約6分かかります'],
   easy: '楽に歩く', easySub: '道に沿って自動で歩きます', manual: '自分で歩く', manualSub: '指で方向を決めます', resume: '続きから歩く',
   skip: 'タップでスキップ', hintTouch: '左をドラッグで歩く · 右をドラッグで見回す', hintKeys: 'WASD 歩く · Shift 走る · Space ジャンプ · ドラッグで見回す',
-  npcName: { priest: '祭司', woman: '共に歩く女性', elder: '老人', self: 'わたし' }, npcHint: '共に歩く人や自分をタップすると、声が聞こえます。', jump: 'ジャンプ',
+  npcName: { priest: '祭司', woman: '共に歩く女性', elder: '老人', self: 'わたし', soldier: '兵士' }, npcHint: '共に歩く人や自分をタップすると、声が聞こえます。', jump: 'ジャンプ',
   hintEasyTouch: 'ドラッグで見回す', hintEasyKeys: '自動で歩いています · ドラッグで見回す · F で停止',
   turn: 'こちらへ', close: '閉じる', optView: '視点', v3: '三人称', v1: '一人称', auto: '自動', warp: '光へ', hintWarp: '光をタップするとすぐに行けます',
   stages: [['渡る', '流れが止まったヨルダン川、乾いた川床を歩いて渡ってください'], ['向き合う', '光の柱まで歩き、エリコの町と向き合ってください'], ['進む', '光に従って町の周りを歩いてください'], ['崩れる', '画面の角笛をタップして吹いてください'], ['振り返る', '崩れた町の真ん中、石積みまで歩いてください'], ['再び、進む', '日の昇る方へ、もう一度歩き出してください']],
@@ -387,6 +389,7 @@ ja: {
   cardMine: 'わたしのエリコ', cardCore: 'それでもわたしたちを愛し、善い道へ導かれる神', cardWho: '光林教会 青年宣教局 ダレットチーム × 美術人宣教会',
   fears: [['不安', '思い煩いの多い日にも、共に歩んでくださる方がいます。', 'ヨシュア記 1:9'], ['孤独', 'ひとりで回る道ではありませんでした。初めから共におられました。', 'イザヤ書 41:10'], ['失敗', '崩れた場所は終わりではなく、花が咲く場所です。', '哀歌 3:22–23'], ['明日', '見えない明日も、善い道の上に置かれています。', 'エレミヤ書 29:11']],
   npc: {
+    march_soldier_1: '行く手は私たちが見張ります。安心して歩いてください。', march_soldier_2: '槍は持っていますが、戦いはあの方のものです。', gate_soldier_1: '命令が下れば、力のかぎり叫びます。', fallen_soldier_1: '槍を一度も使わなかったのに…城が崩れました。', ruins_soldier_1: 'この石の山を見るたびに、今日を思い出します。', again_soldier_1: '次の道も先に立って歩きます。ともに行きましょう。', hello_soldier_1: '平安がありますように。道は私たちが守ります。',
     march_priest_1: '黙って歩いても大丈夫です。契約の箱が先を行っていますから。', march_priest_2: '角笛はまだです。今日はただ、共に歩く日です。',
     march_woman_1: 'わたしも最初は怖かった。一緒に歩くと足が軽くなります。', march_woman_2: '城壁ばかり見ないで、隣を歩く人たちも見てください。',
     march_elder_1: '荒野を四十年歩いたのじゃ。七日など、すぐじゃよ。', march_elder_2: '約束は遅く思えても、遅れることはないのじゃ。',
@@ -411,7 +414,7 @@ vi: {
   tips: ['Đeo tai nghe để nghe sâu hơn', 'Nút Tự động giúp bạn đi chỉ với một tay', 'Chạm vào ánh sáng ở xa để đến ngay', 'Đi hết hành trình mất khoảng 6 phút'],
   easy: 'Đi nhẹ nhàng', easySub: 'Tự động đi theo con đường', manual: 'Tự đi', manualSub: 'Dùng ngón tay chọn hướng', resume: 'Đi tiếp',
   skip: 'Chạm để bỏ qua', hintTouch: 'Kéo bên trái để đi · kéo bên phải để nhìn', hintKeys: 'WASD đi · Shift chạy · Space nhảy · kéo để nhìn',
-  npcName: { priest: 'Thầy tế lễ', woman: 'Người phụ nữ', elder: 'Cụ già', self: 'Tôi' }, npcHint: 'Chạm vào người cùng đi hoặc chính bạn để nghe họ nói.', jump: 'Nhảy',
+  npcName: { priest: 'Thầy tế lễ', woman: 'Người phụ nữ', elder: 'Cụ già', self: 'Tôi', soldier: 'Người lính' }, npcHint: 'Chạm vào người cùng đi hoặc chính bạn để nghe họ nói.', jump: 'Nhảy',
   hintEasyTouch: 'Kéo màn hình để nhìn quanh', hintEasyKeys: 'Đang tự đi · kéo để nhìn · F để dừng',
   turn: 'Lối này', close: 'Đóng', optView: 'Góc nhìn', v3: 'Ngôi thứ ba', v1: 'Ngôi thứ nhất', auto: 'Tự động', warp: 'Đến ánh sáng', hintWarp: 'Chạm vào ánh sáng để đến ngay',
   stages: [['Băng qua', 'Sông Giô-đanh đã ngừng chảy, hãy đi qua lòng sông khô'], ['Đối diện', 'Đi đến cột ánh sáng và đối diện thành Giê-ri-cô'], ['Tiến bước', 'Theo ánh sáng, đi quanh thành'], ['Sụp đổ', 'Chạm vào kèn sừng trên màn hình để thổi'], ['Nhìn lại', 'Đi đến đống đá giữa thành đã sụp đổ'], ['Lại tiến bước', 'Hướng về phía mặt trời mọc, hãy bước đi lần nữa']],
@@ -437,6 +440,7 @@ vi: {
   cardMine: 'Giê-ri-cô của tôi', cardCore: 'Đức Chúa Trời vẫn yêu thương và dẫn chúng ta trên con đường tốt lành', cardWho: 'Nhóm Dalet, Ban Thanh niên Hội thánh Gwanglim × Hội Truyền giáo Nghệ sĩ',
   fears: [['Lo âu', 'Ngay cả trong những ngày lo lắng, vẫn có Đấng đồng hành.', 'Giô-suê 1:9'], ['Cô đơn', 'Đó chưa bao giờ là con đường đi một mình. Ngài đã ở cùng từ đầu.', 'Ê-sai 41:10'], ['Thất bại', 'Nơi sụp đổ không phải là kết thúc, mà là nơi hoa nở.', 'Ca-thương 3:22–23'], ['Ngày mai', 'Ngày mai chưa thấy cũng nằm trên con đường tốt lành.', 'Giê-rê-mi 29:11']],
   npc: {
+    march_soldier_1: 'Đường phía trước đã có chúng tôi canh. Bạn cứ yên tâm bước đi.', march_soldier_2: 'Tôi cầm giáo, nhưng trận chiến thuộc về Ngài.', gate_soldier_1: 'Khi có lệnh, tôi sẽ hô lên hết sức mình.', fallen_soldier_1: 'Chưa một lần dùng đến ngọn giáo… vậy mà thành đã sụp đổ.', ruins_soldier_1: 'Mỗi lần nhìn đống đá này, tôi sẽ nhớ đến hôm nay.', again_soldier_1: 'Chặng đường tới tôi cũng sẽ đi trước. Chúng ta cùng đi nhé.', hello_soldier_1: 'Bình an cho bạn. Chúng tôi sẽ canh giữ con đường.',
     march_priest_1: 'Im lặng mà đi cũng được. Hòm giao ước đang đi trước.', march_priest_2: 'Chưa đến lúc thổi kèn. Hôm nay chỉ cùng nhau bước đi.',
     march_woman_1: 'Lúc đầu tôi cũng sợ. Đi cùng nhau, bước chân nhẹ hơn.', march_woman_2: 'Đừng chỉ nhìn tường thành, hãy nhìn những người đi bên cạnh.',
     march_elder_1: 'Ta đã đi bốn mươi năm trong đồng vắng. Bảy ngày qua nhanh thôi.', march_elder_2: 'Lời hứa có vẻ chậm, nhưng chẳng bao giờ trễ.',
@@ -461,7 +465,7 @@ tl: {
   tips: ['Mas malalim ang tunog kung may earphones', 'Sa Auto, makalalakad ka gamit ang isang kamay', 'Pindutin ang malayong liwanag para agad makarating', 'Mga 6 na minuto ang buong paglalakad'],
   easy: 'Madaling lakad', easySub: 'Kusang sinusundan ang daan', manual: 'Sariling lakad', manualSub: 'Daliri ang magtuturo ng direksiyon', resume: 'Ituloy ang lakad',
   skip: 'Pindutin para laktawan', hintTouch: 'Hilahin sa kaliwa para lumakad · sa kanan para tumingin', hintKeys: 'WASD lakad · Shift takbo · Space talon · hilahin para tumingin',
-  npcName: { priest: 'Saserdote', woman: 'Babaeng kasama', elder: 'Matanda', self: 'Ako' }, npcHint: 'Pindutin ang kasama o ang sarili para marinig sila.', jump: 'Talon',
+  npcName: { priest: 'Saserdote', woman: 'Babaeng kasama', elder: 'Matanda', self: 'Ako', soldier: 'Kawal' }, npcHint: 'Pindutin ang kasama o ang sarili para marinig sila.', jump: 'Talon',
   hintEasyTouch: 'Hilahin ang screen para tumingin', hintEasyKeys: 'Kusang naglalakad · hilahin para tumingin · F para huminto',
   turn: 'Dito', close: 'Isara', optView: 'Tanaw', v3: 'Ikatlong panauhan', v1: 'Unang panauhan', auto: 'Auto', warp: 'Sa liwanag', hintWarp: 'Pindutin ang liwanag para agad pumunta',
   stages: [['Tumawid', 'Tumigil ang Ilog Jordan. Lakarin ang tuyong ilog'], ['Harapin', 'Lumakad sa liwanag at harapin ang lungsod ng Jerico'], ['Sumulong', 'Sundan ang liwanag paikot sa lungsod'], ['Gumuho', 'Pindutin ang tambuli sa screen para hipan'], ['Lumingon', 'Lumakad sa bunton ng bato sa gitna ng gumuhong lungsod'], ['Muling sumulong', 'Patungo sa sikat ng araw, lumakad muli']],
@@ -487,6 +491,7 @@ tl: {
   cardMine: 'Ang aking Jerico', cardCore: 'Ang Diyos na patuloy na umiibig sa atin at umaakay sa mabuting daan', cardWho: 'Dalet Team, Young Adults ng Gwanglim Church × Christian Artists Mission',
   fears: [['Pagkabalisa', 'Kahit sa mga araw ng pag-aalala, may Kasama kang lumalakad.', 'Josue 1:9'], ['Pag-iisa', 'Hindi ito kailanman daang nilakad nang mag-isa. Kasama Siya mula sa simula.', 'Isaias 41:10'], ['Kabiguan', 'Ang lugar ng pagguho ay hindi wakas, kundi lugar kung saan namumukadkad ang bulaklak.', 'Panaghoy 3:22–23'], ['Bukas', 'Pati ang bukas na di pa nakikita ay nasa mabuting daan.', 'Jeremias 29:11']],
   npc: {
+    march_soldier_1: 'Kami ang magbabantay sa daan sa unahan. Lumakad ka nang walang alala.', march_soldier_2: 'May hawak akong sibat, ngunit sa Kanya ang labanan.', gate_soldier_1: 'Pagdating ng utos, sisigaw ako nang buong lakas.', fallen_soldier_1: 'Ni minsan ay hindi ko ginamit ang sibat… ngunit gumuho ang lungsod.', ruins_soldier_1: 'Tuwing makikita ko ang buntong ito ng mga bato, maaalala ko ang araw na ito.', again_soldier_1: 'Sa susunod na daan, mauuna pa rin ako. Sabay tayong lumakad.', hello_soldier_1: 'Kapayapaan sa iyo. Kami ang magbabantay sa daan.',
     march_priest_1: 'Ayos lang lumakad nang tahimik. Nauuna sa atin ang kaban.', march_priest_2: 'Hindi pa oras ng tambuli. Ngayon, sabay lang tayong lalakad.',
     march_woman_1: 'Natakot din ako noong una. Kapag sabay-sabay, gumagaan ang paa.', march_woman_2: 'Huwag lang pader ang tingnan. Tingnan din ang mga kasabay mo.',
     march_elder_1: 'Apatnapung taon akong lumakad sa ilang. Mabilis lang ang pitong araw.', march_elder_2: 'Mukhang mabagal ang pangako, pero hindi ito nahuhuli.',
@@ -511,7 +516,7 @@ my: {
   tips: ['နားကြပ်တပ်လျှင် ပိုနက်ရှိုင်းစွာ ကြားရပါမည်', 'အလိုအလျောက် ခလုတ်ဖြင့် လက်တစ်ဖက်တည်းဖြင့် လျှောက်နိုင်သည်', 'အဝေးရှိ အလင်းကို နှိပ်လျှင် ချက်ချင်းရောက်နိုင်သည်', 'အဆုံးထိ လျှောက်ရန် ၆ မိနစ်ခန့် ကြာသည်'],
   easy: 'အလွယ်တကူ လျှောက်ရန်', easySub: 'လမ်းအတိုင်း အလိုအလျောက် လျှောက်သည်', manual: 'ကိုယ်တိုင် လျှောက်ရန်', manualSub: 'လက်ချောင်းဖြင့် ဦးတည်ရာ ရွေးသည်', resume: 'ဆက်လျှောက်ရန်',
   skip: 'ကျော်ရန် နှိပ်ပါ', hintTouch: 'ဘယ်ဘက်ဆွဲ၍ လျှောက် · ညာဘက်ဆွဲ၍ ကြည့်', hintKeys: 'WASD လျှောက် · Shift ပြေး · Space ခုန် · ဆွဲ၍ ကြည့်',
-  npcName: { priest: 'ယဇ်ပုရောဟိတ်', woman: 'အတူလျှောက်သော အမျိုးသမီး', elder: 'အဘိုးအို', self: 'ကျွန်ုပ်' }, npcHint: 'အတူလျှောက်သူ သို့မဟုတ် ကိုယ့်ကိုယ်ကို နှိပ်လျှင် စကားသံ ကြားရပါမည်။', jump: 'ခုန်',
+  npcName: { priest: 'ယဇ်ပုရောဟိတ်', woman: 'အတူလျှောက်သော အမျိုးသမီး', elder: 'အဘိုးအို', self: 'ကျွန်ုပ်', soldier: 'စစ်သား' }, npcHint: 'အတူလျှောက်သူ သို့မဟုတ် ကိုယ့်ကိုယ်ကို နှိပ်လျှင် စကားသံ ကြားရပါမည်။', jump: 'ခုန်',
   hintEasyTouch: 'ပတ်ဝန်းကျင်ကြည့်ရန် ဆွဲပါ', hintEasyKeys: 'အလိုအလျောက် လျှောက်နေသည် · ဆွဲ၍ ကြည့် · F ဖြင့် ရပ်',
   turn: 'ဤဘက်', close: 'ပိတ်ရန်', optView: 'မြင်ကွင်း', v3: 'တတိယပုဂ္ဂိုလ်', v1: 'ပထမပုဂ္ဂိုလ်', auto: 'အလိုအလျောက်', warp: 'အလင်းဆီ', hintWarp: 'အလင်းကို နှိပ်လျှင် ချက်ချင်း ရောက်သည်',
   stages: [['ဖြတ်ကူး', 'ယော်ဒန်မြစ်ရေ ရပ်တန့်ပြီ၊ ခြောက်သွေ့သော မြစ်ကြမ်းပြင်ကို ဖြတ်လျှောက်ပါ'], ['ရင်ဆိုင်', 'အလင်းတိုင်ဆီ လျှောက်ပြီး ယေရိခေါမြို့ကို ရင်ဆိုင်ပါ'], ['ရှေ့သို့', 'အလင်းနောက်လိုက်၍ မြို့ပတ်လည် လျှောက်ပါ'], ['ပြိုကျ', 'မျက်နှာပြင်ပေါ်ရှိ ဦးချိုတံပိုးကို နှိပ်၍ မှုတ်ပါ'], ['နောက်ပြန်ကြည့်', 'ပြိုကျသောမြို့ အလယ်ရှိ ကျောက်ပုံဆီ လျှောက်ပါ'], ['တဖန် ရှေ့သို့', 'နေထွက်ရာဘက်သို့ တဖန် လျှောက်ထွက်ပါ']],
@@ -537,6 +542,7 @@ my: {
   cardMine: 'ကျွန်ုပ်၏ ယေရိခေါ', cardCore: 'ကျွန်ုပ်တို့ကို ချစ်၍ ကောင်းသောလမ်းသို့ ပို့ဆောင်တော်မူသော ဘုရားသခင်', cardWho: 'ဂွမ်လင်းအသင်းတော် လူငယ် Dalet အဖွဲ့ × ခရစ်ယာန်အနုပညာရှင် သာသနာအဖွဲ့',
   fears: [['စိုးရိမ်ပူပန်မှု', 'စိုးရိမ်ပူပန်သော နေ့ရက်များတွင်ပင် အတူလျှောက်သော အရှင်ရှိတော်မူသည်။', 'ယောရှု ၁:၉'], ['အထီးကျန်မှု', 'တစ်ယောက်တည်း လျှောက်သောလမ်း မဟုတ်ခဲ့ပါ။ အစကတည်းက အတူရှိခဲ့သည်။', 'ဟေရှာယ ၄၁:၁၀'], ['ရှုံးနိမ့်မှု', 'ပြိုကျသောနေရာသည် အဆုံးမဟုတ်ဘဲ ပန်းပွင့်ရာနေရာ ဖြစ်သည်။', 'ယေရမိ မြည်တမ်းစကား ၃:၂၂–၂၃'], ['မနက်ဖြန်', 'မမြင်ရသေးသော မနက်ဖြန်လည်း ကောင်းသောလမ်းပေါ်တွင် ရှိသည်။', 'ယေရမိ ၂၉:၁၁']],
   npc: {
+    march_soldier_1: 'ရှေ့လမ်းကို ကျွန်ုပ်တို့ စောင့်ကြည့်ပါမည်။ စိတ်မပူဘဲ လျှောက်ပါ။', march_soldier_2: 'လှံကို ကိုင်ထားသော်လည်း စစ်ပွဲသည် ကိုယ်တော်နှင့် ဆိုင်ပါသည်။', gate_soldier_1: 'အမိန့်ရသည်နှင့် အားကုန် ကြွေးကြော်ပါမည်။', fallen_soldier_1: 'လှံကို တစ်ခါမျှ မသုံးခဲ့ရ… မြို့ကတော့ ပြိုကျသွားပြီ။', ruins_soldier_1: 'ဤကျောက်ပုံကို မြင်တိုင်း ယနေ့ကို သတိရပါမည်။', again_soldier_1: 'နောက်လမ်းတွင်လည်း ရှေ့က လျှောက်ပါမည်။ အတူသွားကြစို့။', hello_soldier_1: 'ငြိမ်သက်ခြင်း ရှိပါစေ။ လမ်းကို ကျွန်ုပ်တို့ စောင့်ရှောက်ပါမည်။',
     march_priest_1: 'တိတ်ဆိတ်စွာ လျှောက်လည်း ရပါသည်။ ပဋိညာဉ်သေတ္တာ ရှေ့ကသွားနေပါပြီ။', march_priest_2: 'တံပိုးမှုတ်ချိန် မရောက်သေးပါ။ ယနေ့ အတူလျှောက်ရုံသာ။',
     march_woman_1: 'ကျွန်မလည်း အစက ကြောက်ခဲ့သည်။ အတူလျှောက်တော့ ခြေလှမ်း ပေါ့သွားသည်။', march_woman_2: 'မြို့ရိုးကိုသာ မကြည့်ပါနှင့်။ ဘေးမှ အတူလျှောက်သူများကိုလည်း ကြည့်ပါ။',
     march_elder_1: 'တောကန္တာရတွင် အနှစ်လေးဆယ် လျှောက်ခဲ့သည်။ ခုနစ်ရက်ဆိုတာ ခဏလေးပါ။', march_elder_2: 'ကတိတော်သည် နှေးသည်ဟု ထင်ရသော်လည်း ဘယ်တော့မျှ နောက်မကျပါ။',
@@ -561,7 +567,7 @@ ln: {
   tips: ['Na écouteurs, okoyoka malamu koleka', 'Na Auto, okoki kotambola na loboko moko', 'Simba pole ya mosika mpo na kokoma kuna noki', 'Mobembo mobimba ezali pene na miniti 6'],
   easy: 'Kotambola malembe', easySub: 'Elandi nzela yango moko', manual: 'Kotambola yo moko', manualSub: 'Mosapi na yo emonisi nzela', resume: 'Kokoba kotambola',
   skip: 'Simba mpo na koleka', hintTouch: 'Benda na loboko ya mwasi mpo na kotambola · na ya mobali mpo na kotala', hintKeys: 'WASD kotambola · Shift kopota mbangu · Space kopumbwa · benda mpo na kotala',
-  npcName: { priest: 'Nganga-Nzambe', woman: 'Mwasi moninga', elder: 'Mobange', self: 'Ngai' }, npcHint: 'Simba moninga ya mobembo to yo moko mpo na koyoka bango.', jump: 'Kopumbwa',
+  npcName: { priest: 'Nganga-Nzambe', woman: 'Mwasi moninga', elder: 'Mobange', self: 'Ngai', soldier: 'Soda' }, npcHint: 'Simba moninga ya mobembo to yo moko mpo na koyoka bango.', jump: 'Kopumbwa',
   hintEasyTouch: 'Benda mpo na kotala zingazinga', hintEasyKeys: 'Ezali kotambola yango moko · benda mpo na kotala · F mpo na kotelema',
   turn: 'Awa', close: 'Kokanga', optView: 'Botali', v3: 'Moto ya misato', v1: 'Moto ya liboso', auto: 'Auto', warp: 'Na pole', hintWarp: 'Simba pole mpo na kokende kuna noki',
   stages: [['Kokatisa', 'Ebale Yordani etelemi. Tambola na nse ya ebale oyo ekauki'], ['Kokutana', 'Tambola tii na likonzi ya pole mpe kutana na engumba Yeriko'], ['Kokende liboso', 'Landa pole, zinga engumba'], ['Kokweya', 'Simba kelelo na ekrani mpo na kobeta yango'], ['Kotala nsima', 'Tambola tii na liboke ya mabanga na kati ya engumba oyo ekweyi'], ['Lisusu, kokende liboso', 'Kende lisusu epai moi ebimaka']],
@@ -587,6 +593,7 @@ ln: {
   cardMine: 'Yeriko na ngai', cardCore: 'Nzambe oyo alingaka biso kaka mpe atambwisaka biso na nzela ya malamu', cardWho: 'Ekipi Dalet ya bilenge, Lingomba Gwanglim × Misio ya Bayekoli ya Mayele',
   fears: [['Mitungisi', 'Ata na mikolo ya mitungisi, Moto moko atambolaka na yo.', 'Yosua 1:9'], ['Bomoko', 'Ezalaki ata mokolo moko te nzela ya kotambola yo moko. Azalaki elongo na yo uta ebandeli.', 'Yisaya 41:10'], ['Kozanga kolonga', 'Esika oyo ekweyaki ezali nsuka te, kasi esika bafololo ebimaka.', 'Bileli 3:22–23'], ['Lobi', 'Ata lobi oyo emonani naino te ezali na nzela ya malamu.', 'Yilimia 29:11']],
   npc: {
+    march_soldier_1: 'Biso tokokengela nzela ya liboso. Tambola na kimia.', march_soldier_2: 'Nasimbi likonga, kasi etumba ezali ya Ye.', gate_soldier_1: 'Soki mitindo epesami, nakoganga na makasi na ngai nyonso.', fallen_soldier_1: 'Nasaleli likonga ata mbala moko te… kasi engumba ekwei.', ruins_soldier_1: 'Mbala nyonso nakomona liboke oyo ya mabanga, nakokanisa mokolo ya lelo.', again_soldier_1: 'Na nzela ekoya mpe, nakotambola liboso. Tokende elongo.', hello_soldier_1: 'Kimia ezala na yo. Biso tokobatela nzela.',
     march_priest_1: 'Ezali malamu kotambola na kimya. Sanduku ya kondimana ezali liboso.', march_priest_2: 'Ntango ya kelelo ekoki naino te. Lelo totambola kaka elongo.',
     march_woman_1: 'Ngai mpe nabangaki na ebandeli. Na kotambola elongo, makolo ekomi pepele.', march_woman_2: 'Tala kaka efelo te. Tala mpe bato oyo bazali kotambola pembeni na yo.',
     march_elder_1: 'Natambolaki mibu ntuku minei na esobe. Mikolo nsambo ekoleka noki.', march_elder_2: 'Elaka ekoki komonana malembe, kasi ekoumelaka te.',
@@ -611,7 +618,7 @@ fr: {
   tips: ['Avec des écouteurs, c’est plus profond', 'Le mode Auto permet de marcher d’une main', 'Touchez une lumière lointaine pour y aller aussitôt', 'Le parcours complet dure environ 6 minutes'],
   easy: 'Marcher en douceur', easySub: 'Suit le chemin pour vous', manual: 'Marcher soi-même', manualSub: 'Votre doigt choisit la direction', resume: 'Reprendre la marche',
   skip: 'Touchez pour passer', hintTouch: 'Glissez à gauche pour marcher · à droite pour regarder', hintKeys: 'WASD marcher · Maj courir · Espace sauter · glisser pour regarder',
-  npcName: { priest: 'Prêtre', woman: 'Compagne de route', elder: 'Ancien', self: 'Moi' }, npcHint: 'Touchez un compagnon, ou vous-même, pour l’entendre.', jump: 'Sauter',
+  npcName: { priest: 'Prêtre', woman: 'Compagne de route', elder: 'Ancien', self: 'Moi', soldier: 'Soldat' }, npcHint: 'Touchez un compagnon, ou vous-même, pour l’entendre.', jump: 'Sauter',
   hintEasyTouch: 'Glissez pour regarder autour', hintEasyKeys: 'Marche automatique · glisser pour regarder · F pour arrêter',
   turn: 'Par ici', close: 'Fermer', optView: 'Vue', v3: '3e personne', v1: '1re personne', auto: 'Auto', warp: 'Vers la lumière', hintWarp: 'Touchez la lumière pour y aller',
   stages: [['Traverser', 'Le Jourdain s’est arrêté. Traversez le lit asséché'], ['Faire face', 'Marchez jusqu’à la lumière et faites face à Jéricho'], ['Avancer', 'Suivez la lumière autour de la ville'], ['Tomber', 'Touchez le shofar à l’écran pour en sonner'], ['Regarder en arrière', 'Marchez jusqu’au tas de pierres au cœur de la ville tombée'], ['Avancer de nouveau', 'Repartez vers le soleil levant']],
@@ -637,6 +644,7 @@ fr: {
   cardMine: 'Mon Jéricho', cardCore: 'Dieu qui nous aime malgré tout et nous conduit sur un bon chemin', cardWho: 'Équipe Dalet des jeunes adultes, Église Gwanglim × Mission des artistes chrétiens',
   fears: [['Anxiété', 'Même les jours d’inquiétude, Quelqu’un marche avec vous.', 'Josué 1:9'], ['Solitude', 'Ce n’était jamais un chemin solitaire. Il était là dès le début.', 'Ésaïe 41:10'], ['Échec', 'Là où tout s’est effondré n’est pas la fin, mais le lieu où fleurissent les fleurs.', 'Lamentations 3:22–23'], ['Demain', 'Même un demain invisible repose sur un bon chemin.', 'Jérémie 29:11']],
   npc: {
+    march_soldier_1: 'Nous veillons sur la route devant vous. Marchez sans crainte.', march_soldier_2: 'Je porte une lance, mais le combat Lui appartient.', gate_soldier_1: 'Quand l’ordre viendra, je crierai de toutes mes forces.', fallen_soldier_1: 'Je n’ai pas utilisé ma lance une seule fois… et la ville est tombée.', ruins_soldier_1: 'Chaque fois que je verrai ce tas de pierres, je me souviendrai d’aujourd’hui.', again_soldier_1: 'Sur la prochaine route aussi, je marcherai devant. Allons-y ensemble.', hello_soldier_1: 'La paix soit avec vous. Nous gardons la route.',
     march_priest_1: 'On peut marcher en silence. L’arche va devant nous.', march_priest_2: 'Pas encore le shofar. Aujourd’hui, on marche simplement ensemble.',
     march_woman_1: 'Moi aussi, j’avais peur au début. Ensemble, mes pas sont plus légers.', march_woman_2: 'Ne regardez pas que le mur. Regardez aussi ceux qui marchent à côté.',
     march_elder_1: 'J’ai marché quarante ans au désert. Sept jours, ça passe vite.', march_elder_2: 'La promesse semble lente, mais elle n’est jamais en retard.',
@@ -661,7 +669,7 @@ de: {
   tips: ['Mit Kopfhörern klingt es tiefer', 'Mit Auto gehst du mit einer Hand', 'Tippe auf ein fernes Licht, um sofort dorthin zu gelangen', 'Der ganze Weg dauert etwa 6 Minuten'],
   easy: 'Entspannt gehen', easySub: 'Folgt dem Weg von selbst', manual: 'Selbst gehen', manualSub: 'Der Finger bestimmt die Richtung', resume: 'Weitergehen',
   skip: 'Tippen zum Überspringen', hintTouch: 'Links ziehen zum Gehen · rechts ziehen zum Umsehen', hintKeys: 'WASD gehen · Shift rennen · Leertaste springen · ziehen zum Umsehen',
-  npcName: { priest: 'Priester', woman: 'Weggefährtin', elder: 'Alter Mann', self: 'Ich' }, npcHint: 'Tippe auf einen Weggefährten oder dich selbst, um sie zu hören.', jump: 'Springen',
+  npcName: { priest: 'Priester', woman: 'Weggefährtin', elder: 'Alter Mann', self: 'Ich', soldier: 'Soldat' }, npcHint: 'Tippe auf einen Weggefährten oder dich selbst, um sie zu hören.', jump: 'Springen',
   hintEasyTouch: 'Ziehen zum Umsehen', hintEasyKeys: 'Geht von selbst · ziehen zum Umsehen · F zum Anhalten',
   turn: 'Hierhin', close: 'Schließen', optView: 'Ansicht', v3: '3. Person', v1: '1. Person', auto: 'Auto', warp: 'Zum Licht', hintWarp: 'Tippe aufs Licht, um hinzugehen',
   stages: [['Durchqueren', 'Der Jordan steht still. Geh durch das trockene Flussbett'], ['Begegnen', 'Geh zum Licht und stell dich der Stadt Jericho'], ['Vorangehen', 'Folge dem Licht rund um die Stadt'], ['Fallen', 'Tippe auf das Schofar, um es zu blasen'], ['Zurückblicken', 'Geh zum Steinhaufen in der Mitte der gefallenen Stadt'], ['Wieder vorangehen', 'Geh wieder hinaus, der aufgehenden Sonne entgegen']],
@@ -687,6 +695,7 @@ de: {
   cardMine: 'Mein Jericho', cardCore: 'Gott, der uns dennoch liebt und auf einen guten Weg führt', cardWho: 'Dalet-Team der jungen Erwachsenen, Gwanglim-Kirche × Mission christlicher Künstler',
   fears: [['Angst', 'Auch an sorgenvollen Tagen geht Einer mit dir.', 'Josua 1:9'], ['Einsamkeit', 'Es war nie ein Weg allein. Er war von Anfang an da.', 'Jesaja 41:10'], ['Scheitern', 'Wo etwas zerbrach, ist nicht das Ende, sondern der Ort, an dem Blumen blühen.', 'Klagelieder 3:22–23'], ['Morgen', 'Auch ein unsichtbares Morgen liegt auf einem guten Weg.', 'Jeremia 29:11']],
   npc: {
+    march_soldier_1: 'Den Weg vor dir behalten wir im Blick. Geh ohne Sorge.', march_soldier_2: 'Ich trage einen Speer, doch der Kampf gehört Ihm.', gate_soldier_1: 'Wenn der Befehl kommt, rufe ich mit aller Kraft.', fallen_soldier_1: 'Nicht ein einziges Mal habe ich den Speer gebraucht … und die Stadt ist gefallen.', ruins_soldier_1: 'Immer wenn ich diesen Steinhaufen sehe, werde ich an heute denken.', again_soldier_1: 'Auch auf dem nächsten Weg gehe ich voran. Lass uns gemeinsam gehen.', hello_soldier_1: 'Friede sei mit dir. Wir bewachen den Weg.',
     march_priest_1: 'Du darfst schweigend gehen. Die Lade geht uns voran.', march_priest_2: 'Noch nicht das Schofar. Heute gehen wir einfach zusammen.',
     march_woman_1: 'Ich hatte am Anfang auch Angst. Zusammen werden die Füße leichter.', march_woman_2: 'Schau nicht nur auf die Mauer. Schau auch auf die, die neben dir gehen.',
     march_elder_1: 'Vierzig Jahre bin ich durch die Wüste gegangen. Sieben Tage vergehen schnell.', march_elder_2: 'Die Verheißung scheint langsam, aber sie kommt nie zu spät.',
@@ -711,7 +720,7 @@ es: {
   tips: ['Con auriculares se escucha más profundo', 'Con Auto puedes caminar con una mano', 'Toca una luz lejana para ir allí al instante', 'El recorrido completo dura unos 6 minutos'],
   easy: 'Caminar con calma', easySub: 'Sigue el camino por ti', manual: 'Caminar tú mismo', manualSub: 'Tu dedo elige la dirección', resume: 'Seguir caminando',
   skip: 'Toca para saltar', hintTouch: 'Arrastra a la izquierda para caminar · a la derecha para mirar', hintKeys: 'WASD caminar · Mayús correr · Espacio saltar · arrastra para mirar',
-  npcName: { priest: 'Sacerdote', woman: 'Compañera de camino', elder: 'Anciano', self: 'Yo' }, npcHint: 'Toca a un compañero, o a ti mismo, para escucharlo.', jump: 'Saltar',
+  npcName: { priest: 'Sacerdote', woman: 'Compañera de camino', elder: 'Anciano', self: 'Yo', soldier: 'Soldado' }, npcHint: 'Toca a un compañero, o a ti mismo, para escucharlo.', jump: 'Saltar',
   hintEasyTouch: 'Arrastra para mirar alrededor', hintEasyKeys: 'Caminando solo · arrastra para mirar · F para parar',
   turn: 'Por aquí', close: 'Cerrar', optView: 'Vista', v3: '3.ª persona', v1: '1.ª persona', auto: 'Auto', warp: 'A la luz', hintWarp: 'Toca la luz para ir allí',
   stages: [['Cruzar', 'El Jordán se ha detenido. Cruza el lecho seco del río'], ['Enfrentar', 'Camina hasta la luz y enfrenta la ciudad de Jericó'], ['Avanzar', 'Sigue la luz alrededor de la ciudad'], ['Caer', 'Toca el shofar en la pantalla para hacerlo sonar'], ['Mirar atrás', 'Camina hasta el montón de piedras en el centro de la ciudad caída'], ['Avanzar otra vez', 'Sal de nuevo, hacia el sol que nace']],
@@ -737,6 +746,7 @@ es: {
   cardMine: 'Mi Jericó', cardCore: 'Dios, que aun así nos ama y nos guía por un buen camino', cardWho: 'Equipo Dalet de jóvenes adultos, Iglesia Gwanglim × Misión de Artistas Cristianos',
   fears: [['Ansiedad', 'Aun en los días de inquietud, Alguien camina contigo.', 'Josué 1:9'], ['Soledad', 'Nunca fue un camino solitario. Él estuvo contigo desde el principio.', 'Isaías 41:10'], ['Fracaso', 'Donde todo se derrumbó no es el final, sino el lugar donde florecen las flores.', 'Lamentaciones 3:22–23'], ['Mañana', 'Aun un mañana que no se ve está sobre un buen camino.', 'Jeremías 29:11']],
   npc: {
+    march_soldier_1: 'Nosotros vigilamos el camino. Camina sin temor.', march_soldier_2: 'Llevo una lanza, pero la batalla es de Él.', gate_soldier_1: 'Cuando llegue la orden, gritaré con todas mis fuerzas.', fallen_soldier_1: 'No usé la lanza ni una sola vez… y la ciudad cayó.', ruins_soldier_1: 'Cada vez que vea este montón de piedras, recordaré este día.', again_soldier_1: 'En el próximo camino también iré delante. Vayamos juntos.', hello_soldier_1: 'La paz sea contigo. Nosotros guardamos el camino.',
     march_priest_1: 'Está bien caminar en silencio. El arca va delante de nosotros.', march_priest_2: 'Aún no es el shofar. Hoy solo caminamos juntos.',
     march_woman_1: 'Yo también tenía miedo al principio. Juntos, los pies pesan menos.', march_woman_2: 'No mires solo el muro. Mira también a quienes caminan a tu lado.',
     march_elder_1: 'Caminé cuarenta años por el desierto. Siete días pasan rápido.', march_elder_2: 'La promesa parece lenta, pero nunca llega tarde.',
@@ -761,7 +771,7 @@ ur: {
   tips: ['ہیڈفون لگائیں تو آواز گہری سنائی دے گی', 'خودکار چلنے سے ایک ہاتھ سے بھی چل سکتے ہیں', 'دور کی روشنی کو چھوئیں تو فوراً وہاں پہنچ جائیں گے', 'پورا سفر تقریباً 6 منٹ کا ہے'],
   easy: 'آسانی سے چلیں', easySub: 'راستے پر خود بخود چلتا ہے', manual: 'خود چلیں', manualSub: 'انگلی سے سمت چنیں', resume: 'چلنا جاری رکھیں',
   skip: 'آگے بڑھنے کے لیے چھوئیں', hintTouch: 'بائیں گھسیٹ کر چلیں · دائیں گھسیٹ کر دیکھیں', hintKeys: 'WASD چلنا · Shift دوڑنا · Space چھلانگ · گھسیٹ کر دیکھیں',
-  npcName: { priest: 'کاہن', woman: 'ہم سفر عورت', elder: 'بزرگ', self: 'میں' }, npcHint: 'کسی ہم سفر کو یا خود کو چھوئیں تو اُن کی بات سنائی دے گی۔', jump: 'چھلانگ',
+  npcName: { priest: 'کاہن', woman: 'ہم سفر عورت', elder: 'بزرگ', self: 'میں', soldier: 'سپاہی' }, npcHint: 'کسی ہم سفر کو یا خود کو چھوئیں تو اُن کی بات سنائی دے گی۔', jump: 'چھلانگ',
   hintEasyTouch: 'گھسیٹ کر چاروں طرف دیکھیں', hintEasyKeys: 'خود بخود چل رہا ہے · گھسیٹ کر دیکھیں · F سے روکیں',
   turn: 'اِدھر', close: 'بند کریں', optView: 'منظر', v3: 'تیسرا شخص', v1: 'پہلا شخص', auto: 'خودکار', warp: 'روشنی تک', hintWarp: 'روشنی کو چھوئیں تو فوراً وہاں پہنچیں',
   stages: [['پار کرنا', 'یردن کا پانی رک گیا ہے، خشک تہ پر چل کر پار کریں'], ['سامنا', 'روشنی کے ستون تک چلیں اور یریحو شہر کا سامنا کریں'], ['آگے بڑھنا', 'روشنی کے پیچھے شہر کے گرد چلیں'], ['گرنا', 'اسکرین پر نرسنگا چھو کر پھونکیں'], ['پیچھے دیکھنا', 'گرے ہوئے شہر کے بیچ پتھروں کے ڈھیر تک چلیں'], ['پھر آگے بڑھنا', 'طلوعِ آفتاب کی سمت دوبارہ چل پڑیں']],
@@ -787,6 +797,7 @@ ur: {
   cardMine: 'میرا یریحو', cardCore: 'وہ خدا جو پھر بھی ہم سے محبت کرتا اور نیک راہ پر لے چلتا ہے', cardWho: 'گوانگلم چرچ نوجوانان، دالت ٹیم × مسیحی فنکاروں کا مشن',
   fears: [['بے چینی', 'فکر کے دنوں میں بھی کوئی آپ کے ساتھ چلتا ہے۔', 'یشوع 1:9'], ['تنہائی', 'یہ کبھی اکیلے کا راستہ نہ تھا۔ وہ شروع سے ساتھ تھا۔', 'یسعیاہ 41:10'], ['ناکامی', 'جہاں سب کچھ ٹوٹا، وہ انجام نہیں بلکہ پھول کھلنے کی جگہ ہے۔', 'نوحہ 3:22–23'], ['کل', 'ان دیکھا کل بھی نیک راہ پر ہے۔', 'یرمیاہ 29:11']],
   npc: {
+    march_soldier_1: 'آگے کے راستے پر ہماری نظر ہے۔ بے فکر ہو کر چلیں۔', march_soldier_2: 'میرے ہاتھ میں نیزہ ہے، مگر جنگ اُسی کی ہے۔', gate_soldier_1: 'حکم ملتے ہی میں پوری قوت سے للکاروں گا۔', fallen_soldier_1: 'نیزہ ایک بار بھی نہ چلایا… اور شہر گر گیا۔', ruins_soldier_1: 'جب بھی پتھروں کا یہ ڈھیر دیکھوں گا، آج کا دن یاد کروں گا۔', again_soldier_1: 'اگلی راہ پر بھی میں آگے چلوں گا۔ آئیے، ساتھ چلیں۔', hello_soldier_1: 'آپ پر سلامتی ہو۔ راستے کی نگہبانی ہم کریں گے۔',
     march_priest_1: 'خاموشی سے چلنا ٹھیک ہے۔ عہد کا صندوق آگے آگے ہے۔', march_priest_2: 'ابھی نرسنگے کا وقت نہیں۔ آج ہم بس مل کر چلتے ہیں۔',
     march_woman_1: 'شروع میں مجھے بھی ڈر لگا تھا۔ ساتھ چلیں تو قدم ہلکے ہو جاتے ہیں۔', march_woman_2: 'صرف دیوار کو نہ دیکھیں۔ ساتھ چلنے والوں کو بھی دیکھیں۔',
     march_elder_1: 'میں نے بیابان میں چالیس برس سفر کیا۔ سات دن جلد گزر جائیں گے۔', march_elder_2: 'وعدہ سست لگتا ہے، مگر کبھی دیر نہیں کرتا۔',
@@ -811,7 +822,7 @@ lo: {
   tips: ['ໃສ່ຫູຟັງ ຈະໄດ້ຍິນເລິກເຊິ່ງຂຶ້ນ', 'ການຍ່າງອັດຕະໂນມັດ ເຮັດໃຫ້ຍ່າງໄດ້ດ້ວຍມືດຽວ', 'ແຕະແສງທີ່ຢູ່ໄກ ເພື່ອໄປເຖິງທັນທີ', 'ການຍ່າງທັງໝົດໃຊ້ເວລາປະມານ 6 ນາທີ'],
   easy: 'ຍ່າງສະບາຍ', easySub: 'ຍ່າງຕາມທາງໃຫ້ເອງ', manual: 'ຍ່າງເອງ', manualSub: 'ໃຊ້ນິ້ວເລືອກທິດທາງ', resume: 'ຍ່າງຕໍ່',
   skip: 'ແຕະເພື່ອຂ້າມ', hintTouch: 'ລາກຊ້າຍເພື່ອຍ່າງ · ລາກຂວາເພື່ອເບິ່ງ', hintKeys: 'WASD ຍ່າງ · Shift ແລ່ນ · Space ກະໂດດ · ລາກເພື່ອເບິ່ງ',
-  npcName: { priest: 'ປະໂລຫິດ', woman: 'ຍິງຜູ້ຮ່ວມທາງ', elder: 'ຜູ້ເຖົ້າ', self: 'ຂ້ອຍ' }, npcHint: 'ແຕະຜູ້ຮ່ວມທາງ ຫຼືຕົວເອງ ເພື່ອຟັງເຂົາເວົ້າ.', jump: 'ກະໂດດ',
+  npcName: { priest: 'ປະໂລຫິດ', woman: 'ຍິງຜູ້ຮ່ວມທາງ', elder: 'ຜູ້ເຖົ້າ', self: 'ຂ້ອຍ', soldier: 'ທະຫານ' }, npcHint: 'ແຕະຜູ້ຮ່ວມທາງ ຫຼືຕົວເອງ ເພື່ອຟັງເຂົາເວົ້າ.', jump: 'ກະໂດດ',
   hintEasyTouch: 'ລາກເພື່ອເບິ່ງອ້ອມຂ້າງ', hintEasyKeys: 'ກຳລັງຍ່າງເອງ · ລາກເພື່ອເບິ່ງ · F ເພື່ອຢຸດ',
   turn: 'ທາງນີ້', close: 'ປິດ', optView: 'ມຸມມອງ', v3: 'ບຸລຸດທີສາມ', v1: 'ບຸລຸດທີໜຶ່ງ', auto: 'ອັດຕະໂນມັດ', warp: 'ໄປຫາແສງ', hintWarp: 'ແຕະແສງເພື່ອໄປເຖິງທັນທີ',
   stages: [['ຂ້າມ', 'ແມ່ນ້ຳຈໍແດນຢຸດໄຫຼແລ້ວ, ຍ່າງຂ້າມພື້ນແມ່ນ້ຳທີ່ແຫ້ງ'], ['ປະເຊີນໜ້າ', 'ຍ່າງໄປຫາເສົາແສງ ແລະປະເຊີນໜ້າກັບເມືອງເຢລິໂກ'], ['ກ້າວໄປ', 'ຕາມແສງ ຍ່າງອ້ອມເມືອງ'], ['ພັງລົງ', 'ແຕະແກເທິງໜ້າຈໍເພື່ອເປົ່າ'], ['ຫຼຽວຫຼັງ', 'ຍ່າງໄປຫາກອງຫີນກາງເມືອງທີ່ພັງລົງ'], ['ກ້າວໄປອີກ', 'ຍ່າງອອກໄປອີກ ສູ່ທິດຕາເວັນຂຶ້ນ']],
@@ -837,6 +848,7 @@ lo: {
   cardMine: 'ເຢລິໂກຂອງຂ້ອຍ', cardCore: 'ພຣະເຈົ້າຜູ້ຍັງຊົງຮັກພວກເຮົາ ແລະນຳພາໄປໃນທາງທີ່ດີ', cardWho: 'ທີມດາເລັດ ຊາວໜຸ່ມໂບດກວາງລິມ × ພັນທະກິດສິລະປິນຄຣິດສະຕຽນ',
   fears: [['ຄວາມກັງວົນ', 'ແມ່ນແຕ່ໃນມື້ທີ່ກັງວົນ ກໍມີຜູ້ໜຶ່ງຍ່າງໄປກັບເຈົ້າ.', 'ໂຢຊວຍ 1:9'], ['ຄວາມໂດດດ່ຽວ', 'ມັນບໍ່ເຄີຍເປັນທາງທີ່ຍ່າງຄົນດຽວ. ພຣະອົງຢູ່ນຳຕັ້ງແຕ່ຕົ້ນ.', 'ເອຊາຢາ 41:10'], ['ຄວາມລົ້ມເຫຼວ', 'ບ່ອນທີ່ພັງລົງບໍ່ແມ່ນຈຸດຈົບ ແຕ່ເປັນບ່ອນທີ່ດອກໄມ້ບານ.', 'ເພງຄ່ຳຄວນ 3:22–23'], ['ມື້ອື່ນ', 'ມື້ອື່ນທີ່ຍັງບໍ່ເຫັນ ກໍຢູ່ເທິງທາງທີ່ດີ.', 'ເຢເຣມີຢາ 29:11']],
   npc: {
+    march_soldier_1: 'ທາງຂ້າງໜ້າ ພວກເຮົາຈະເຝົ້າເບິ່ງເອງ. ຍ່າງໄປໂດຍບໍ່ຕ້ອງກັງວົນ.', march_soldier_2: 'ຂ້ອຍຖືຫອກຢູ່ ແຕ່ການສູ້ຮົບເປັນຂອງພຣະອົງ.', gate_soldier_1: 'ເມື່ອມີຄຳສັ່ງ ຂ້ອຍຈະໂຮ່ຮ້ອງສຸດກຳລັງ.', fallen_soldier_1: 'ບໍ່ໄດ້ໃຊ້ຫອກຈັກເທື່ອ… ແຕ່ເມືອງກໍພັງລົງແລ້ວ.', ruins_soldier_1: 'ທຸກຄັ້ງທີ່ເຫັນກອງຫີນນີ້ ຂ້ອຍຈະລະນຶກເຖິງມື້ນີ້.', again_soldier_1: 'ທາງຕໍ່ໄປ ຂ້ອຍກໍຈະຍ່າງນຳໜ້າ. ໄປນຳກັນເທາະ.', hello_soldier_1: 'ຂໍໃຫ້ມີສັນຕິສຸກ. ພວກເຮົາຈະເຝົ້າຮັກສາເສັ້ນທາງ.',
     march_priest_1: 'ຍ່າງຢ່າງງຽບໆກໍບໍ່ເປັນຫຍັງ. ຫີບພັນທະສັນຍາໄປກ່ອນພວກເຮົາ.', march_priest_2: 'ຍັງບໍ່ເຖິງເວລາເປົ່າແກ. ມື້ນີ້ພວກເຮົາພຽງແຕ່ຍ່າງນຳກັນ.',
     march_woman_1: 'ຕອນທຳອິດຂ້ອຍກໍຢ້ານ. ຍ່າງນຳກັນແລ້ວ ຕີນກໍເບົາລົງ.', march_woman_2: 'ຢ່າເບິ່ງແຕ່ກຳແພງ. ເບິ່ງຄົນທີ່ຍ່າງຢູ່ຂ້າງໆນຳ.',
     march_elder_1: 'ຂ້ອຍຍ່າງໃນຖິ່ນແຫ້ງແລ້ງສີ່ສິບປີ. ເຈັດມື້ຈະຜ່ານໄປໄວ.', march_elder_2: 'ພຣະສັນຍາອາດເບິ່ງຊ້າ ແຕ່ບໍ່ເຄີຍມາຊ້າ.',
@@ -861,7 +873,7 @@ ar: {
   tips: ['بالسماعات تسمع بعمق أكبر', 'المشي التلقائي يتيح لك المشي بيد واحدة', 'المس ضوءًا بعيدًا لتصل إليه فورًا', 'تستغرق الرحلة كلها نحو 6 دقائق'],
   easy: 'امشِ براحة', easySub: 'يتبع الطريق عنك', manual: 'امشِ بنفسك', manualSub: 'إصبعك يحدد الاتجاه', resume: 'تابع المشي',
   skip: 'المس للتخطي', hintTouch: 'اسحب يسارًا للمشي · يمينًا للنظر', hintKeys: 'WASD مشي · Shift جري · Space قفز · اسحب للنظر',
-  npcName: { priest: 'الكاهن', woman: 'رفيقة الطريق', elder: 'الشيخ', self: 'أنا' }, npcHint: 'المس أحد رفاق الطريق أو نفسك لتسمع كلامه.', jump: 'قفز',
+  npcName: { priest: 'الكاهن', woman: 'رفيقة الطريق', elder: 'الشيخ', self: 'أنا', soldier: 'الجندي' }, npcHint: 'المس أحد رفاق الطريق أو نفسك لتسمع كلامه.', jump: 'قفز',
   hintEasyTouch: 'اسحب لتنظر حولك', hintEasyKeys: 'يمشي تلقائيًا · اسحب للنظر · F للإيقاف',
   turn: 'من هنا', close: 'إغلاق', optView: 'المنظور', v3: 'الشخص الثالث', v1: 'الشخص الأول', auto: 'تلقائي', warp: 'إلى النور', hintWarp: 'المس النور لتصل إليه',
   stages: [['العبور', 'توقف نهر الأردن، اعبر قاعه اليابس'], ['المواجهة', 'امشِ إلى عمود النور وواجه مدينة أريحا'], ['التقدّم', 'اتبع النور حول المدينة'], ['السقوط', 'المس البوق على الشاشة لتنفخ فيه'], ['النظر إلى الوراء', 'امشِ إلى كومة الحجارة في وسط المدينة الساقطة'], ['التقدّم من جديد', 'انطلق مرة أخرى نحو الشمس المشرقة']],
@@ -887,6 +899,7 @@ ar: {
   cardMine: 'أريحا الخاصة بي', cardCore: 'الله الذي ما زال يحبنا ويقودنا في طريق صالح', cardWho: 'فريق داليت لشباب كنيسة كوانغليم × إرسالية الفنانين المسيحيين',
   fears: [['القلق', 'حتى في أيام القلق، هناك من يمشي معك.', 'يشوع 1:9'], ['الوحدة', 'لم يكن أبدًا طريقًا تمشيه وحدك. كان معك منذ البداية.', 'إشعياء 41:10'], ['الفشل', 'حيث انهار كل شيء ليس النهاية، بل المكان الذي تتفتح فيه الزهور.', 'مراثي إرميا 3:22–23'], ['الغد', 'حتى الغد الذي لا تراه هو على طريق صالح.', 'إرميا 29:11']],
   npc: {
+    march_soldier_1: 'نحن نراقب الطريق أمامك. امشِ مطمئنًّا.', march_soldier_2: 'أحمل رمحًا، لكنّ الحرب له.', gate_soldier_1: 'حين يصدر الأمر، سأهتف بكل قوّتي.', fallen_soldier_1: 'لم أستعمل رمحي مرّة واحدة… وسقطت المدينة.', ruins_soldier_1: 'كلّما رأيت كومة الحجارة هذه، سأتذكّر هذا اليوم.', again_soldier_1: 'في الطريق القادم أيضًا سأسير في المقدّمة. لنمضِ معًا.', hello_soldier_1: 'السلام عليك. نحن نحرس الطريق.',
     march_priest_1: 'لا بأس أن تمشي بصمت. التابوت يسير أمامنا.', march_priest_2: 'لم يحن وقت البوق بعد. اليوم نمشي معًا فقط.',
     march_woman_1: 'خفت أنا أيضًا في البداية. حين نمشي معًا تخفّ الخطى.', march_woman_2: 'لا تنظر إلى السور فقط. انظر إلى من يمشون بجانبك.',
     march_elder_1: 'مشيت أربعين سنة في البرية. سبعة أيام تمرّ سريعًا.', march_elder_2: 'قد يبدو الوعد بطيئًا، لكنه لا يتأخر أبدًا.',
@@ -944,7 +957,8 @@ function vnoise(x, z) {
   const a = hash2(ix, iz), b = hash2(ix + 1, iz), c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-const riverMask = (z) => smooth((z - RIV.z0) / RIV.slope) * smooth((RIV.z1 - z) / RIV.slope);
+const riverBend = (x) => { const k = smooth((Math.abs(x) - 9) / 22); return [k * (Math.sin(x * 0.036 + 0.6) * 1.5 + Math.sin(x * 0.083 + 2.1) * 0.7), k * (Math.sin(x * 0.031 - 1.2) * 1.6 + Math.sin(x * 0.097 + 0.3) * 0.6)]; }; // each bank wanders in its own way; where you cross, the river runs straight
+const riverMask = (z, x = 0) => { const b = riverBend(x); return smooth((z - RIV.z0 - b[0]) / RIV.slope) * smooth((RIV.z1 + b[1] - z) / RIV.slope); };
 function terrainH(x, z) {
   const dC = Math.hypot(x - CFG.cx, z - CFG.cz), dW = Math.hypot(x, z - CFG.wz), dR = Math.abs(z - 58);
   const flat = smooth((dC - (CFG.wallR + 6.8)) / 6.5);                              // the fortress stands on a level pad
@@ -955,7 +969,7 @@ function terrainH(x, z) {
   const dune = vnoise(x * 0.018 - 4.2, z * 0.018 + 1.1) * 0.7 + vnoise(x * 0.041 + 8.8, z * 0.041 - 6.3) * 0.3;
   const far = smooth((dC - (CFG.beaconR + 10)) / 45) * smooth((dR - 11) / 16);
   let h = ((micro * 0.52 + meso * 1.15 * road * (0.45 + 0.55 * smooth((dR - 10) / 10))) + dune * far * road * 6.4) * camp * flat;
-  const rm = riverMask(z); if (rm > 0) h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.5) / 6) + micro * 0.2, rm);
+  const rm = riverMask(z, x); if (rm > 0) h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.5) / 6) + micro * 0.2, rm);
   return lerp(h, -5, smooth((dW - 134) / 22));                          // slips under the far dunes
 }
 {
@@ -1036,18 +1050,52 @@ function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groun
 }
 
 // ── the Jordan, stopped: a dry gravel bar across the bed, still pools lying lower on both sides ──
+// The water knows how deep it is (from the terrain), so it thins to clear over the sand at its edges, darkens where the
+// bed drops away, mirrors the sky at a low angle and carries small ripples that catch the sun.
 {
+  const rnd = rng(77), waves = [], size = 256, nd = new Uint8Array(size * size * 4); // a tiling map of ripple slopes: whole wave numbers only, so it repeats without a seam
+  for (let i = 0; i < 24; i++) { const k = 1 + Math.floor(rnd() * rnd() * 15), a = rnd() * TAU; let kx = Math.round(Math.cos(a) * k), kz = Math.round(Math.sin(a) * k); if (!kx && !kz) kx = 1; waves.push([kx, kz, rnd() * TAU, 1 / Math.pow(Math.hypot(kx, kz), 1.1)]); }
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const u = i / size, v = j / size; let dx = 0, dz = 0;
+    for (const [kx, kz, ph, amp] of waves) { const c = Math.cos(TAU * (kx * u + kz * v) + ph) * amp; dx += c * kx; dz += c * kz; }
+    const nx = -dx * 0.15, nz = -dz * 0.15, l = Math.hypot(nx, 1, nz), o = (j * size + i) * 4;
+    nd[o] = (nx / l * 0.5 + 0.5) * 255; nd[o + 1] = (nz / l * 0.5 + 0.5) * 255; nd[o + 2] = (1 / l) * 255; nd[o + 3] = 255;
+  }
+  const nmap = new THREE.DataTexture(nd, size, size, THREE.RGBAFormat); nmap.wrapS = nmap.wrapT = THREE.RepeatWrapping; nmap.magFilter = THREE.LinearFilter; nmap.minFilter = THREE.LinearMipmapLinearFilter; nmap.generateMipmaps = true; nmap.needsUpdate = true;
+  const ts = TER.n + 1, dd = new Uint8Array(ts * ts * 4); // how far the bed lies under the surface, one sample per terrain vertex
+  for (let i = 0; i < ts * ts; i++) { dd[i * 4] = clamp((RIV.level - TER.h[i] + 0.25) / 1.25, 0, 1) * 255; dd[i * 4 + 3] = 255; }
+  const dmap = new THREE.DataTexture(dd, ts, ts, THREE.RGBAFormat); dmap.magFilter = dmap.minFilter = THREE.LinearFilter; dmap.needsUpdate = true;
   const waterMat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, cA: { value: MOOD.wA1.clone() }, cB: { value: MOOD.wB1.clone() }, glint: { value: new THREE.Color(0xe8f3f6) } }]),
-    fog: true, transparent: true,
-    vertexShader: ['#include <common>', '#include <fog_pars_vertex>', 'varying vec2 vW;', 'void main() {', '  vec4 wp = modelMatrix * vec4(position, 1.0);', '  vW = wp.xz;', '  vec4 mvPosition = viewMatrix * wp;', '  gl_Position = projectionMatrix * mvPosition;', '  #include <fog_vertex>', '}'].join('\n'),
-    fragmentShader: ['#include <common>', '#include <fog_pars_fragment>', 'uniform float t;', 'uniform vec3 cA;', 'uniform vec3 cB;', 'uniform vec3 glint;', 'varying vec2 vW;', 'void main() {',
-      '  float n = sin(vW.x * 0.31 + t * 0.35) * sin(vW.y * 0.83 - t * 0.5) + 0.5 * sin(vW.x * 1.3 + vW.y * 1.9 + t * 0.9);',
-      '  float s = smoothstep(0.8, 1.4, n);', '  vec3 col = mix(cA, cB, 0.5 + 0.3 * n) + glint * s * 0.3;',
-      '  gl_FragColor = vec4(col, 0.95);', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n'),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { t: { value: 0 }, glint: { value: 0.4 }, cA: { value: MOOD.wA1.clone() }, cB: { value: MOOD.wB1.clone() }, cHor: { value: MOOD.fogA.clone() }, cZen: { value: MOOD.hemiSkyA.clone() }, cSun: { value: MOOD.sunA.clone() }, sunDir: { value: MOOD.dirA.clone() },
+      ter: { value: new THREE.Vector4(TER.x0, TER.z0, 1 / TER.cell, 1 / ts) }, nmap: { value: null }, dmap: { value: null } }]),
+    fog: true, transparent: true, depthWrite: false,
+    vertexShader: ['#include <common>', '#include <fog_pars_vertex>', 'varying vec3 vWp;', 'void main() {', '  vec4 wp = modelMatrix * vec4(position, 1.0);', '  vWp = wp.xyz;', '  vec4 mvPosition = viewMatrix * wp;', '  gl_Position = projectionMatrix * mvPosition;', '  #include <fog_vertex>', '}'].join('\n'),
+    fragmentShader: ['#include <common>', '#include <fog_pars_fragment>', 'uniform float t, glint;', 'uniform vec3 cA, cB, cHor, cZen, cSun, sunDir;', 'uniform vec4 ter;', 'uniform sampler2D nmap, dmap;', 'varying vec3 vWp;', 'void main() {',
+      '  vec2 p = vWp.xz;',
+      '  float depth = texture2D(dmap, ((p - ter.xy) * ter.z + 0.5) * ter.w).r * 1.25 - 0.25;',
+      '  if (depth < -0.03) discard;',
+      '  vec2 n1 = texture2D(nmap, p * 0.043 + vec2(t * 0.010, t * 0.006)).xy * 2.0 - 1.0;',
+      '  vec2 n2 = texture2D(nmap, p * 0.127 + vec2(-t * 0.017, t * 0.011)).xy * 2.0 - 1.0;',
+      '  vec2 n3 = texture2D(nmap, p * 0.37 + vec2(t * 0.021, -t * 0.024)).xy * 2.0 - 1.0;',
+      '  float calm = smoothstep(0.0, 0.3, depth);', // the ripples die away in the shallows
+      '  vec2 nn = (n1 * 0.9 + n2 * 0.6 + n3 * 0.34) * (0.3 + 0.7 * calm);',
+      '  vec3 n = normalize(vec3(nn.x * 0.5, 1.0, nn.y * 0.5));',
+      '  vec3 V = normalize(cameraPosition - vWp);',
+      '  float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);',
+      '  float dk = 1.0 - exp(-max(depth, 0.0) * 4.2);',
+      '  vec3 body = mix(cB, cA, dk);',
+      '  vec3 R = reflect(-V, n); R.y = abs(R.y);',
+      '  vec3 sky = mix(cHor, cZen, pow(clamp(R.y, 0.0, 1.0), 0.6));',
+      '  float sd = max(dot(R, sunDir), 0.0);',
+      '  vec3 col = mix(body, sky, fres * 0.88) + cSun * (pow(sd, 240.0) * 1.5 + pow(sd, 16.0) * 0.06) * glint;',
+      '  float lip = 1.0 - smoothstep(0.0, 0.09, depth);', // a pale rim where the water thins out over the sand
+      '  col = mix(col, cHor * 1.06 + 0.04, lip * 0.3 * texture2D(nmap, p * 0.55 + t * 0.008).z);',
+      '  float alpha = smoothstep(-0.03, 0.05, depth) * mix(0.4, 0.97, max(dk, fres));',
+      '  gl_FragColor = vec4(col, alpha);', '  #include <tonemapping_fragment>', '  #include <colorspace_fragment>', '  #include <fog_fragment>', '}'].join('\n'),
   });
+  waterMat.uniforms.nmap.value = nmap; waterMat.uniforms.dmap.value = dmap;
   WORLD.waterU = waterMat.uniforms;
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(880, RIV.z1 - RIV.z0 + 2), waterMat);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(880, RIV.z1 - RIV.z0 + 8), waterMat);
   w.rotation.x = -Math.PI / 2; w.position.set(0, RIV.level, (RIV.z0 + RIV.z1) / 2); w.renderOrder = 1; scene.add(w);
 }
 
@@ -1285,7 +1333,7 @@ function setTarget(t) {
 }
 function updateSky(dt) {
   const h = G.hope, t = G.now;
-  WORLD.waterU.t.value = t;
+  { const u = WORLD.waterU; u.t.value = t; u.cHor.value.copy(scene.fog.color); u.cZen.value.copy(scene.fog.color).lerp(hemi.color, 0.3).multiplyScalar(0.9); u.cSun.value.copy(sun.color); u.sunDir.value.copy(SUNDIR); u.glint.value = 0.4 + 0.6 * h; }
   WORLD.skyFear.position.x = WORLD.skyHope.position.x = P.x; WORLD.skyFear.position.z = WORLD.skyHope.position.z = P.z;
   WORLD.skyFear.rotation.y = t * 0.0035;
   WORLD.sunSprite.position.set(P.x - 28, 24, P.z - 190);
@@ -1473,6 +1521,98 @@ function updateBloom(im, D) {
   for (let i = 0; i < D.n; i++) { if (D.done[i]) continue; const t = (G.now - D.start[i]) / 1.5; if (!(t > 0)) continue; writeBloom(im, D, i, t >= 1 ? 1 : easeOutBack(t)); if (t >= 1) D.done[i] = 1; dirty = true; }
   if (dirty) im.instanceMatrix.needsUpdate = true;
 }
+// ── flowers of the Jordan valley: six kinds, each a small clump with real petals, centres, stalks and leaves ──
+// (anemone, crown daisy, blue lupine, pink flax, chamomile, poppy — seen from above they are rosettes, not crossed cards)
+const FLOWERS = { meshes: [], map: [], t: { value: 0 }, instanceMatrix: {} };
+FLOWERS.setMatrixAt = (i, m) => { const e = FLOWERS.map[i]; if (!e) return; const im = FLOWERS.meshes[e[0]]; im.setMatrixAt(e[1], m); im.instanceMatrix.needsUpdate = true; };
+function flowerGeo(kind, seed) {
+  let s = seed >>> 0; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const P = [], C = [], N = [], V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), n = V(), e = V(), lin = (v) => Math.pow(v, 2.2);
+  const tri = (a, b, c, ca, cb, cc) => {
+    n.subVectors(b, a).cross(e.subVectors(c, a)); if (n.lengthSq() < 1e-16) return; n.normalize(); if (n.y < 0) n.negate(); n.multiplyScalar(0.4).addScaledVector(UP, 0.6).normalize();
+    P.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z); for (const col of [ca, cb || ca, cc || ca]) C.push(lin(col[0]), lin(col[1]), lin(col[2])); for (let i = 0; i < 3; i++) N.push(n.x, n.y, n.z);
+  };
+  const kite = (base, dir, up, len, hw, lift, tipLift, cb, ct) => { // a petal or a leaf
+    const side = V().crossVectors(up, dir).normalize(), mid = base.clone().addScaledVector(dir, len * 0.55).addScaledVector(up, lift * 0.6);
+    const l = mid.clone().addScaledVector(side, hw), r = mid.clone().addScaledVector(side, -hw), tip = base.clone().addScaledVector(dir, len).addScaledVector(up, tipLift);
+    tri(base, l, r, cb, ct, ct); tri(l, tip, r, ct, ct, ct);
+  };
+  const frame = (axis) => { const ref = Math.abs(axis.y) > 0.92 ? V(1, 0, 0) : UP, ex = V().crossVectors(ref, axis).normalize(); return [ex, V().crossVectors(axis, ex)]; };
+  const head = (c, axis, R, o) => { // a flower head facing along its axis
+    const [ex, ez] = frame(axis), a0 = rnd() * TAU;
+    for (let i = 0; i < o.petals; i++) {
+      const a = a0 + (i / o.petals) * TAU + (rnd() - 0.5) * 0.1, dir = ex.clone().multiplyScalar(Math.cos(a)).addScaledVector(ez, Math.sin(a)), len = R * (0.88 + rnd() * 0.24), up = len * Math.sin(o.cup);
+      kite(c.clone().addScaledVector(dir, R * o.core * 0.5), dir, axis, len, len * o.hw, up, up * o.tip, o.base, o.col);
+    }
+    const top = c.clone().addScaledVector(axis, R * o.dome), k = o.core * R;
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, b = ((i + 1) / 6) * TAU; tri(top, c.clone().addScaledVector(ex, Math.cos(a) * k).addScaledVector(ez, Math.sin(a) * k), c.clone().addScaledVector(ex, Math.cos(b) * k).addScaledVector(ez, Math.sin(b) * k), o.eye); }
+  };
+  const stem = (a, b, w, col) => { // a thin three-sided stalk with a slight bow
+    const m = a.clone().lerp(b, 0.5).add(V((rnd() - 0.5) * 0.04, 0, (rnd() - 0.5) * 0.04)); let p0 = a;
+    for (const p1 of [m, b]) {
+      const d = p1.clone().sub(p0).normalize(), [e1, e2] = frame(d);
+      for (let i = 0; i < 3; i++) { const u0 = (i / 3) * TAU, u1 = ((i + 1) / 3) * TAU, o0 = e1.clone().multiplyScalar(Math.cos(u0) * w).addScaledVector(e2, Math.sin(u0) * w), o1 = e1.clone().multiplyScalar(Math.cos(u1) * w).addScaledVector(e2, Math.sin(u1) * w);
+        tri(p0.clone().add(o0), p0.clone().add(o1), p1.clone().add(o1), col); tri(p0.clone().add(o0), p1.clone().add(o1), p1.clone().add(o0), col); }
+      p0 = p1;
+    }
+  };
+  const G1 = [0.2, 0.36, 0.13], G2 = [0.3, 0.46, 0.18], G3 = [0.37, 0.5, 0.27];
+  const clump = (count, spread) => { const out = []; for (let i = 0; i < count; i++) { const a = (i / count) * TAU + rnd() * 0.9, r = spread * (0.25 + 0.75 * Math.sqrt(rnd())); out.push([Math.sin(a) * r, Math.cos(a) * r, a]); } return out; };
+  const leaves = (cnt, len, hw, c0, c1) => { for (let i = 0; i < cnt; i++) { const a = (i / cnt) * TAU + rnd(), dir = V(Math.sin(a), 0, Math.cos(a)), l = len * (0.7 + rnd() * 0.6); kite(V(dir.x * 0.02, 0.012, dir.z * 0.02), dir, UP, l, l * hw, l * 0.75, l * 0.3, c0, c1); } };
+  const bloom = (x, z, a, h, R, lean, o, sw, sc) => { // one stalk and its flower, leaning out of the clump
+    const top = V(x + Math.sin(a) * h * lean * 0.5, h, z + Math.cos(a) * h * lean * 0.5), axis = V(Math.sin(a) * lean, 1, Math.cos(a) * lean).normalize();
+    stem(V(x * 0.35, 0, z * 0.35), top, sw, sc); head(top, axis, R, o);
+  };
+  if (kind === 0) { // red anemone
+    leaves(7, 0.13, 0.3, G1, G2);
+    for (const [x, z, a] of clump(5, 0.2)) bloom(x, z, a, 0.2 + rnd() * 0.17, 0.068 + rnd() * 0.02, 0.3, { petals: 6, hw: 0.42, cup: 0.5, tip: 1.3, core: 0.3, dome: 0.14, col: [0.86, 0.08, 0.06], base: [0.98, 0.9, 0.86], eye: [0.07, 0.04, 0.09] }, 0.006, G2);
+  } else if (kind === 1) { // crown daisy, cream and gold
+    leaves(6, 0.12, 0.22, G1, G3);
+    for (const [x, z, a] of clump(7, 0.24)) bloom(x, z, a, 0.26 + rnd() * 0.22, 0.05 + rnd() * 0.014, 0.28, { petals: 13, hw: 0.17, cup: 0.14, tip: 0.6, core: 0.42, dome: 0.34, col: rnd() < 0.5 ? [1, 0.96, 0.72] : [0.99, 0.83, 0.13], base: [0.98, 0.78, 0.1], eye: [0.9, 0.55, 0.05] }, 0.0055, G3);
+  } else if (kind === 2) { // blue lupine: spikes of small florets over hand-shaped leaves
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + rnd(), h = 0.1 + rnd() * 0.06, c = V(Math.sin(a) * 0.1, h, Math.cos(a) * 0.1); stem(V(0, 0, 0), c, 0.004, G1); for (let k = 0; k < 7; k++) { const b = (k / 7) * TAU, dir = V(Math.sin(b), 0, Math.cos(b)); kite(c.clone(), dir, UP, 0.075, 0.016, 0.012, -0.004, G1, G2); } }
+    for (const [x, z, a] of clump(4, 0.16)) {
+      const h0 = 0.16 + rnd() * 0.1, hs = 0.2 + rnd() * 0.1, bx = x + Math.sin(a) * 0.03, bz = z + Math.cos(a) * 0.03, base = V(bx, h0, bz), tip = V(bx + Math.sin(a) * 0.03, h0 + hs, bz + Math.cos(a) * 0.03);
+      stem(V(x * 0.3, 0, z * 0.3), tip, 0.005, G2);
+      for (let j = 0; j < 7; j++) { const f = j / 7, c = base.clone().lerp(tip, f), sz = 0.036 * (1 - f * 0.55), cb = [0.3 + f * 0.25, 0.27 + f * 0.25, 0.82 + f * 0.1], ct = j % 3 === 0 ? [0.86, 0.84, 0.98] : [0.4 + f * 0.2, 0.36 + f * 0.2, 0.92];
+        for (let k = 0; k < 5; k++) { const b = (k / 5) * TAU + j * 0.63, dir = V(Math.sin(b), 0, Math.cos(b)); kite(c.clone().addScaledVector(dir, 0.004), dir, UP, sz, sz * 0.55, sz * 0.5, sz * 0.75, cb, ct); } }
+    }
+  } else if (kind === 3) { // pink flax
+    leaves(8, 0.09, 0.14, G2, G3);
+    for (const [x, z, a] of clump(6, 0.2)) bloom(x, z, a, 0.14 + rnd() * 0.16, 0.046 + rnd() * 0.012, 0.4, { petals: 5, hw: 0.46, cup: 0.32, tip: 0.9, core: 0.2, dome: 0.1, col: [0.96, 0.54, 0.68], base: [0.74, 0.22, 0.4], eye: [0.96, 0.82, 0.25] }, 0.0045, G3);
+  } else if (kind === 4) { // chamomile: many small white heads
+    leaves(9, 0.1, 0.1, G2, G3);
+    for (const [x, z, a] of clump(8, 0.27)) bloom(x, z, a, 0.1 + rnd() * 0.17, 0.042 + rnd() * 0.012, 0.45, { petals: 10, hw: 0.3, cup: -0.12, tip: 1.6, core: 0.46, dome: 0.5, col: [0.99, 0.99, 0.95], base: [0.97, 0.97, 0.9], eye: [0.97, 0.8, 0.1] }, 0.0035, G3);
+  } else { // poppy, with one nodding bud
+    leaves(6, 0.14, 0.2, G1, G2);
+    for (const [x, z, a] of clump(4, 0.2)) bloom(x, z, a, 0.28 + rnd() * 0.2, 0.07 + rnd() * 0.018, 0.25, { petals: 4, hw: 0.62, cup: 0.42, tip: 1.2, core: 0.22, dome: 0.16, col: [0.97, 0.34, 0.07], base: [0.12, 0.02, 0.03], eye: [0.1, 0.12, 0.06] }, 0.0045, G2);
+    const a = rnd() * TAU, top = V(Math.sin(a) * 0.12, 0.3, Math.cos(a) * 0.12); stem(V(0, 0, 0), top, 0.004, G2); for (let k = 0; k < 4; k++) { const b = (k / 4) * TAU, dir = V(Math.sin(b), 0, Math.cos(b)); kite(top.clone(), dir, V(0, -1, 0), 0.03, 0.012, 0.03, 0.045, G2, G1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.scale(1.5, 1.5, 1.5); return g;
+}
+function buildFlowers(n) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: THREE.DoubleSide });
+  mat.onBeforeCompile = (sh) => { // a light breeze through the stalks, and petals that keep a little glow of their own
+    sh.uniforms.uFT = FLOWERS.t;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+      { float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23, k = smoothstep(0.04, 0.6, transformed.y); transformed.x += sin(uFT * 1.7 + ph + transformed.y * 4.0) * 0.03 * k; transformed.z += cos(uFT * 1.3 + ph * 1.3) * 0.022 * k; }
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.1;');
+  };
+  for (let k = 0; k < 6; k++) { const im = new THREE.InstancedMesh(flowerGeo(k, 1234 + k * 977), mat, n); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.count = 0; scene.add(im); FLOWERS.meshes.push(im); }
+  return FLOWERS;
+}
+function assignFlowers() { // which kind grows where: a different flower for each day, then loose patches of one kind with others mixed in
+  const n = FL.n, lo = CFG.n.flowers[1], cnt = [0, 0, 0, 0, 0, 0], cntLo = [0, 0, 0, 0, 0, 0], DAY = [0, 1, 3, 2, 4, 5, 0], RING = [1, 4, 0, 3, 2, 5, 4, 1, 0, 3], col = new THREE.Color();
+  const patch = (x, z) => { const u = Math.sin(x * 0.11 + 1.7) + Math.sin(z * 0.13 + 0.4) + Math.sin((x + z) * 0.07); return Math.floor(((u + 3) / 6) * 5.999); };
+  FLOWERS.map.length = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i < 7 ? DAY[i] : i < 17 ? RING[i - 7] : R2() < 0.62 ? patch(FL.x[i], FL.z[i]) : (R2() * 6) | 0;
+    FLOWERS.map.push([k, cnt[k]]); const g = 0.9 + R2() * 0.2; FLOWERS.meshes[k].setColorAt(cnt[k], col.setRGB(g, g * (0.97 + R2() * 0.06), g * (0.94 + R2() * 0.1))); cnt[k]++; if (i < lo) cntLo[k]++;
+  }
+  FLOWERS.meshes.forEach((im, k) => { im.count = cnt[k]; if (im.instanceColor) im.instanceColor.needsUpdate = true; DENS.push({ im, hi: cnt[k], lo: cntLo[k] }); });
+}
 const BUSH_TINT = [[1, 1, 1], [0.86, 0.93, 0.74], [0.9, 0.9, 0.86], [1.06, 0.9, 0.76], [1.1, 1.06, 0.94], [0.78, 0.8, 0.66]]; // straw, olive, sage, rust, bleached, shade
 function putBushes(im, list, kind) { // grow each spot into a clump: one plant of its own height and spread, smaller ones leaning in around it
   if (!im) return; const rows = [];
@@ -1631,6 +1771,7 @@ function layoutScenery() {
     let a = 0.42 + (i / RB.n) * (TAU - 0.84) + (R() - 0.5) * 0.2; if (Math.abs(a - Math.PI) < 0.32) a += 0.5;
     const r = CFG.wallR - 2 + R() * 7; RB.x[i] = CFG.cx + Math.sin(a) * r; RB.z[i] = CFG.cz + Math.cos(a) * r; RB.y[i] = groundY(RB.x[i], RB.z[i]) - 0.25; RB.ry[i] = R() * TAU; RB.s[i] = 0.8 + R() * 0.6;
   }
+  if (M.flower) assignFlowers();
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
   const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.25 * s, 0.9]; });
   for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.25 * s, 0.9]); }
@@ -1653,7 +1794,7 @@ function layoutScenery() {
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
   putBushes(M.grass, grass, 0);
-  const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; reeds.push([s * (4.9 + R() * R() * 80), north ? CFG.riverZ0 - 0.2 - R() * 1.2 : CFG.riverZ1 + 0.2 + R() * 1.2, R() * TAU, 0.8 + R() * 0.7, 0]); }
+  const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; const rx = s * (4.9 + R() * R() * 80), rb = riverBend(rx); reeds.push([rx, north ? CFG.riverZ0 - 0.2 - R() * 1.2 + rb[0] : CFG.riverZ1 + 0.2 + R() * 1.2 + rb[1], R() * TAU, 0.8 + R() * 0.7, 0]); }
   put(M.reeds, reeds);
   putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]), 1);
   makePebbles();
@@ -2035,96 +2176,206 @@ function updateShadows() {
   if (++SHD.t % 240 === 0 && QL.tier !== 'high') shadowStatics();
   for (const a of ANIMALS) { const k = SHD_KIND[a.kind]; if (!k) continue; shadowPair(i++, a.px ?? a.x, a.pz ?? a.z, a.ry, k[0] * a.s, k[1] * a.s, k[2] * a.s); }
   for (const c of COMP) if (c.on && c.holder.visible) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7);
+  if (PROC.on) { for (const c of PROC.people) if (c.on) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7); const a = PROC.ark; if (a && a.on) shadowPair(i++, a.x, a.z, a.heading, 1.5, 0.95, 2); }
   if (HERO.body && HERO.body.visible) { const f = 1 / (1 + Math.max(0, P.jh || 0) * 0.8); shadowPair(i++, P.x, P.z, P.heading, 0.6, 0.46, 1.75, f); }
   SHD.core.count = SHD.halo.count = i; SHD.core.instanceMatrix.needsUpdate = true; SHD.halo.instanceMatrix.needsUpdate = true;
 }
 
-// ── the people of Israel around Jericho (Joshua 6): armed men ahead, seven priests with shofars,
-// the ark on its bearers' shoulders, then the people and a rear guard. They walk the ring with you,
-// stop when you stop, face the city at the gate, and pour in through the fallen walls.
-const CROWD = { list: [], on: 0, D: 0, th: null, built: false };
-function buildCrowd(g, src) { // g: the baked crowd model (two walking poses per body); src: { priest, woman, elder } gltfs for their materials
-  if (!g) return;
-  const geos = {}; g.scene.traverse((o) => { if (o.isMesh) geos[o.name] = o.geometry; });
-  const matOf = (gl) => { let m = null; gl && gl.scene.traverse((o) => { if (o.isMesh && !m) m = o.material; }); m = m ? m.clone() : new THREE.MeshStandardMaterial({ color: 0xcdbb9e }); fixMat(m); return m; };
-  const hi = QL.tier === 'high', L = CROWD.list, col = new THREE.Color();
-  const add = (role, body, s, l, tint) => L.push({ role, body, s, l, tint, ph: R2() * 0.8, sw: (R2() - 0.5) * 0.25, h: 0.94 + R2() * 0.1 });
-  const ROBE = [[0.86, 0.74, 0.58], [0.72, 0.58, 0.44], [0.62, 0.52, 0.42], [0.8, 0.66, 0.5], [0.58, 0.46, 0.36], [0.9, 0.84, 0.72], [0.66, 0.42, 0.34]];
-  const ARMS = [[0.7, 0.42, 0.32], [0.62, 0.46, 0.34], [0.74, 0.5, 0.36]];
-  const pick = (a) => a[(R2() * a.length) | 0];
-  for (let r = 0; r < (hi ? 10 : 6); r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', 36 - r * 1.35 + (R2() - 0.5) * 0.9, (k - 1.5) * 1.15 + (R2() - 0.5) * 0.5, pick(ARMS));
-  for (let k = 0; k < 7; k++) add('horn', 'priest', 21 - k * 1.05 + (R2() - 0.5) * 0.5, (k % 3 - 1) * 0.9 + (R2() - 0.5) * 0.3, [1, 1, 1]);
-  for (const [ds, dl] of [[0.95, -0.72], [0.95, 0.72], [-0.95, -0.72], [-0.95, 0.72]]) add('bearer', 'priest', 12.5 + ds, dl, [1, 1, 1]);
-  for (const s of [7.5, 6.2, 4.9]) for (const l of [-2.6, 2.6]) add('people', pick(['woman', 'elder', 'priest']), s, l + (R2() - 0.5) * 0.4, pick(ROBE));
-  const rows = hi ? 30 : 14;
-  for (let r = 0; r < rows; r++) { const w = 4 + ((R2() * 3) | 0); for (let k = 0; k < w; k++) add('people', pick(['woman', 'woman', 'elder', 'priest']), -12.5 - r * 1.25 + (R2() - 0.5) * 1.1, (k - (w - 1) / 2) * (1.05 + R2() * 0.3) + Math.sin(r * 0.7) * 0.9 + (R2() - 0.5) * 0.6, pick(ROBE)); }
-  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', -12.5 - rows * 1.25 - 1.6 - r * 1.35, (k - 1.5) * 1.05, pick(ARMS));
-  CROWD.mesh = {};
-  for (const body of ['priest', 'woman', 'elder']) {
-    const mat = matOf(src[body]), n = L.filter((p) => p.body === body).length;
-    for (const pose of [0, 1]) {
-      const geo = geos[`${body}_${pose}`]; if (!geo) continue;
-      const im = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); im.frustumCulled = false; im.castShadow = hi; im.receiveShadow = true; im.visible = false; scene.add(im);
-      CROWD.mesh[`${body}_${pose}`] = im;
-    }
-  }
-  const idx = { priest: 0, woman: 0, elder: 0 };
-  for (const p of L) { p.i = idx[p.body]++; for (const pose of [0, 1]) { const im = CROWD.mesh[`${p.body}_${pose}`]; if (im) im.setColorAt(p.i, col.setRGB(p.tint[0], p.tint[1], p.tint[2])); } }
-  for (const k in CROWD.mesh) if (CROWD.mesh[k].instanceColor) CROWD.mesh[k].instanceColor.needsUpdate = true;
-  // what they carry: spears and wicker shields for the armed men, shofars for the seven, the ark for its bearers
-  const arms = L.filter((p) => p.role === 'arms'), horns = L.filter((p) => p.role === 'horn');
-  const spearG = new THREE.CylinderGeometry(0.022, 0.026, 2.5, 5); spearG.translate(0, 1.25, 0);
-  const tip = new THREE.ConeGeometry(0.05, 0.22, 5); tip.translate(0, 2.6, 0);
-  CROWD.spear = new THREE.InstancedMesh(mergeGeos([spearG, tip]), new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.8 }), arms.length);
-  const shG = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 18); shG.rotateX(Math.PI / 2);
-  CROWD.shield = new THREE.InstancedMesh(shG, new THREE.MeshStandardMaterial({ color: 0x9c7a4a, roughness: 0.95 }), arms.length);
-  let hornG = null; if (src.shofar) src.shofar.scene.traverse((o) => { if (o.isMesh && !hornG) { hornG = o.geometry.clone(); o.updateMatrixWorld(true); hornG.applyMatrix4(o.matrixWorld); CROWD.hornMat = o.material; } });
-  if (hornG) { hornG.computeBoundingBox(); const b = hornG.boundingBox, sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); hornG.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2); hornG.scale(0.62 / m, 0.62 / m, 0.62 / m); }
-  CROWD.horn = new THREE.InstancedMesh(hornG || new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(Math.PI / 2), CROWD.hornMat || new THREE.MeshStandardMaterial({ color: 0xc89a5a }), horns.length);
-  arms.forEach((p, i) => { p.k = i; }); horns.forEach((p, i) => { p.k = i; });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a743, metalness: 0.85, roughness: 0.32, emissive: 0x3a2604, emissiveIntensity: 0.4 });
-  const ark = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.68, 1.15), gold); box.position.y = 0.34; ark.add(box);
-  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.07, 1.23), gold); lid.position.y = 0.7; ark.add(lid);
-  for (const x of [-0.42, 0.42]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 6), gold); pole.rotation.x = Math.PI / 2; pole.position.set(x, 0.12, 0); ark.add(pole); }
-  ark.traverse((o) => { if (o.isMesh) o.castShadow = true; }); ark.visible = false; scene.add(ark); CROWD.ark = ark;
-  for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) { im.frustumCulled = false; im.castShadow = hi; im.visible = false; scene.add(im); }
-  CROWD.built = true;
+// ── the host of Israel around Jericho (Joshua 6:8–9, 13): the armed men go first, then the priests with their horns,
+// then the ark on its bearers' shoulders, and the rear guard after it — and then you, and those who walk with you.
+// Every one of them is a rigged walker like your companions: they walk when you walk and wait when you wait,
+// take their places before the gate, and go in over the fallen wall to stand by the stones.
+const PROC = { walkers: [], people: [], ark: null, on: false, ready: false, want: null, pa: 0, th: 0, call: 0 };
+const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it, place before the gate [x, r] (back from where the wall will fall), lane into the city, seconds it waits before going in, place by the stones [x, z] from the cairn, kept on the lighter tier
+  ['soldier', 21.6, -0.9, [10.9, 50.5], 2.6, 2.0, [8.6, 4.4], true],
+  ['soldier', 20.4, 0.9, [9.4, 49.7], 1.8, 1.0, [9.6, 0.6], true],
+  ['soldier', 19.0, 0, [7.9, 50.4], 1.0, 0, [9.0, -2.8], false],
+  ['horn', 15.6, 0.85, [6.2, 51.2], 2.6, 8.0, [5.7, 3.8], true],
+  ['horn', 14.6, -0.85, [4.7, 51.9], 2.3, 7.0, [6.9, 1.5], true],
+  ['horn', 13.4, 0.05, [3.2, 51.2], 2.0, 6.0, [7.4, -1.2], false],
+  ['ark', 9.4, 0, [-2.6, 51.8], -2.1, 3.4, [-6.0, 0.4], true],
+  ['soldier', 5.4, -1.5, [-5.6, 51.0], -1.7, 11, [-7.4, 3.6], true],
+  ['soldier', 5.0, 1.5, [-7.2, 51.7], -2.4, 12.2, [-5.2, 5.4], false],
+];
+const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
+function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
+  const out = new THREE.BufferGeometry(), pos = [], nor = [], col = [], c = new THREE.Color();
+  list.forEach((g0, i) => { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); if (colors) { c.set(colors[i]); for (let k = 0; k < g1.attributes.position.count; k++) col.push(c.r, c.g, c.b); } });
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); if (colors) out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return out;
 }
-function mergeGeos(list) { const out = new THREE.BufferGeometry(), pos = [], nor = []; for (const g0 of list) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); } out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out; }
-const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
-function updateCrowd(dt) {
-  if (!CROWD.built) return;
-  const t = G.now, march = G.stage === 3 && G.phase !== 'title', gate = G.stage === 4, after = G.collapsed && G.stage <= 5;
-  const want = march || gate || after ? 1 : 0, show = want > 0 || CROWD.on > 0.01;
-  CROWD.on = want; for (const k in CROWD.mesh) CROWD.mesh[k].visible = show; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.visible = show; CROWD.ark.visible = show;
-  if (!show) { CROWD.th = null; return; }
-  const dx = P.x - CFG.cx, dz = P.z - CFG.cz, th = Math.atan2(dx, dz), rp = clamp(Math.hypot(dx, dz), CFG.keepOut + 2.5, 58);
-  if (CROWD.th === null) { CROWD.th = th; CROWD.r = rp; }
-  if (march) { let d = th - CROWD.th; d = Math.atan2(Math.sin(d), Math.cos(d)); CROWD.th = th; if (d > 0) CROWD.D += d * rp; CROWD.r = damp(CROWD.r, rp, 1.5, dt); }
-  const moving = march && P.moving, inward = after ? clamp((t - G.tCol - 2.5) / 14, 0, 1) : 0;
-  for (const p of CROWD.list) {
-    let r = CROWD.r + p.l, a = CROWD.th + p.s / CROWD.r;
-    if (inward > 0) r -= smooth(clamp(inward * 1.25 - (p.s + 40) / 160, 0, 1)) * (r - (CFG.wallR - 8 - (p.l + 2) * 1.4));
-    const x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r, y = groundY(x, z);
-    const ph = (CROWD.D + p.s) / 0.62 + p.ph, step = moving || (inward > 0 && inward < 1);
-    const pose = step ? (Math.floor(ph + (inward > 0 ? t * 1.6 : 0)) & 1) : 0;
-    const hd = gate || (after && inward <= 0) ? Math.atan2(CFG.cx - x, CFG.cz - z) : inward > 0 ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2;
-    const bob = step ? Math.abs(Math.sin(ph * Math.PI)) * 0.04 : 0;
-    CD.position.set(x, y + bob, z); CD.rotation.set(0, hd + p.sw * 0.3, 0); CD.scale.setScalar(p.h); CD.updateMatrix();
-    for (const ps of [0, 1]) { const im = CROWD.mesh[`${p.body}_${ps}`]; if (!im) continue; if (ps === pose) im.setMatrixAt(p.i, CD.matrix); else { CD2.position.set(0, -80, 0); CD2.scale.setScalar(1e-4); CD2.updateMatrix(); im.setMatrixAt(p.i, CD2.matrix); } }
-    const fx = Math.sin(hd), fz = Math.cos(hd), rx = Math.cos(hd), rz = -Math.sin(hd);
-    if (p.role === 'arms') {
-      CD2.position.set(x - rx * 0.32 + fx * 0.12, y + 0.05, z - rz * 0.32 + fz * 0.12); CD2.rotation.set(0.12, hd, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.spear.setMatrixAt(p.k, CD2.matrix);
-      CD2.position.set(x + rx * 0.33 + fx * 0.05, y + 1.05 * p.h, z + rz * 0.33 + fz * 0.05); CD2.rotation.set(0, hd + Math.PI / 2 - 0.25, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.shield.setMatrixAt(p.k, CD2.matrix);
-    } else if (p.role === 'horn') {
-      const blow = G.stage === 4 || after || (march && Math.sin(t * 0.9 + p.k) > 0.2);
-      CD2.position.set(x + fx * 0.42, y + (blow ? 1.62 : 1.2) * p.h, z + fz * 0.42); CD2.rotation.set(blow ? -0.45 : 0.6, hd, 0); CD2.scale.setScalar(1); CD2.updateMatrix(); CROWD.horn.setMatrixAt(p.k, CD2.matrix);
+function dyeCloth(root, kind, hex) { // the same weave in another dye: only the garment's own colour is changed (1: the red tunic, 2: the purple sash)
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || !o.material.map) return;
+    const m = o.material.clone(), tint = new THREE.Color(hex);
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uDye = { value: tint }; sh.uniforms.uKind = { value: kind };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uDye; uniform float uKind;').replace('#include <map_fragment>', ['#include <map_fragment>', '{', '  vec3 c0 = diffuseColor.rgb; float dm, dl;',
+        '  if (uKind < 1.5) { dm = (1.0 - smoothstep(0.12, 0.22, c0.g / max(c0.r, 1e-4))) * step(0.012, c0.r); dl = c0.r / 0.3; }',
+        '  else { dm = smoothstep(2.0, 3.4, min(c0.r, c0.b) / max(c0.g, 1e-4)) * step(0.012, c0.b); dl = max(c0.r, c0.b) / 0.2; }',
+        '  diffuseColor.rgb = mix(c0, uDye * dl, dm);', '}'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'dye'; o.material = m;
+  });
+}
+function procBone(root, name) { let b = null; root.traverse((o) => { if (o.isBone && o.name === name) b = o; }); return b; }
+function holdPose(base, src, t, bones, name) { // `base`, with the named bones held the way `src` has them at time t
+  const tracks = base.tracks.filter((tr) => !bones.includes(tr.name.split('.')[0]));
+  for (const tr of src.tracks) { const [bone, prop] = tr.name.split('.'); if (!bones.includes(bone) || prop !== 'quaternion') continue; const v = Array.from(tr.createInterpolant().evaluate(t)); tracks.push(new tr.constructor(tr.name, [0, base.duration], v.concat(v))); }
+  return new THREE.AnimationClip(name, base.duration, tracks);
+}
+function procModel(g, height, shoulder) { // one generated walker, fitted once: its size, its gait, its clips
+  const root = g.scene, holder = new THREE.Group(); fitHuman(root, height); holder.add(root); holder.visible = false; scene.add(holder);
+  const rig = rigActions(g, root, []); rig.root = root;
+  const rate = fitWalk(rig, g, root, height, shoulder);
+  return { root, holder, rig, rate, used: false, clip: (n) => g.animations.find((c) => c.name === n) };
+}
+function procBody(M, clips, mirror) { // one more walker from a fitted model: its own skeleton, mixer and actions
+  const first = !M.used, root = first ? M.root : cloneSkinned(M.root), holder = first ? M.holder : new THREE.Group(); M.used = true;
+  if (!first) { holder.add(root); holder.visible = false; scene.add(holder); }
+  if (mirror) holder.scale.x = -1;
+  const mixer = new THREE.AnimationMixer(root), act = {}, t0 = R2() * 3;
+  for (const k in clips) { const a = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); a.time = t0 % clips[k].duration; act[k] = a; }
+  return { root, holder, mixer, act, wt: {}, stride: M.rate * (0.97 + R2() * 0.06), x: 0, y: 0, z: 0, heading: 0, on: false, talk: 0 };
+}
+function buildProcession(sol, lev) {
+  if (!sol || !lev || PROC.ready) return;
+  const S = procModel(sol, 1.78, -0.3), L = procModel(lev, 1.74, -0.33);
+  // the soldier: the spear arm is held where the hand passes the hip, so the spear rides upright beside him
+  const sHand = procBone(S.root, 'RightHand'), sArm = procBone(S.root, 'RightArm');
+  const tG = sHand && sArm ? scan(S.rig, 'Walk', () => Math.abs(sHand.getWorldPosition(V1).z - sArm.getWorldPosition(V2).z - 0.12)) : 0;
+  const sw = S.clip('Walk'), si = S.clip('Idle') || poseClip(sw, 0, 'Idle'), sc = S.clip('Cheer');
+  const solClips = { Walk: holdPose(sw, sw, tG, PROC_ARM('Right'), 'SpearWalk'), Idle: holdPose(si, sw, tG, PROC_ARM('Right'), 'SpearIdle') }; if (sc) solClips.Cheer = sc;
+  // the Levite: one arm lifts the horn to the lips, or steadies the pole of the ark on the shoulder
+  const face = procBone(L.root, 'headfront') || procBone(L.root, 'Head'), head = procBone(L.root, 'Head');
+  const reach = (clip, to) => { // which hand comes nearest, and when
+    let side = 'Right', t = 0, best = Infinity;
+    for (const s of ['Right', 'Left']) { const hand = procBone(L.root, s + 'Hand'); if (!hand || !to) continue; let lo = Infinity; const tt = scan(L.rig, clip, () => { const d = hand.getWorldPosition(V1).distanceTo(to.getWorldPosition(V2)); lo = Math.min(lo, d); return d; }); if (lo < best) { best = lo; side = s; t = tt; } }
+    return { side, t, d: best };
+  };
+  const lw = L.clip('Walk'), li = L.clip('Idle') || poseClip(lw, 0, 'Idle'), drink = L.clip('Drink'), phone = L.clip('Phone');
+  const dr = reach('Drink', face), ph = reach('Phone', head), still = poseClip(li, 0, 'Still');
+  const hornClips = { Walk: lw, Idle: li, HornWalk: drink ? holdPose(lw, drink, dr.t, PROC_ARM(dr.side), 'HornWalk') : lw, HornIdle: drink ? holdPose(li, drink, dr.t, PROC_ARM(dr.side), 'HornIdle') : li };
+  const bearClips = { Walk: phone ? holdPose(lw, phone, ph.t, PROC_ARM(ph.side), 'CarryWalk') : lw, Idle: phone ? holdPose(still, phone, ph.t, PROC_ARM(ph.side), 'CarryIdle') : still };
+  PROC.info = { tG, dr, ph };
+  // what they carry
+  const hi = QL.tier === 'high', kit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 });
+  const spearG = mergeGeos([new THREE.CylinderGeometry(0.019, 0.023, 2.2, 6).translate(0, 1.1, 0), new THREE.ConeGeometry(0.046, 0.25, 6).translate(0, 2.32, 0)], [0x6b5236, 0xb89052]);
+  const shieldG = mergeGeos([new THREE.CylinderGeometry(0.3, 0.3, 0.04, 22).rotateX(Math.PI / 2), new THREE.TorusGeometry(0.3, 0.024, 6, 24), new THREE.SphereGeometry(0.085, 12, 8).scale(1, 1, 0.55).translate(0, 0, -0.03)], [0x96754a, 0x5e4428, 0xb08c4c]);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4a43c, metalness: 0.4, roughness: 0.42, emissive: 0x5a3a08, emissiveIntensity: 0.38 }), pale = gold.clone(); pale.color.set(0xedc968);
+  const ark = new THREE.Group(), part = (geo, x, y, z, rx, mat, ry) => { const m = new THREE.Mesh(geo, mat || gold); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (ry) m.rotation.y = ry; m.castShadow = true; ark.add(m); };
+  part(new THREE.BoxGeometry(0.72, 0.68, 1.15), 0, 0.34, 0); part(new THREE.BoxGeometry(0.77, 0.045, 1.2), 0, 0.6, 0, 0, pale); part(new THREE.BoxGeometry(0.8, 0.07, 1.23), 0, 0.715, 0, 0, pale); // the chest, its moulding and its cover
+  for (const x of [-0.42, 0.42]) { part(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 8), x, 0.12, 0, Math.PI / 2); for (const z of [-0.45, 0.45]) part(new THREE.TorusGeometry(0.055, 0.016, 6, 12), x, 0.12, z, 0, pale); } // the two poles in their rings
+  for (const e of [-1, 1]) { // the two cherubim face each other, wings lifted over the cover
+    part(new THREE.SphereGeometry(0.1, 12, 9).scale(0.9, 1.55, 0.8), 0, 0.9, e * 0.5, 0, pale); part(new THREE.SphereGeometry(0.058, 12, 9), 0, 1.1, e * 0.47, 0, pale);
+    const wing = new THREE.BoxGeometry(0.2, 0.02, 0.46), wp = wing.attributes.position; for (let i = 0; i < wp.count; i++) if (wp.getZ(i) * -e > 0) wp.setX(i, wp.getX(i) * 0.28); wing.computeVertexNormals();
+    for (const sx of [-1, 1]) part(wing, sx * 0.2, 1.13, e * 0.27, e * 0.44, pale, sx * e * -0.16);
+  }
+  ark.visible = false; scene.add(ark);
+  const cs = 0.61; let nSol = 0, nHorn = 0;
+  for (const [role, s, l, gate, lane, wait, spot, lo] of PROC_PLAN) {
+    const w = { role, s, l, gate, lane, wait, spot, lo, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
+    if (role === 'ark') {
+      w.mesh = ark; PROC.ark = w;
+      w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
+    } else if (role === 'soldier') {
+      Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder');
+      w.spear = new THREE.Mesh(spearG, kit); w.shield = new THREE.Mesh(shieldG, kit);
+      for (const m of [w.spear, w.shield]) { m.castShadow = hi; m.visible = false; m.frustumCulled = false; scene.add(m); }
+      PROC.people.push(w);
+    } else {
+      Object.assign(w, procBody(L, hornClips)); { const dye = [0, 0x2f4f9a, 0xa8322a][nHorn++ % 3]; if (dye) dyeCloth(w.root, 2, dye); w.holder.scale.multiplyScalar(0.97 + R2() * 0.06); } w.hand = procBone(w.root, dr.side + 'Hand'); w.head = procBone(w.root, 'Head'); w.face = procBone(w.root, 'headfront') || w.head;
+      w.horn = horn ? new THREE.Mesh(horn.geometry, horn.material) : new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(-Math.PI / 2).translate(0, 0, 0.3), kit);
+      w.horn.castShadow = hi; w.horn.visible = false; w.horn.frustumCulled = false; scene.add(w.horn); w.hk = 0; w.ph = R2() * TAU; w.blow = 0;
+      PROC.people.push(w);
+    }
+    PROC.walkers.push(w);
+  }
+  PROC.ready = true; if (PROC.want) showProcession(true);
+}
+function procSlot(w, o) { // where this walker belongs right now; returns the way it faces once it stands there (null: as it is)
+  const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, ga = w.gate[0] / w.gate[1]; o.through = false;
+  if (G.collapsed && w.leg === 0 && G.now - (G.tCol === undefined ? -1e9 : G.tCol) > 9.5 + w.wait) w.leg = 1;
+  if (w.leg > 0) { // in over the fallen wall: along the outside of the rubble to the road, down it through the gap, up the street, then to its place by the stones
+    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; }
+    const p = [[w.lane, CFG.beaconR + 0.3], [w.lane, CFG.keepOut + 0.3], [w.lane, CFG.wallR - 3.4], [w.lane, 6.5], w.spot][w.leg - 1]; o.x = cx + p[0]; o.z = cz + p[1];
+    if (w.leg < 5) { o.through = true; if (Math.hypot(o.x - w.x, o.z - w.z) < 0.9) w.leg++; }
+    return Math.atan2(cx - w.x, cz - w.z);
+  }
+  if (G.stage >= 4) { o.x = cx + Math.sin(ga) * w.gate[1]; o.z = cz + Math.cos(ga) * w.gate[1]; return Math.atan2(cx - w.x, cz - w.z); }
+  const a0 = PROC.th + w.s / R0, A = TAU + ga, a = Math.min(a0, A), r = lerp(w.gate[1], R0 + w.l, clamp(((A - a0) * R0) / w.ease, 0, 1)); // on the seventh round each one stops at its place before the gate
+  o.x = cx + Math.sin(a) * r; o.z = cz + Math.cos(a) * r; return a0 >= A ? Math.atan2(cx - w.x, cz - w.z) : null;
+}
+function showProcession(snap) {
+  if (!PROC.ready) { PROC.want = true; return; }
+  const hi = QL.tier === 'high'; PROC.on = true; PROC.want = null;
+  if (snap) { const raw = Math.atan2(P.x - CFG.cx, P.z - CFG.cz), goal = G.stage >= 4 ? TAU : (G.day * TAU) / 7; PROC.pa = raw + Math.round((goal - raw) / TAU) * TAU; PROC.th = G.stage >= 4 ? TAU : PROC.pa; PROC.call = G.now + 7; }
+  for (const w of PROC.walkers) {
+    w.on = hi || w.lo;
+    if (w.role === 'ark') { w.mesh.visible = w.on; for (const b of w.bearers) { b.on = w.on; b.holder.visible = w.on; } }
+    else { w.holder.visible = w.on; if (w.spear) { w.spear.visible = w.on; w.shield.visible = w.on; } if (w.horn) w.horn.visible = w.on; }
+    if (!w.on || (!snap && w.set)) continue; // (one that only now comes into view is set in its place too)
+    w.set = true; w.leg = G.collapsed ? 5 : 0; const rest = procSlot(w, WP); w.x = WP.x; w.z = WP.z; w.y = groundY(w.x, w.z); w.moving = false;
+    w.heading = rest === null ? Math.atan2(w.x - CFG.cx, w.z - CFG.cz) + Math.PI / 2 : Math.atan2(CFG.cx - w.x, CFG.cz - w.z);
+    for (const m of w.bearers || [w]) { m.y = w.y; for (const k in m.act) { m.wt[k] = k === 'Idle' ? 1 : 0; m.act[k].setEffectiveWeight(m.wt[k]); } }
+  }
+}
+function hideProcession() {
+  PROC.on = false; PROC.want = null;
+  for (const w of PROC.walkers) { w.on = false; if (w.role === 'ark') { w.mesh.visible = false; for (const b of w.bearers) { b.on = false; b.holder.visible = false; } } else { w.holder.visible = false; if (w.spear) { w.spear.visible = false; w.shield.visible = false; } if (w.horn) w.horn.visible = false; } }
+}
+function procAnim(m, want, dt, pace) {
+  for (const k in m.act) { const to = k === want ? 1 : 0; let v = damp(m.wt[k] || 0, to, 7, dt); if (!to && v < 0.004) v = 0; m.wt[k] = v; m.act[k].setEffectiveWeight(v); }
+  const ts = m.stride * clamp(pace || 1, 0.8, 2); if (m.act.Walk) m.act.Walk.timeScale = ts; if (m.act.HornWalk) m.act.HornWalk.timeScale = ts;
+  m.mixer.update(dt);
+}
+function hornCall(c) { // tap a priest and he answers with his horn
+  c.blow = G.now + 3.4; buzz(8); if (!SND.ctx || !SET.sound) return; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
+  const h = play('shofar', 0.5 / (1 + Math.hypot(c.x - P.x, c.z - P.z) / 16)); if (h) h.s.playbackRate.value = 1.1 + Math.random() * 0.14;
+}
+function updateProcession(dt) {
+  if (!PROC.ready || !PROC.on) return;
+  let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) PROC.th = Math.max(PROC.th, PROC.pa); // the host keeps ahead of the furthest point you have reached
+  const march = G.stage === 3 && !G.collapsed, vmax = CFG.speed * (march && AX.run && P.moving ? CFG.run * 1.08 : 1.25), now = G.now;
+  if (march && P.moving && !subsOff && G.phase === 'play' && now > PROC.call) { PROC.call = now + 18 + Math.random() * 10; const h = play('shofar', 0.07); if (h) h.s.playbackRate.value = 1.12 + Math.random() * 0.1; } // the horns, faintly, now and then (Joshua 6:13)
+  for (const w of PROC.walkers) {
+    if (!w.on) continue;
+    const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
+    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), k = Math.min(1, (sp * dt) / dist); w.x += dx * k; w.z += dz * k; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
+    else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
+    w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
+    const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
+    if (w.role === 'ark') { // the bearers keep their places at the poles
+      w.mesh.position.set(w.x, w.y + 1.36 + (go ? Math.abs(Math.sin(now * 5.2)) * 0.012 : 0), w.z); w.mesh.rotation.y = w.heading;
+      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, go ? 'Walk' : 'Idle', dt, w.pace); }
+      continue;
+    }
+    w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
+    if (w.role === 'soldier') {
+      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
+      const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
+      w.spear.quaternion.setFromUnitVectors(SHD_UP, V2); w.spear.position.set(hp.x - V2.x * 0.95, hp.y - V2.y * 0.95, hp.z - V2.z * 0.95);
+      const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3); // the shield is slung across the back
+      w.shield.position.set((a.x + b.x) / 2 - fx * 0.19, (a.y + b.y) / 2 - 0.25, (a.z + b.z) / 2 - fz * 0.19); w.shield.rotation.set(0, w.heading, 0);
+    } else {
+      const blow = w.blow > now || (G.stage === 4 && (ACT.going || G.cheer)) || (march && go && Math.sin(now * 0.55 + w.ph) > -0.25);
+      procAnim(w, go ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
+      const hd = w.head.getWorldPosition(V1), ff = w.face.getWorldPosition(V2), hand = w.hand.getWorldPosition(V3), k = w.hk;
+      const mx = lerp(hd.x, ff.x, 0.75) + fx * 0.03, my = lerp(hd.y, ff.y, 0.45) - 0.03, mz = lerp(hd.z, ff.z, 0.75) + fz * 0.03; // the lips
+      const ux = hand.x - mx, uy = hand.y - my, uz = hand.z - mz, ul = Math.hypot(ux, uy, uz) || 1;
+      const px = lerp(hand.x, mx, k), py = lerp(hand.y - 0.04, my, k), pz = lerp(hand.z, mz, k); // blowing: mouthpiece at the lips, the horn lying along the lifted hand; else it hangs from the hand
+      w.horn.position.set(px, py, pz); w.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k));
     }
   }
-  { const a = CROWD.th + 12.5 / CROWD.r, r = CROWD.r - (inward > 0 ? Math.min(1, inward) * 6 : 0), x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r; CROWD.ark.position.set(x, groundY(x, z) + 1.42 + (moving ? Math.abs(Math.sin(CROWD.D * 2.5)) * 0.03 : 0), z); CROWD.ark.rotation.y = gate ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2; }
-  for (const k in CROWD.mesh) CROWD.mesh[k].instanceMatrix.needsUpdate = true; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.instanceMatrix.needsUpdate = true;
+  const ark = PROC.ark, apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
+  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) apart(c, ark.x, ark.z, 1.5); } // those who walk with you make room for the host
+}
+function procBlock() { // you cannot walk through them either
+  if (!PROC.on) return;
+  const out = (x, z, min) => { const ex = P.x - x, ez = P.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-4) { const k = min / d; P.x = x + ex * k; P.z = z + ez * k; } };
+  for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) out(a.x, a.z, 1.2);
 }
 
+const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
 // ── houses built on top of the wall (cf. Joshua 2:15): small mud-brick rooms that show above the parapet
 const WH = { im: null, list: [] };
 function buildWallHouses() {
@@ -2269,7 +2520,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -2297,7 +2548,7 @@ function jump() {
 }
 function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
   if (G.phase !== 'play' && G.phase !== 'beat') return null; let best = null, bd = Infinity;
-  for (const c of COMP) {
+  for (const c of PROC.on ? COMP.concat(PROC.people) : COMP) {
     if (!c.on || Math.hypot(c.x - P.x, c.z - P.z) > 40) continue;
     V1.set(c.x, (c.y || 0) + 0.1, c.z).project(camera); V2.set(c.x, (c.y || 0) + 1.75, c.z).project(camera); if (V1.z > 1 || V2.z > 1) continue;
     const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
@@ -2366,7 +2617,7 @@ function heroTalk() {
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
-  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (NPC.cur === c && NPC.until > G.now) go(b); }).catch(() => {});
+  fetch(`/assets/audio/npc_${key}.mp3?v=3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (NPC.cur === c && NPC.until > G.now) go(b); }).catch(() => {});
 }
 function npcTalk(c) {
   const sc = npcScene(), role = c.role || 'priest', k = sc + '_' + role; let n = (NPC.n[k] || 0) + 1; if (!STR.npc[k + '_' + n]) n = 1; NPC.n[k] = n;
@@ -2377,7 +2628,7 @@ function npcTalk(c) {
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
-  fetch(`/assets/audio/npc_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
+  fetch(`/assets/audio/npc_${key}.mp3?v=3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => SND.ctx.decodeAudioData(a)).then((b) => { NPC.buf[key] = b; if (c.talk > G.now) go(b); }).catch(() => {});
 }
 
 $('#jumpBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); jump(); });
@@ -2400,7 +2651,9 @@ function setStage(n, quiet) {
   if (!quiet) { sceneCard(n); if (n > 1) netSend({ type: 'advance', to: n }); }
   if (n >= 2 && n <= 5) store('jericho:save', { stage: n, fear: G.fear ? G.fear.id : null, day: G.day, easy: AUTO.easy });
 }
-function setLamps() { lamps.forEach((l, i) => l.classList.toggle('on', i < G.day)); $('#days b').textContent = STR.dayNames[Math.min(G.day, 6)]; }
+function setLamps(hold) { // lit: the days walked; glowing softly: the day you are walking now. `hold` keeps the old name up while its night card shows
+  lamps.forEach((l, i) => { l.classList.toggle('on', i < G.day); l.classList.toggle('now', !hold && i === G.day); }); if (!hold) $('#days b').textContent = STR.dayNames[Math.min(G.day, 6)];
+}
 function setAuto(on, byUser) {
   if (on && (!G.target || G.phase !== 'play')) on = false;
   AUTO.on = on; if (byUser) AUTO.want = on; $('#auto').classList.toggle('on', on); $('#auto').classList.remove('nudge');
@@ -2429,7 +2682,7 @@ function applyQuality(tier) {
   if (renderer.shadowMap.enabled !== hi) { renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }); }
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
-  if (COMP.some((c) => c.on)) showCompanions(false);
+  if (COMP.some((c) => c.on)) showCompanions(false); if (PROC.on) showProcession(false);
   setPost(hi); if (SHD.ready) { SHD.halo.material.opacity = hi ? 0.4 : 0.58; shadowStatics(); }
   resize();
 }
@@ -2484,7 +2737,7 @@ function jumpToLight() {
       else { const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; P.x = t.x - (dx / d) * r; P.z = t.z - (dz / d) * r; }
       const ux = t.x - P.x, uz = t.z - P.z; P.heading = Math.atan2(ux, uz); CAM.yaw = Math.atan2(-ux, -uz); CAM.pitch = CFG.camPitch; input.lastLook = -9;
       P.y = groundY(P.x, P.z); P.step = 0; hero.position.set(P.x, P.y, P.z); hero.rotation.y = P.heading; TRAIL.length = 0; G.progT = G.now; G.progD = 1e9; G.jumps = (G.jumps || 0) + 1;
-      if (COMP.some((c) => c.on)) showCompanions(true);
+      if (COMP.some((c) => c.on)) showCompanions(true); if (PROC.on) showProcession(true);
     }
     fx.classList.remove('on'); JUMP.busy = false;
   }, 240);
@@ -2493,10 +2746,10 @@ function jumpToLight() {
 function warpHint(stage) { if (G.phase === 'play' && G.stage === stage && G.target && !G.jumps) { showHint(STR.hintWarp); later(9, hideHint); } } // the short cut, said once per stretch until it is used
 function pickFear(f) {
   G.fear = f; netSend({ type: 'fear', value: f.id }); drawWord(f.label); $('#choose').hidden = true;
-  G.day = 0; TRAIL.length = 0; setStage(3); setLamps(); resumePlay(); setTarget(beaconPos(1)); say('march', 8); later(10, () => warpHint(3));
+  G.day = 0; TRAIL.length = 0; hideProcession(); setStage(3); setLamps(); resumePlay(); setTarget(beaconPos(1)); say('march', 8); later(10, () => warpHint(3));
 }
 function reachDay() {
-  G.day++; const d = G.day; netSend({ type: 'day', n: d }); setLamps(); store('jericho:save', { stage: 3, fear: G.fear.id, day: d, easy: AUTO.easy });
+  G.day++; const d = G.day; netSend({ type: 'day', n: d }); setLamps(true); later(2.6, () => setLamps()); store('jericho:save', { stage: 3, fear: G.fear.id, day: d, easy: AUTO.easy });
   if (M.flower) FL.start[d - 1] = G.now + 0.5;
   setTarget(null); G.phase = 'beat'; dropInput(); drum(0.8); buzz(25);
   if (d === 7) {
@@ -2507,8 +2760,12 @@ function reachDay() {
   cine(true); $('#nightText').textContent = STR.dayNames[d - 1]; $('#night').classList.add('on'); play('chime', 0.45);
   later(0.6, () => say('d' + d, 4.4));
   later(3.7, () => $('#night').classList.remove('on'));
-  if (d === 4) {
-    later(1.8, () => showCompanions(true));
+  if (d === 3) { // from the fourth day you do not walk alone: the armed men, the horns and the ark go before you, the people come behind
+    later(1.8, () => { showCompanions(true); showProcession(true); });
+    later(3.9, () => { G.ov = { yaw: P.heading + Math.PI + 0.42, pitch: 0.5, dist: 13.5, lookY: 2.6, back: CAM.yaw }; });
+    later(7.7, () => { G.ov = { yaw: G.ov.back, pitch: CFG.camPitch, dist: CFG.camDist, lookY: 2 }; });
+    later(9.0, () => { G.ov = null; cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
+  } else if (d === 4) { // and looking back, they were there all along
     later(3.9, () => { G.ov = { yaw: P.heading, pitch: 0.2, dist: 8, lookY: 1.5, back: CAM.yaw }; });
     later(7.8, () => { G.ov = { yaw: G.ov.back, pitch: CFG.camPitch, dist: CFG.camDist, lookY: 2 }; });
     later(9.1, () => { G.ov = null; cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
@@ -2553,18 +2810,19 @@ function resumeAt(s) {
   const a1 = ((day % 7) * TAU) / 7 + (day === 7 ? TAU : 0), a0 = a1 - TAU / 7; TRAIL.length = 0;
   for (let i = 0; i <= 24; i++) { const a = a0 + ((a1 - a0) * i) / 24; TRAIL.push({ x: CFG.cx + Math.sin(a) * CFG.beaconR, z: CFG.cz + Math.cos(a) * CFG.beaconR }); }
   P.x = CFG.cx + Math.sin(a1) * CFG.beaconR; P.z = CFG.cz + Math.cos(a1) * CFG.beaconR; P.heading = a1 + Math.PI / 2; CAM.yaw = P.heading + Math.PI;
-  if (day >= 4) showCompanions(true);
+  if (day >= 3) showCompanions(true);
   if (st === 3) { setStage(3, true); sceneCard(3); setLamps(); setTarget(beaconPos(day + 1)); }
   else {
     rp({ type: 'advance', to: 4 }); P.heading = Math.PI; CAM.yaw = 0;
     if (st === 4) { setStage(4, true); sceneCard(4); fade(LOOPS.fear, 0.1, 1); if (horn) { horn.visible = true; horn.position.set(P.x, groundY(P.x, P.z) + 1.6, P.z - 1.5); } later(1.2, () => { showAction(startCollapse); say('blow', 6); }); }
     else { rp({ type: 'advance', to: 5 }); fastCollapse(); setStage(5, true); sceneCard(5); setTarget({ x: CFG.cx, z: CFG.cz + 2.15, r: 0.7 }); later(1.5, () => say('reflect', 7)); }
   }
+  if (day >= 3) showProcession(true);
   if (AUTO.want) setAuto(true);
 }
 function atCairn() {
   setTarget(null); G.phase = 'cine'; dropInput(); cine(true); G.kneel = true; HERO.kneelGoal = HERO.kneelT;
-  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI - 1.05, pitch: 0.4, dist: 4.4, lookY: 1.35 };
+  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI + 1.05, pitch: 0.4, dist: 4.4, lookY: 1.35 }; // from the right, so the stone, the pilgrim and the ark behind them all show
   say('cairn', 6); later(5, () => { G.phase = 'modal'; $('#write').hidden = false; });
 }
 function closeWrite(text) {
@@ -2751,6 +3009,7 @@ function constrain(px, pz) {
     else { const to = r > (CFG.wallR + CFG.keepOut) / 2 - 1.4 ? CFG.keepOut - 0.4 : CFG.wallR - 2.4, k = to / r; P.x = CFG.cx + dx * k; P.z = CFG.cz + dz * k; }
   }
   for (const c of COL) { const ex = P.x - c.x, ez = P.z - c.z, d = Math.hypot(ex, ez), min = c.r + 0.35; if (d < min && d > 1e-4) { const k = min / d; P.x = c.x + ex * k; P.z = c.z + ez * k; } }
+  procBlock();
 }
 function updateCamera(dt) {
   const ov = G.ov, fp = SET.fp && G.phase === 'play' && !ov;
@@ -2820,7 +3079,7 @@ function update(dt) {
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
   P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt); updateCrowd(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
+  updateCompanions(dt); updateProcession(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -2832,7 +3091,7 @@ function update(dt) {
       horn.rotation.set(0.35, G.now * 1.1, 0);
     }
   }
-  updateWall(dt); updateDust(dt); updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
+  updateWall(dt); updateDust(dt); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
   const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); }
   if (WORLD.fires) WORLD.fires.forEach((f, i) => { if (f.visible) f.scale.setScalar(f.userData.s * (0.88 + 0.16 * Math.sin(G.now * 12 + i * 2) + 0.08 * Math.sin(G.now * 29 + i))); });
@@ -2913,19 +3172,19 @@ function buildOptions() {
   $('#endCard').addEventListener('click', () => { $('#card').hidden = false; });
   applyText(); buildOptions();
 }
-const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick', 'crowd'];
+const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick'];
 Promise.all(MODELS.map(glb)).then((arr) => {
   const g = Object.fromEntries(MODELS.map((n, i) => [n, arr[i]]));
   if (LAB) { lab(g); return; }
   setupHero(g.hero); setupHorn(g.shofar); addCompanions([[g.priest, 1.76], [g.woman, 1.62], [g.elder, 1.7]]);
-  M.flower = billboards('flower', CFG.n.flowers, 1.2, 0.714, 1.06); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
+  M.flower = buildFlowers(CFG.n.flowers[0]); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
   M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
   for (const k in GAIT) gaitify(M[k], k);
-  buildWallHouses(); buildCrowd(g.crowd, { priest: g.priest, woman: g.woman, elder: g.elder, shofar: g.shofar });
+  buildWallHouses();
   layoutScenery(); layoutAnimals();
   if (g.citadel) {
     const c = g.citadel.scene; c.traverse((o) => { if (o.isMesh) { fixMat(o.material); o.castShadow = true; } }); c.updateMatrixWorld(true);
@@ -2943,7 +3202,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { CROWD, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  window.__g = { PROC, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume');
 });
 requestAnimationFrame(frame);

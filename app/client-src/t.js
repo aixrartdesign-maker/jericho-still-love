@@ -8,7 +8,8 @@ function vnoise(x, z) {
   const a = hash2(ix, iz), b = hash2(ix + 1, iz), c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
-const riverMask = (z) => smooth((z - RIV.z0) / RIV.slope) * smooth((RIV.z1 - z) / RIV.slope);
+const riverBend = (x) => { const k = smooth((Math.abs(x) - 9) / 22); return [k * (Math.sin(x * 0.036 + 0.6) * 1.5 + Math.sin(x * 0.083 + 2.1) * 0.7), k * (Math.sin(x * 0.031 - 1.2) * 1.6 + Math.sin(x * 0.097 + 0.3) * 0.6)]; }; // each bank wanders in its own way; where you cross, the river runs straight
+const riverMask = (z, x = 0) => { const b = riverBend(x); return smooth((z - RIV.z0 - b[0]) / RIV.slope) * smooth((RIV.z1 + b[1] - z) / RIV.slope); };
 function terrainH(x, z) {
   const dC = Math.hypot(x - CFG.cx, z - CFG.cz), dW = Math.hypot(x, z - CFG.wz), dR = Math.abs(z - 58);
   const flat = smooth((dC - (CFG.wallR + 6.8)) / 6.5);                              // the fortress stands on a level pad
@@ -19,7 +20,7 @@ function terrainH(x, z) {
   const dune = vnoise(x * 0.018 - 4.2, z * 0.018 + 1.1) * 0.7 + vnoise(x * 0.041 + 8.8, z * 0.041 - 6.3) * 0.3;
   const far = smooth((dC - (CFG.beaconR + 10)) / 45) * smooth((dR - 11) / 16);
   let h = ((micro * 0.52 + meso * 1.15 * road * (0.45 + 0.55 * smooth((dR - 10) / 10))) + dune * far * road * 6.4) * camp * flat;
-  const rm = riverMask(z); if (rm > 0) h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.5) / 6) + micro * 0.2, rm);
+  const rm = riverMask(z, x); if (rm > 0) h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.5) / 6) + micro * 0.2, rm);
   return lerp(h, -5, smooth((dW - 134) / 22));                          // slips under the far dunes
 }
 {

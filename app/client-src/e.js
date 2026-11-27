@@ -8,7 +8,7 @@ function applyQuality(tier) {
   if (renderer.shadowMap.enabled !== hi) { renderer.shadowMap.enabled = hi; sun.castShadow = hi; scene.traverse((o) => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); }); }
   for (const d of DENS) d.im.count = hi ? d.hi : d.lo;
   DUST.pts.geometry.setDrawRange(0, hi ? DUST.n : 190);
-  if (COMP.some((c) => c.on)) showCompanions(false);
+  if (COMP.some((c) => c.on)) showCompanions(false); if (PROC.on) showProcession(false);
   setPost(hi); if (SHD.ready) { SHD.halo.material.opacity = hi ? 0.4 : 0.58; shadowStatics(); }
   resize();
 }
@@ -63,7 +63,7 @@ function jumpToLight() {
       else { const dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz) || 1; P.x = t.x - (dx / d) * r; P.z = t.z - (dz / d) * r; }
       const ux = t.x - P.x, uz = t.z - P.z; P.heading = Math.atan2(ux, uz); CAM.yaw = Math.atan2(-ux, -uz); CAM.pitch = CFG.camPitch; input.lastLook = -9;
       P.y = groundY(P.x, P.z); P.step = 0; hero.position.set(P.x, P.y, P.z); hero.rotation.y = P.heading; TRAIL.length = 0; G.progT = G.now; G.progD = 1e9; G.jumps = (G.jumps || 0) + 1;
-      if (COMP.some((c) => c.on)) showCompanions(true);
+      if (COMP.some((c) => c.on)) showCompanions(true); if (PROC.on) showProcession(true);
     }
     fx.classList.remove('on'); JUMP.busy = false;
   }, 240);
@@ -72,10 +72,10 @@ function jumpToLight() {
 function warpHint(stage) { if (G.phase === 'play' && G.stage === stage && G.target && !G.jumps) { showHint(STR.hintWarp); later(9, hideHint); } } // the short cut, said once per stretch until it is used
 function pickFear(f) {
   G.fear = f; netSend({ type: 'fear', value: f.id }); drawWord(f.label); $('#choose').hidden = true;
-  G.day = 0; TRAIL.length = 0; setStage(3); setLamps(); resumePlay(); setTarget(beaconPos(1)); say('march', 8); later(10, () => warpHint(3));
+  G.day = 0; TRAIL.length = 0; hideProcession(); setStage(3); setLamps(); resumePlay(); setTarget(beaconPos(1)); say('march', 8); later(10, () => warpHint(3));
 }
 function reachDay() {
-  G.day++; const d = G.day; netSend({ type: 'day', n: d }); setLamps(); store('jericho:save', { stage: 3, fear: G.fear.id, day: d, easy: AUTO.easy });
+  G.day++; const d = G.day; netSend({ type: 'day', n: d }); setLamps(true); later(2.6, () => setLamps()); store('jericho:save', { stage: 3, fear: G.fear.id, day: d, easy: AUTO.easy });
   if (M.flower) FL.start[d - 1] = G.now + 0.5;
   setTarget(null); G.phase = 'beat'; dropInput(); drum(0.8); buzz(25);
   if (d === 7) {
@@ -86,8 +86,12 @@ function reachDay() {
   cine(true); $('#nightText').textContent = STR.dayNames[d - 1]; $('#night').classList.add('on'); play('chime', 0.45);
   later(0.6, () => say('d' + d, 4.4));
   later(3.7, () => $('#night').classList.remove('on'));
-  if (d === 4) {
-    later(1.8, () => showCompanions(true));
+  if (d === 3) { // from the fourth day you do not walk alone: the armed men, the horns and the ark go before you, the people come behind
+    later(1.8, () => { showCompanions(true); showProcession(true); });
+    later(3.9, () => { G.ov = { yaw: P.heading + Math.PI + 0.42, pitch: 0.5, dist: 13.5, lookY: 2.6, back: CAM.yaw }; });
+    later(7.7, () => { G.ov = { yaw: G.ov.back, pitch: CFG.camPitch, dist: CFG.camDist, lookY: 2 }; });
+    later(9.0, () => { G.ov = null; cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
+  } else if (d === 4) { // and looking back, they were there all along
     later(3.9, () => { G.ov = { yaw: P.heading, pitch: 0.2, dist: 8, lookY: 1.5, back: CAM.yaw }; });
     later(7.8, () => { G.ov = { yaw: G.ov.back, pitch: CFG.camPitch, dist: CFG.camDist, lookY: 2 }; });
     later(9.1, () => { G.ov = null; cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
@@ -132,18 +136,19 @@ function resumeAt(s) {
   const a1 = ((day % 7) * TAU) / 7 + (day === 7 ? TAU : 0), a0 = a1 - TAU / 7; TRAIL.length = 0;
   for (let i = 0; i <= 24; i++) { const a = a0 + ((a1 - a0) * i) / 24; TRAIL.push({ x: CFG.cx + Math.sin(a) * CFG.beaconR, z: CFG.cz + Math.cos(a) * CFG.beaconR }); }
   P.x = CFG.cx + Math.sin(a1) * CFG.beaconR; P.z = CFG.cz + Math.cos(a1) * CFG.beaconR; P.heading = a1 + Math.PI / 2; CAM.yaw = P.heading + Math.PI;
-  if (day >= 4) showCompanions(true);
+  if (day >= 3) showCompanions(true);
   if (st === 3) { setStage(3, true); sceneCard(3); setLamps(); setTarget(beaconPos(day + 1)); }
   else {
     rp({ type: 'advance', to: 4 }); P.heading = Math.PI; CAM.yaw = 0;
     if (st === 4) { setStage(4, true); sceneCard(4); fade(LOOPS.fear, 0.1, 1); if (horn) { horn.visible = true; horn.position.set(P.x, groundY(P.x, P.z) + 1.6, P.z - 1.5); } later(1.2, () => { showAction(startCollapse); say('blow', 6); }); }
     else { rp({ type: 'advance', to: 5 }); fastCollapse(); setStage(5, true); sceneCard(5); setTarget({ x: CFG.cx, z: CFG.cz + 2.15, r: 0.7 }); later(1.5, () => say('reflect', 7)); }
   }
+  if (day >= 3) showProcession(true);
   if (AUTO.want) setAuto(true);
 }
 function atCairn() {
   setTarget(null); G.phase = 'cine'; dropInput(); cine(true); G.kneel = true; HERO.kneelGoal = HERO.kneelT;
-  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI - 1.05, pitch: 0.4, dist: 4.4, lookY: 1.35 };
+  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI + 1.05, pitch: 0.4, dist: 4.4, lookY: 1.35 }; // from the right, so the stone, the pilgrim and the ark behind them all show
   say('cairn', 6); later(5, () => { G.phase = 'modal'; $('#write').hidden = false; });
 }
 function closeWrite(text) {
