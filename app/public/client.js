@@ -1356,11 +1356,19 @@ function updateSky(dt) {
 // ── the birds of the valley, and butterflies ─────────────────────────────
 const FLOCK = {};
 {
-  const bird = new THREE.BufferGeometry(); // body along +z; wings out to ±x and raised, so a squashed y folds them
-  bird.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0.16, -0.5, 0.18, -0.02, 0, 0, -0.08, 0, 0, 0.16, 0.5, 0.18, -0.02, 0, 0, -0.08, // wings
-    0, 0, -0.06, -0.09, 0, -0.3, 0.09, 0, -0.3, // tail
-    0, 0.04, 0.2, 0, -0.05, 0.02, 0, 0.02, -0.12], 3)); // keel, so it reads from the side too
+  const bird = new THREE.BufferGeometry(); // a raven-shaped silhouette with some body: head and beak, a full body, broad wings bent at the wrist with fingered tips, a wedge tail
+  { const v = [], T = (...p) => v.push(...p);
+    const B = [[0, 0.02, 0.34], [0, 0.045, 0.2], [0.05, 0.0, 0.12], [-0.05, 0.0, 0.12], [0, -0.04, 0.08], [0.045, 0, -0.1], [-0.045, 0, -0.1], [0, 0.03, -0.12], [0, -0.03, -0.12], [0, 0, -0.18]];
+    const f = (a, b, c) => T(...B[a], ...B[b], ...B[c]);
+    f(0, 1, 2); f(0, 3, 1); f(0, 2, 4); f(0, 4, 3); f(1, 3, 6); f(1, 6, 7); f(1, 7, 5); f(1, 5, 2); f(4, 2, 5); f(4, 5, 8); f(4, 8, 6); f(4, 6, 3); f(7, 6, 9); f(7, 9, 5); f(8, 5, 9); f(8, 9, 6); // body
+    for (const sx of [-1, 1]) { // wing: root, wrist raised a little, fingered tip swept back
+      const r0 = [0.04 * sx, 0.01, 0.12], r1 = [0.04 * sx, 0.01, -0.06], w0 = [0.26 * sx, 0.07, 0.1], w1 = [0.25 * sx, 0.07, -0.08];
+      T(...r0, ...w0, ...r1); T(...r1, ...w0, ...w1);
+      const tips = [[0.52, 0.05, 0.02], [0.53, 0.04, -0.04], [0.5, 0.03, -0.1], [0.45, 0.03, -0.15]];
+      let prev = w0; for (const tp of tips) { const q = [tp[0] * sx, tp[1], tp[2]]; T(...prev, ...q, ...w1); prev = [(q[0] + w1[0]) * 0.5 + 0.02 * sx * 0, (q[1] + w1[1]) * 0.5, (q[2] + w1[2]) * 0.5]; T(...q, ...prev, ...w1); }
+    }
+    T(0, 0.01, -0.14, -0.09, 0.005, -0.34, 0.09, 0.005, -0.34); // tail
+    bird.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); }
   bird.computeVertexNormals();
   const fly = new THREE.BufferGeometry();
   fly.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.05, -0.5, 0.25, 0.2, -0.45, 0.25, -0.25, 0, 0, 0.05, 0.5, 0.25, 0.2, 0.45, 0.25, -0.25, 0, 0, 0.05, -0.45, 0.25, -0.25, 0, 0, -0.1, 0, 0, 0.05, 0.45, 0.25, -0.25, 0, 0, -0.1], 3));
@@ -1370,7 +1378,7 @@ const FLOCK = {};
     const s = []; for (let i = 0; i < n; i++) s.push({ ph: R2() * 100, k: R2(), x: 0, y: -50, z: 0, h: R2() * TAU, rest: 0, tx: 0, tz: 0, t0: 0, sz: size * (0.85 + R2() * 0.3), on: 0 });
     FLOCK[name] = { im, s };
   };
-  mk('raven', bird, 7, 0x16130f, 1.7); mk('dove', bird, 16, 0xfbf8f1, 1.05); mk('sparrow', bird, 9, 0x6e5a42, 0.42); mk('fly', fly, 12, 0xffffff, 0.24);
+  mk('raven', bird, 6, 0x2b2621, 1.25); mk('dove', bird, 16, 0xfbf8f1, 1.05); mk('sparrow', bird, 9, 0x6e5a42, 0.42); mk('fly', fly, 12, 0xffffff, 0.24);
   const c = new THREE.Color(); FLOCK.fly.s.forEach((b, i) => FLOCK.fly.im.setColorAt(i, c.set([0xfff7e6, 0xf4d35e, 0xf6efe0, 0xe9b44c][i % 4])));
 }
 const BD = new THREE.Object3D(); BD.rotation.order = 'YXZ';
@@ -1381,9 +1389,9 @@ function updateFlocks(dt) {
   const t = G.now, hope = G.hope || 0, col = G.collapsed;
   // ravens: high, slow circles over the shut city while it stands; they leave when it falls
   { const F = FLOCK.raven, want = !col && G.stage <= 4 ? 1 : 0;
-    F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 6 + b.k * 9 + (1 - b.on) * 120, a = t * (0.16 + b.k * 0.07) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz + CFG.wallR + 15;
-      b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 9 + b.k * 7 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
-      const glide = Math.sin(t * 0.7 + b.ph) > 0.55; placeBird(F.im, i, b, glide ? 0.25 + Math.sin(t * 9 + b.ph) * 0.75 : 0.32, (i % 2 ? -1 : 1) * 0.35); });
+    F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 10 + b.k * 12 + (1 - b.on) * 120, a = t * (0.09 + b.k * 0.05) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz; // high over the shut city, soaring more than flapping
+      b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 30 + b.k * 12 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
+      const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // doves: a small flock over the camp; after the fall, all of them rise out of the ruins and wheel above
   { const F = FLOCK.dove, burst = col ? clamp((t - (G.tCol || -100) - 3) / 6, 0, 1) : 0;
@@ -1691,6 +1699,40 @@ function houseWalls(p) { // the four walls as a fence of small posts, open at th
   for (let x = -hx; x <= hx + 0.01; x += 0.3) { add(x, -hz); if (x < d0 || x > d1) add(x, hz); }
   for (let z = -hz; z <= hz + 0.01; z += 0.3) { add(-hx, z); add(hx, z); }
 }
+// each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
+// a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
+const HX = { group: null, col: [] };
+function buildHouseExtras(spots) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
+  const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
+  spots.forEach((p, k) => {
+    const H = HOUSE_H * p[3], hx = 0.645 * H, hz = 0.51 * H, top = 0.72 * H, c = Math.cos(p[2]), s = Math.sin(p[2]), mud = MUD[k % 4];
+    const at = (geo, lx, y, lz, col, ry = 0) => { geo.rotateY(ry + p[2]); geo.translate(p[0] + lx * c + lz * s, groundY(p[0], p[1]) - 0.05 + y, p[1] - lx * s + lz * c); parts.push([geo, col]); };
+    const block = (w, h, d, lx, y, lz, col, ry) => at(new THREE.BoxGeometry(w, h, d), lx, y + h / 2, lz, col, ry);
+    const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
+    const v = k % 6;
+    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
+    if (v === 1 || v === 5) { // a walled yard in front, open in the middle, with a domed bread oven (tabun)
+      const d = 3.2, ox = -hx * 0.55;
+      for (const sx of [-1, 1]) { block(0.35, 1.1, d, sx * (hx + 0.2), 0, hz + d / 2, mud); for (let i = 0; i < 4; i++) solid(sx * (hx + 0.2), hz + 0.4 + i * 0.85, 0.28); }
+      for (const sx of [-1, 1]) { block(hx - 0.9, 1.1, 0.35, sx * (hx + 0.9) / 2, 0, hz + d, mud); for (let i = 0; i < 3; i++) solid(sx * (1.1 + i * (hx - 1) / 3), hz + d, 0.28); }
+      at(new THREE.SphereGeometry(0.55, 14, 10, 0, TAU, 0, Math.PI / 2).scale(1, 1.15, 1), ox, 0, hz + 1.2, CLAY); solid(ox, hz + 1.2, 0.6);
+      at(new THREE.CylinderGeometry(0.13, 0.15, 0.12, 10), ox, 0.66, hz + 1.2, 0x3b2c1e);
+    }
+    if (v === 2 || v === 4 || v === 5) { // the flat roof that was: beam ends through the wall top, and the back half still roofed with reeds and clay
+      for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD);
+      block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED);
+    }
+    if (v === 3) { block(hx * 1.0, H * 0.42, hz * 0.95, -hx * 0.48, top, -hz * 0.5, mud); block(0.5, 0.7, 0.06, -hx * 0.48, top + 0.6, -hz * 0.02, 0x2e2216); } // an upper room on the roof, its little window toward the city
+    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42) * (v ? 1 : -1); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42) * (v ? 1 : -1), -hz + 1.5, 1.05); } // storage jars along the wall
+    if (v === 1 || v === 2) { block(0.75, 0.22, 0.42, hx * 0.5, 0, hz + 0.55, STONE); at(new THREE.SphereGeometry(0.16, 8, 6).scale(1.4, 0.45, 0.8), hx * 0.5, 0.25, hz + 0.55, 0x9a9184); solid(hx * 0.5, hz + 0.55, 0.42); } // a grinding stone by the door
+  });
+  const pos = [], nor = [], col = [];
+  for (const [g0, hex] of parts) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); C.set(hex).convertSRGBToLinear(); const jit = 0.94 + R2() * 0.1; for (let i = 0; i < g1.attributes.position.count; i++) col.push(C.r * jit, C.g * jit, C.b * jit); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m); HX.group = m; HX.col = cols;
+  if (M.house) { const t = new THREE.Color(); spots.forEach((p, k) => M.house.setColorAt(k, t.setHex([0xffffff, 0xe8dccb, 0xf4e6d0, 0xdccfba, 0xfff4e4][k % 5]))); if (M.house.instanceColor) M.house.instanceColor.needsUpdate = true; }
+}
 function inHouse(x, z) {
   for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
   return false;
@@ -1789,7 +1831,7 @@ function layoutScenery() {
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
   WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
   const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; const hx = CFG.cx + Math.sin(a) * r, hz = CFG.cz + Math.cos(a) * r; R(); return [hx, hz, Math.atan2(CFG.cx - hx, CFG.cz - hz) + (R() - 0.5) * 0.5, 0.9 + R() * 0.3, -0.1]; });
-  put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false;
+  put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false; buildHouseExtras(houses);
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
@@ -2109,6 +2151,7 @@ function updateCompanions(dt) {
   if (P.moving && (!TRAIL.length || Math.hypot(P.x - TRAIL[TRAIL.length - 1].x, P.z - TRAIL[TRAIL.length - 1].z) > 0.6)) { TRAIL.push({ x: P.x, z: P.z }); if (TRAIL.length > 260) TRAIL.shift(); }
   for (const c of COMP) {
     if (!c.on) continue;
+    { const mv = dt > 0 && c.lx !== undefined ? Math.hypot(c.x - c.lx, c.z - c.lz) / dt : 1; c.mv = damp(c.mv ?? 1, mv, 5, dt); c.lx = c.x; c.lz = c.z; } // how fast it really moved (others may have nudged it back)
     let want = 'Idle';
     if (G.cheer && c.act.Cheer) want = 'Cheer';
     else if (c.talk > G.now) c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-6 * dt));
@@ -2119,6 +2162,7 @@ function updateCompanions(dt) {
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
+    if ((want === 'Walk' || want === 'Run') && c.mv < 0.35) want = 'Idle'; // held back: stand rather than walk on the spot
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
     if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
@@ -2196,6 +2240,15 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['ark', 9.4, 0, [-2.6, 51.8], -2.1, 3.4, [-6.0, 0.4], true],
   ['soldier', 5.4, -1.5, [-5.6, 51.0], -1.7, 11, [-7.4, 3.6], true],
   ['soldier', 5.0, 1.5, [-7.2, 51.7], -2.4, 12.2, [-5.2, 5.4], false],
+  // behind you and those who walk with you: the people of Israel, and the last of the rear guard (Joshua 6:9, 6:20)
+  ['woman', -12.5, -1.3, [-9.6, 54.4], -2.6, 14, [-3.4, -7.4], false],
+  ['elder', -13.4, 1.2, [-5.4, 55.0], -1.6, 14.6, [-0.4, -8.2], false],
+  ['woman', -15.6, 0.3, [-1.2, 55.4], 1.4, 15.2, [2.8, -7.6], false],
+  ['elder', -17.4, -1.4, [3.2, 55.2], 2.2, 15.8, [-8.0, -5.2], false],
+  ['woman', -18.2, 1.4, [7.4, 54.6], 1.8, 16.4, [8.4, -6.2], false],
+  ['elder', -20.4, -0.2, [11.2, 53.8], 2.6, 17, [-1.8, 7.8], false],
+  ['soldier', -23.4, -1.1, [-12.6, 53.0], -2.2, 18, [-9.8, -1.6], false],
+  ['soldier', -23.9, 1.1, [14.6, 52.4], 2.2, 18.6, [10.4, -4.4], false],
 ];
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
@@ -2237,7 +2290,12 @@ function procBody(M, clips, mirror) { // one more walker from a fitted model: it
   for (const k in clips) { const a = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); a.time = t0 % clips[k].duration; act[k] = a; }
   return { root, holder, mixer, act, wt: {}, stride: M.rate * (0.97 + R2() * 0.06), x: 0, y: 0, z: 0, heading: 0, on: false, talk: 0 };
 }
-function buildProcession(sol, lev) {
+function procKin(g) { // another of the people from a companion's model, already fitted: its own skeleton and clips
+  if (!g) return null; const root = cloneSkinned(g.scene), holder = new THREE.Group(); holder.add(root); holder.visible = false; scene.add(holder);
+  const clips = {}; for (const k of ['Walk', 'Idle', 'Cheer']) { const c = g.animations.find((a) => a.name === k); if (c) clips[k] = c; }
+  return { M: { root, holder, rate: g.userData.rate || 1, used: false }, clips };
+}
+function buildProcession(sol, lev, kin = {}) {
   if (!sol || !lev || PROC.ready) return;
   const S = procModel(sol, 1.78, -0.3), L = procModel(lev, 1.74, -0.33);
   // the soldier: the spear arm is held where the hand passes the hip, so the spear rides upright beside him
@@ -2277,6 +2335,9 @@ function buildProcession(sol, lev) {
     if (role === 'ark') {
       w.mesh = ark; PROC.ark = w;
       w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
+    } else if (role === 'woman' || role === 'elder') {
+      const K = procKin(kin[role]); if (!K) continue;
+      Object.assign(w, procBody(K.M, K.clips)); w.kind = 'people'; w.holder.scale.multiplyScalar(0.95 + R2() * 0.08); PROC.people.push(w);
     } else if (role === 'soldier') {
       Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder');
       w.spear = new THREE.Mesh(spearG, kit); w.shield = new THREE.Mesh(shieldG, kit);
@@ -2354,6 +2415,7 @@ function updateProcession(dt) {
       continue;
     }
     w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
+    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace); continue; }
     if (w.role === 'soldier') {
       procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
       const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
@@ -2776,7 +2838,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true;
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); }
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -2872,20 +2934,33 @@ function drawCard(shot) {
   const cv = $('#cardCanvas'), c = cv.getContext('2d'), w = cv.width, h = cv.height, f = G.fear || FEARS[0];
   const serif = '"JM","Noto Serif KR","AppleMyungjo","Batang",serif', sans = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   const spaced = (t, x, y, sp) => { const ws = [...t].map((ch) => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let cx = x - tot / 2; c.textAlign = 'left'; [...t].forEach((ch, i) => { c.fillText(ch, cx, y); cx += ws[i] + sp; }); c.textAlign = 'center'; };
-  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f4ecdc'); bg.addColorStop(1, '#eadfc8'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const TH = { // each fear its own card: paper, ink accent and a small sign from the land (anemone, olive, a bloom from the stones, the rising sun)
+    anxiety: { a: '#eef0ea', b: '#dfe3d8', acc: '#6f7f4a', sign: 'olive' },
+    loneliness: { a: '#f6ead8', b: '#ecd6b8', acc: '#a4642e', sign: 'lamp' },
+    failure: { a: '#f5e6e0', b: '#e9d0c6', acc: '#a4433a', sign: 'stones' },
+    tomorrow: { a: '#f7efd6', b: '#efdcae', acc: '#b07a14', sign: 'sun' },
+  }[f.id] || { a: '#f4ecdc', b: '#eadfc8', acc: '#9a7b2f', sign: 'flower' };
+  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, TH.a); bg.addColorStop(1, TH.b); c.fillStyle = bg; c.fillRect(0, 0, w, h);
   const gr = rng(7); for (let i = 0; i < 9000; i++) { c.fillStyle = gr() < 0.5 ? 'rgba(90,70,40,.035)' : 'rgba(255,255,255,.06)'; c.fillRect(gr() * w, gr() * h, 1.6, 1.6); } // paper tooth
   const PH = 640; if (shot) { const sh = shot.height * (w / shot.width); c.drawImage(shot, 0, 0, w, Math.max(PH, sh)); }
-  else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, '#d8b98a'); g0.addColorStop(1, '#efe3cb'); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
-  const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); fade.addColorStop(0, 'rgba(244,236,220,0)'); fade.addColorStop(0.7, 'rgba(244,236,220,.82)'); fade.addColorStop(1, '#f2e9d7'); c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
+  else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, TH.b); g0.addColorStop(1, TH.a); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
+  const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); { const k = new THREE.Color(TH.a), rgb = `${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)}`; fade.addColorStop(0, `rgba(${rgb},0)`); fade.addColorStop(0.7, `rgba(${rgb},.85)`); fade.addColorStop(1, TH.a); } c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#9a7b2f'; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
+  c.fillStyle = TH.acc; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
   c.fillStyle = '#3a3126'; c.font = `400 40px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 728);
   const flower = (x, y, r) => { c.fillStyle = '#e8c36a'; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, r * 0.5, a, 0, TAU); c.fill(); } c.fillStyle = '#b9812a'; c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill(); };
-  flower(w / 2, 786, 9);
+  const x0 = w / 2, y0 = 786;
+  c.save(); c.translate(x0, y0); c.scale(1.5, 1.5); c.translate(-x0, -y0);
+  if (TH.sign === 'olive') { c.fillStyle = TH.acc; for (let k = 0; k < 7; k++) { const t = k / 6, x = x0 - 30 + t * 60, y = y0 + Math.sin(t * 3) * 2, a = (k % 2 ? -1 : 1) * 0.7; c.beginPath(); c.ellipse(x, y + (k % 2 ? -6 : 6), 9, 3.6, a, 0, TAU); c.fill(); } c.fillStyle = '#4e5a2e'; c.beginPath(); c.arc(x0 + 34, y0 - 2, 4.2, 0, TAU); c.fill(); }
+  else if (TH.sign === 'lamp') { c.fillStyle = TH.acc; c.beginPath(); c.ellipse(x0, y0 + 4, 22, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x0 + 22, y0 + 1, 8, 4, -0.3, 0, TAU); c.fill(); c.fillStyle = '#e8a83c'; c.beginPath(); c.ellipse(x0 + 30, y0 - 10, 4.5, 10, 0.2, 0, TAU); c.fill(); } // a clay oil lamp, lit
+  else if (TH.sign === 'stones') { c.fillStyle = '#9b8d7e'; for (const [dx, dy, r] of [[-14, 8, 8], [0, 9, 9], [14, 8, 7], [-6, 0, 6.5], [7, 0, 6]]) { c.beginPath(); c.ellipse(x0 + dx, y0 + dy, r * 1.2, r * 0.75, 0, 0, TAU); c.fill(); } c.fillStyle = TH.acc; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 6, y0 - 12 + Math.sin(a) * 6, 5, 3.4, a, 0, TAU); c.fill(); } c.fillStyle = '#e3b857'; c.beginPath(); c.arc(x0, y0 - 12, 2.6, 0, TAU); c.fill(); } // a bloom from the fallen stones
+  else if (TH.sign === 'sun') { c.fillStyle = TH.acc; c.beginPath(); c.arc(x0, y0 + 8, 15, Math.PI, TAU); c.fill(); for (let k = 0; k < 7; k++) { const a = Math.PI + ((k + 0.5) / 7) * Math.PI; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 25, y0 + 8 + Math.sin(a) * 25, 4.2, 1.8, a, 0, TAU); c.fill(); } } // the sun coming up over the hills
+  else flower(x0, y0, 9);
+  c.restore();
   c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 852, 3);
   c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 980);
   c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1062; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
-  c.fillStyle = '#a5823a'; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
+  c.fillStyle = TH.acc; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
   if (G.note) { c.fillStyle = '#5a5045'; c.font = `400 27px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 260).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 40; } }
   c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 104);
   c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 66, 1.5);
@@ -3206,8 +3281,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { PROC, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
-  Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
+  window.__g = { PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume');
 });
 requestAnimationFrame(frame);

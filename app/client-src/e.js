@@ -98,7 +98,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true;
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); }
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -194,20 +194,33 @@ function drawCard(shot) {
   const cv = $('#cardCanvas'), c = cv.getContext('2d'), w = cv.width, h = cv.height, f = G.fear || FEARS[0];
   const serif = '"JM","Noto Serif KR","AppleMyungjo","Batang",serif', sans = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
   const spaced = (t, x, y, sp) => { const ws = [...t].map((ch) => c.measureText(ch).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1); let cx = x - tot / 2; c.textAlign = 'left'; [...t].forEach((ch, i) => { c.fillText(ch, cx, y); cx += ws[i] + sp; }); c.textAlign = 'center'; };
-  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#f4ecdc'); bg.addColorStop(1, '#eadfc8'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const TH = { // each fear its own card: paper, ink accent and a small sign from the land (anemone, olive, a bloom from the stones, the rising sun)
+    anxiety: { a: '#eef0ea', b: '#dfe3d8', acc: '#6f7f4a', sign: 'olive' },
+    loneliness: { a: '#f6ead8', b: '#ecd6b8', acc: '#a4642e', sign: 'lamp' },
+    failure: { a: '#f5e6e0', b: '#e9d0c6', acc: '#a4433a', sign: 'stones' },
+    tomorrow: { a: '#f7efd6', b: '#efdcae', acc: '#b07a14', sign: 'sun' },
+  }[f.id] || { a: '#f4ecdc', b: '#eadfc8', acc: '#9a7b2f', sign: 'flower' };
+  const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, TH.a); bg.addColorStop(1, TH.b); c.fillStyle = bg; c.fillRect(0, 0, w, h);
   const gr = rng(7); for (let i = 0; i < 9000; i++) { c.fillStyle = gr() < 0.5 ? 'rgba(90,70,40,.035)' : 'rgba(255,255,255,.06)'; c.fillRect(gr() * w, gr() * h, 1.6, 1.6); } // paper tooth
   const PH = 640; if (shot) { const sh = shot.height * (w / shot.width); c.drawImage(shot, 0, 0, w, Math.max(PH, sh)); }
-  else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, '#d8b98a'); g0.addColorStop(1, '#efe3cb'); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
-  const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); fade.addColorStop(0, 'rgba(244,236,220,0)'); fade.addColorStop(0.7, 'rgba(244,236,220,.82)'); fade.addColorStop(1, '#f2e9d7'); c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
+  else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, TH.b); g0.addColorStop(1, TH.a); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
+  const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); { const k = new THREE.Color(TH.a), rgb = `${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)}`; fade.addColorStop(0, `rgba(${rgb},0)`); fade.addColorStop(0.7, `rgba(${rgb},.85)`); fade.addColorStop(1, TH.a); } c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#9a7b2f'; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
+  c.fillStyle = TH.acc; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
   c.fillStyle = '#3a3126'; c.font = `400 40px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 728);
   const flower = (x, y, r) => { c.fillStyle = '#e8c36a'; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, r * 0.5, a, 0, TAU); c.fill(); } c.fillStyle = '#b9812a'; c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill(); };
-  flower(w / 2, 786, 9);
+  const x0 = w / 2, y0 = 786;
+  c.save(); c.translate(x0, y0); c.scale(1.5, 1.5); c.translate(-x0, -y0);
+  if (TH.sign === 'olive') { c.fillStyle = TH.acc; for (let k = 0; k < 7; k++) { const t = k / 6, x = x0 - 30 + t * 60, y = y0 + Math.sin(t * 3) * 2, a = (k % 2 ? -1 : 1) * 0.7; c.beginPath(); c.ellipse(x, y + (k % 2 ? -6 : 6), 9, 3.6, a, 0, TAU); c.fill(); } c.fillStyle = '#4e5a2e'; c.beginPath(); c.arc(x0 + 34, y0 - 2, 4.2, 0, TAU); c.fill(); }
+  else if (TH.sign === 'lamp') { c.fillStyle = TH.acc; c.beginPath(); c.ellipse(x0, y0 + 4, 22, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x0 + 22, y0 + 1, 8, 4, -0.3, 0, TAU); c.fill(); c.fillStyle = '#e8a83c'; c.beginPath(); c.ellipse(x0 + 30, y0 - 10, 4.5, 10, 0.2, 0, TAU); c.fill(); } // a clay oil lamp, lit
+  else if (TH.sign === 'stones') { c.fillStyle = '#9b8d7e'; for (const [dx, dy, r] of [[-14, 8, 8], [0, 9, 9], [14, 8, 7], [-6, 0, 6.5], [7, 0, 6]]) { c.beginPath(); c.ellipse(x0 + dx, y0 + dy, r * 1.2, r * 0.75, 0, 0, TAU); c.fill(); } c.fillStyle = TH.acc; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 6, y0 - 12 + Math.sin(a) * 6, 5, 3.4, a, 0, TAU); c.fill(); } c.fillStyle = '#e3b857'; c.beginPath(); c.arc(x0, y0 - 12, 2.6, 0, TAU); c.fill(); } // a bloom from the fallen stones
+  else if (TH.sign === 'sun') { c.fillStyle = TH.acc; c.beginPath(); c.arc(x0, y0 + 8, 15, Math.PI, TAU); c.fill(); for (let k = 0; k < 7; k++) { const a = Math.PI + ((k + 0.5) / 7) * Math.PI; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 25, y0 + 8 + Math.sin(a) * 25, 4.2, 1.8, a, 0, TAU); c.fill(); } } // the sun coming up over the hills
+  else flower(x0, y0, 9);
+  c.restore();
   c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 852, 3);
   c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 980);
   c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1062; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
-  c.fillStyle = '#a5823a'; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
+  c.fillStyle = TH.acc; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
   if (G.note) { c.fillStyle = '#5a5045'; c.font = `400 27px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 260).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 40; } }
   c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 104);
   c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 66, 1.5);

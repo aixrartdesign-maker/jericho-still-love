@@ -46,11 +46,19 @@ function updateSky(dt) {
 // ── the birds of the valley, and butterflies ─────────────────────────────
 const FLOCK = {};
 {
-  const bird = new THREE.BufferGeometry(); // body along +z; wings out to ±x and raised, so a squashed y folds them
-  bird.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0, 0.16, -0.5, 0.18, -0.02, 0, 0, -0.08, 0, 0, 0.16, 0.5, 0.18, -0.02, 0, 0, -0.08, // wings
-    0, 0, -0.06, -0.09, 0, -0.3, 0.09, 0, -0.3, // tail
-    0, 0.04, 0.2, 0, -0.05, 0.02, 0, 0.02, -0.12], 3)); // keel, so it reads from the side too
+  const bird = new THREE.BufferGeometry(); // a raven-shaped silhouette with some body: head and beak, a full body, broad wings bent at the wrist with fingered tips, a wedge tail
+  { const v = [], T = (...p) => v.push(...p);
+    const B = [[0, 0.02, 0.34], [0, 0.045, 0.2], [0.05, 0.0, 0.12], [-0.05, 0.0, 0.12], [0, -0.04, 0.08], [0.045, 0, -0.1], [-0.045, 0, -0.1], [0, 0.03, -0.12], [0, -0.03, -0.12], [0, 0, -0.18]];
+    const f = (a, b, c) => T(...B[a], ...B[b], ...B[c]);
+    f(0, 1, 2); f(0, 3, 1); f(0, 2, 4); f(0, 4, 3); f(1, 3, 6); f(1, 6, 7); f(1, 7, 5); f(1, 5, 2); f(4, 2, 5); f(4, 5, 8); f(4, 8, 6); f(4, 6, 3); f(7, 6, 9); f(7, 9, 5); f(8, 5, 9); f(8, 9, 6); // body
+    for (const sx of [-1, 1]) { // wing: root, wrist raised a little, fingered tip swept back
+      const r0 = [0.04 * sx, 0.01, 0.12], r1 = [0.04 * sx, 0.01, -0.06], w0 = [0.26 * sx, 0.07, 0.1], w1 = [0.25 * sx, 0.07, -0.08];
+      T(...r0, ...w0, ...r1); T(...r1, ...w0, ...w1);
+      const tips = [[0.52, 0.05, 0.02], [0.53, 0.04, -0.04], [0.5, 0.03, -0.1], [0.45, 0.03, -0.15]];
+      let prev = w0; for (const tp of tips) { const q = [tp[0] * sx, tp[1], tp[2]]; T(...prev, ...q, ...w1); prev = [(q[0] + w1[0]) * 0.5 + 0.02 * sx * 0, (q[1] + w1[1]) * 0.5, (q[2] + w1[2]) * 0.5]; T(...q, ...prev, ...w1); }
+    }
+    T(0, 0.01, -0.14, -0.09, 0.005, -0.34, 0.09, 0.005, -0.34); // tail
+    bird.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); }
   bird.computeVertexNormals();
   const fly = new THREE.BufferGeometry();
   fly.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.05, -0.5, 0.25, 0.2, -0.45, 0.25, -0.25, 0, 0, 0.05, 0.5, 0.25, 0.2, 0.45, 0.25, -0.25, 0, 0, 0.05, -0.45, 0.25, -0.25, 0, 0, -0.1, 0, 0, 0.05, 0.45, 0.25, -0.25, 0, 0, -0.1], 3));
@@ -60,7 +68,7 @@ const FLOCK = {};
     const s = []; for (let i = 0; i < n; i++) s.push({ ph: R2() * 100, k: R2(), x: 0, y: -50, z: 0, h: R2() * TAU, rest: 0, tx: 0, tz: 0, t0: 0, sz: size * (0.85 + R2() * 0.3), on: 0 });
     FLOCK[name] = { im, s };
   };
-  mk('raven', bird, 7, 0x16130f, 1.7); mk('dove', bird, 16, 0xfbf8f1, 1.05); mk('sparrow', bird, 9, 0x6e5a42, 0.42); mk('fly', fly, 12, 0xffffff, 0.24);
+  mk('raven', bird, 6, 0x2b2621, 1.25); mk('dove', bird, 16, 0xfbf8f1, 1.05); mk('sparrow', bird, 9, 0x6e5a42, 0.42); mk('fly', fly, 12, 0xffffff, 0.24);
   const c = new THREE.Color(); FLOCK.fly.s.forEach((b, i) => FLOCK.fly.im.setColorAt(i, c.set([0xfff7e6, 0xf4d35e, 0xf6efe0, 0xe9b44c][i % 4])));
 }
 const BD = new THREE.Object3D(); BD.rotation.order = 'YXZ';
@@ -71,9 +79,9 @@ function updateFlocks(dt) {
   const t = G.now, hope = G.hope || 0, col = G.collapsed;
   // ravens: high, slow circles over the shut city while it stands; they leave when it falls
   { const F = FLOCK.raven, want = !col && G.stage <= 4 ? 1 : 0;
-    F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 6 + b.k * 9 + (1 - b.on) * 120, a = t * (0.16 + b.k * 0.07) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz + CFG.wallR + 15;
-      b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 9 + b.k * 7 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
-      const glide = Math.sin(t * 0.7 + b.ph) > 0.55; placeBird(F.im, i, b, glide ? 0.25 + Math.sin(t * 9 + b.ph) * 0.75 : 0.32, (i % 2 ? -1 : 1) * 0.35); });
+    F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 10 + b.k * 12 + (1 - b.on) * 120, a = t * (0.09 + b.k * 0.05) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz; // high over the shut city, soaring more than flapping
+      b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 30 + b.k * 12 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
+      const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // doves: a small flock over the camp; after the fall, all of them rise out of the ruins and wheel above
   { const F = FLOCK.dove, burst = col ? clamp((t - (G.tCol || -100) - 3) / 6, 0, 1) : 0;

@@ -328,6 +328,31 @@
       #langRow button { background:none; border:0; padding:2px 0; color:rgba(239,230,210,.56); font:inherit; pointer-events:auto; }
       #langRow button.on { color:var(--gold); }
       @media (prefers-reduced-motion: reduce) { #act,#act img,#hint svg { animation:none; } }
+      /* the survey as a leaf of old parchment, sealed with a red clay seal */
+      #survey { background:rgba(30,22,14,.42); padding:calc(40px + var(--sat)) calc(26px + var(--sar)) calc(40px + var(--sab)) calc(26px + var(--sal)); }
+      #survey .panel { position:relative; width:min(86vw,430px); max-height:82dvh; overflow:auto; text-align:left; color:#3a2a1a; border-radius:6px !important;
+        padding:58px 34px 34px !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+        background:
+          radial-gradient(120% 90% at 50% 45%, rgba(255,250,236,0) 55%, rgba(140,98,48,.28) 100%),
+          radial-gradient(40% 30% at 18% 22%, rgba(170,126,70,.10), transparent 70%),
+          radial-gradient(35% 28% at 82% 76%, rgba(150,104,52,.12), transparent 70%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
+          linear-gradient(180deg,#f1e4c6,#e8d5ad) !important;
+        box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 0 40px rgba(120,80,30,.18) !important; }
+      #survey .seal { position:absolute; top:12px; left:50%; width:48px; height:48px; margin-left:-24px; border-radius:50%; background:radial-gradient(circle at 38% 34%, #c2453a, #8e2219 62%, #6d170f); box-shadow:0 2px 5px rgba(80,20,10,.35), inset 0 -2px 4px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; color:#f0d3bf; }
+      #survey h2 { font:500 23px/1.35 var(--serif); color:#2e2013; text-align:center; margin:0 0 10px; }
+      #survey p { font:400 13px/1.7 var(--sans); color:#6b5438; opacity:1; text-align:center; margin:0 0 26px; }
+      #survey .svq { margin:0 0 22px; }
+      #survey .svq b { font:600 14.5px/1.5 var(--sans); color:#3a2a1a; margin-bottom:8px; }
+      #survey .svq .sc button { width:40px; height:40px; border-radius:50%; color:#6b5438; font:400 19px/1 var(--serif); transition:background .2s, color .2s; }
+      #survey .svq .sc button.on { background:radial-gradient(circle at 38% 34%, #c2453a, #8e2219 70%); color:#f6e6cf; text-shadow:none; font-weight:600; }
+      #survey .svq .ends { color:#7a6346; opacity:.9; font-size:11px; padding:0 4px; }
+      #survey #svC { background:rgba(120,86,44,.10); color:#3a2a1a; border-radius:6px; padding:12px 14px; margin:4px 0 22px; }
+      #survey #svC::placeholder { color:#8a7354; }
+      #survey .row { gap:14px; }
+      #survey #svSend { background:#8e2219 !important; color:#f6e6cf; box-shadow:0 6px 16px rgba(110,30,20,.3); }
+      #survey #svSkip { background:none !important; color:#6b5438; box-shadow:none; }
+      #survey #svDone { color:#8e2219 !important; text-align:center; }
     </style>
   </head>
   <body>
@@ -381,7 +406,7 @@
       <div class="who" id="endWho"></div>
     </div>
     <div id="card" class="modal" hidden><div class="panel"><canvas id="cardCanvas" width="1080" height="1350"></canvas><div class="row"><button id="save" class="btn small" type="button"></button><button id="roam" class="btn ghost small" type="button"></button></div></div></div>
-    <div id="survey" class="modal" hidden><div class="panel"><h2 id="svH"></h2><p id="svP"></p><div id="svQ"></div><textarea id="svC" maxlength="300"></textarea><div class="row"><button id="svSend" class="btn small" type="button"></button><button id="svSkip" class="btn ghost small" type="button"></button></div><p id="svDone" hidden></p></div></div>
+    <div id="survey" class="modal" hidden><div class="panel"><div class="seal"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3.5 19.2c6-.4 11.2-4.4 14.6-13.4l3.2 1.1C18.4 16.4 12 21 3.8 21.4Z" fill="currentColor"/></svg></div><h2 id="svH"></h2><p id="svP"></p><div id="svQ"></div><textarea id="svC" maxlength="300"></textarea><div class="row"><button id="svSend" class="btn small" type="button"></button><button id="svSkip" class="btn ghost small" type="button"></button></div><p id="svDone" hidden></p></div></div>
     <div id="pause" class="modal" hidden><div class="panel"><h2 id="pauseH"></h2><div id="opts"></div><div class="row"><button id="cont" class="btn small" type="button"></button><button id="restart" class="btn ghost small" type="button"></button></div></div></div>
     <div id="nogl" class="screen" hidden><p>이 기기에서는 3D 화면을 열 수 없습니다.<br />최신 크롬 또는 사파리에서 다시 열어 주세요.</p></div>
     <div id="lost" class="screen" hidden><p id="lostText"></p><button id="reload" class="btn" type="button"></button></div>

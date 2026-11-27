@@ -236,6 +236,40 @@ function houseWalls(p) { // the four walls as a fence of small posts, open at th
   for (let x = -hx; x <= hx + 0.01; x += 0.3) { add(x, -hz); if (x < d0 || x > d1) add(x, hz); }
   for (let z = -hz; z <= hz + 0.01; z += 0.3) { add(-hx, z); add(hx, z); }
 }
+// each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
+// a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
+const HX = { group: null, col: [] };
+function buildHouseExtras(spots) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
+  const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
+  spots.forEach((p, k) => {
+    const H = HOUSE_H * p[3], hx = 0.645 * H, hz = 0.51 * H, top = 0.72 * H, c = Math.cos(p[2]), s = Math.sin(p[2]), mud = MUD[k % 4];
+    const at = (geo, lx, y, lz, col, ry = 0) => { geo.rotateY(ry + p[2]); geo.translate(p[0] + lx * c + lz * s, groundY(p[0], p[1]) - 0.05 + y, p[1] - lx * s + lz * c); parts.push([geo, col]); };
+    const block = (w, h, d, lx, y, lz, col, ry) => at(new THREE.BoxGeometry(w, h, d), lx, y + h / 2, lz, col, ry);
+    const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
+    const v = k % 6;
+    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
+    if (v === 1 || v === 5) { // a walled yard in front, open in the middle, with a domed bread oven (tabun)
+      const d = 3.2, ox = -hx * 0.55;
+      for (const sx of [-1, 1]) { block(0.35, 1.1, d, sx * (hx + 0.2), 0, hz + d / 2, mud); for (let i = 0; i < 4; i++) solid(sx * (hx + 0.2), hz + 0.4 + i * 0.85, 0.28); }
+      for (const sx of [-1, 1]) { block(hx - 0.9, 1.1, 0.35, sx * (hx + 0.9) / 2, 0, hz + d, mud); for (let i = 0; i < 3; i++) solid(sx * (1.1 + i * (hx - 1) / 3), hz + d, 0.28); }
+      at(new THREE.SphereGeometry(0.55, 14, 10, 0, TAU, 0, Math.PI / 2).scale(1, 1.15, 1), ox, 0, hz + 1.2, CLAY); solid(ox, hz + 1.2, 0.6);
+      at(new THREE.CylinderGeometry(0.13, 0.15, 0.12, 10), ox, 0.66, hz + 1.2, 0x3b2c1e);
+    }
+    if (v === 2 || v === 4 || v === 5) { // the flat roof that was: beam ends through the wall top, and the back half still roofed with reeds and clay
+      for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD);
+      block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED);
+    }
+    if (v === 3) { block(hx * 1.0, H * 0.42, hz * 0.95, -hx * 0.48, top, -hz * 0.5, mud); block(0.5, 0.7, 0.06, -hx * 0.48, top + 0.6, -hz * 0.02, 0x2e2216); } // an upper room on the roof, its little window toward the city
+    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42) * (v ? 1 : -1); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42) * (v ? 1 : -1), -hz + 1.5, 1.05); } // storage jars along the wall
+    if (v === 1 || v === 2) { block(0.75, 0.22, 0.42, hx * 0.5, 0, hz + 0.55, STONE); at(new THREE.SphereGeometry(0.16, 8, 6).scale(1.4, 0.45, 0.8), hx * 0.5, 0.25, hz + 0.55, 0x9a9184); solid(hx * 0.5, hz + 0.55, 0.42); } // a grinding stone by the door
+  });
+  const pos = [], nor = [], col = [];
+  for (const [g0, hex] of parts) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); C.set(hex).convertSRGBToLinear(); const jit = 0.94 + R2() * 0.1; for (let i = 0; i < g1.attributes.position.count; i++) col.push(C.r * jit, C.g * jit, C.b * jit); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m); HX.group = m; HX.col = cols;
+  if (M.house) { const t = new THREE.Color(); spots.forEach((p, k) => M.house.setColorAt(k, t.setHex([0xffffff, 0xe8dccb, 0xf4e6d0, 0xdccfba, 0xfff4e4][k % 5]))); if (M.house.instanceColor) M.house.instanceColor.needsUpdate = true; }
+}
 function inHouse(x, z) {
   for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
   return false;
@@ -334,7 +368,7 @@ function layoutScenery() {
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
   WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
   const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; const hx = CFG.cx + Math.sin(a) * r, hz = CFG.cz + Math.cos(a) * r; R(); return [hx, hz, Math.atan2(CFG.cx - hx, CFG.cz - hz) + (R() - 0.5) * 0.5, 0.9 + R() * 0.3, -0.1]; });
-  put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false;
+  put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false; buildHouseExtras(houses);
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
@@ -654,6 +688,7 @@ function updateCompanions(dt) {
   if (P.moving && (!TRAIL.length || Math.hypot(P.x - TRAIL[TRAIL.length - 1].x, P.z - TRAIL[TRAIL.length - 1].z) > 0.6)) { TRAIL.push({ x: P.x, z: P.z }); if (TRAIL.length > 260) TRAIL.shift(); }
   for (const c of COMP) {
     if (!c.on) continue;
+    { const mv = dt > 0 && c.lx !== undefined ? Math.hypot(c.x - c.lx, c.z - c.lz) / dt : 1; c.mv = damp(c.mv ?? 1, mv, 5, dt); c.lx = c.x; c.lz = c.z; } // how fast it really moved (others may have nudged it back)
     let want = 'Idle';
     if (G.cheer && c.act.Cheer) want = 'Cheer';
     else if (c.talk > G.now) c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-6 * dt));
@@ -664,6 +699,7 @@ function updateCompanions(dt) {
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
+    if ((want === 'Walk' || want === 'Run') && c.mv < 0.35) want = 'Idle'; // held back: stand rather than walk on the spot
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
     if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
@@ -741,6 +777,15 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['ark', 9.4, 0, [-2.6, 51.8], -2.1, 3.4, [-6.0, 0.4], true],
   ['soldier', 5.4, -1.5, [-5.6, 51.0], -1.7, 11, [-7.4, 3.6], true],
   ['soldier', 5.0, 1.5, [-7.2, 51.7], -2.4, 12.2, [-5.2, 5.4], false],
+  // behind you and those who walk with you: the people of Israel, and the last of the rear guard (Joshua 6:9, 6:20)
+  ['woman', -12.5, -1.3, [-9.6, 54.4], -2.6, 14, [-3.4, -7.4], false],
+  ['elder', -13.4, 1.2, [-5.4, 55.0], -1.6, 14.6, [-0.4, -8.2], false],
+  ['woman', -15.6, 0.3, [-1.2, 55.4], 1.4, 15.2, [2.8, -7.6], false],
+  ['elder', -17.4, -1.4, [3.2, 55.2], 2.2, 15.8, [-8.0, -5.2], false],
+  ['woman', -18.2, 1.4, [7.4, 54.6], 1.8, 16.4, [8.4, -6.2], false],
+  ['elder', -20.4, -0.2, [11.2, 53.8], 2.6, 17, [-1.8, 7.8], false],
+  ['soldier', -23.4, -1.1, [-12.6, 53.0], -2.2, 18, [-9.8, -1.6], false],
+  ['soldier', -23.9, 1.1, [14.6, 52.4], 2.2, 18.6, [10.4, -4.4], false],
 ];
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
@@ -782,7 +827,12 @@ function procBody(M, clips, mirror) { // one more walker from a fitted model: it
   for (const k in clips) { const a = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); a.time = t0 % clips[k].duration; act[k] = a; }
   return { root, holder, mixer, act, wt: {}, stride: M.rate * (0.97 + R2() * 0.06), x: 0, y: 0, z: 0, heading: 0, on: false, talk: 0 };
 }
-function buildProcession(sol, lev) {
+function procKin(g) { // another of the people from a companion's model, already fitted: its own skeleton and clips
+  if (!g) return null; const root = cloneSkinned(g.scene), holder = new THREE.Group(); holder.add(root); holder.visible = false; scene.add(holder);
+  const clips = {}; for (const k of ['Walk', 'Idle', 'Cheer']) { const c = g.animations.find((a) => a.name === k); if (c) clips[k] = c; }
+  return { M: { root, holder, rate: g.userData.rate || 1, used: false }, clips };
+}
+function buildProcession(sol, lev, kin = {}) {
   if (!sol || !lev || PROC.ready) return;
   const S = procModel(sol, 1.78, -0.3), L = procModel(lev, 1.74, -0.33);
   // the soldier: the spear arm is held where the hand passes the hip, so the spear rides upright beside him
@@ -822,6 +872,9 @@ function buildProcession(sol, lev) {
     if (role === 'ark') {
       w.mesh = ark; PROC.ark = w;
       w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
+    } else if (role === 'woman' || role === 'elder') {
+      const K = procKin(kin[role]); if (!K) continue;
+      Object.assign(w, procBody(K.M, K.clips)); w.kind = 'people'; w.holder.scale.multiplyScalar(0.95 + R2() * 0.08); PROC.people.push(w);
     } else if (role === 'soldier') {
       Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder');
       w.spear = new THREE.Mesh(spearG, kit); w.shield = new THREE.Mesh(shieldG, kit);
@@ -899,6 +952,7 @@ function updateProcession(dt) {
       continue;
     }
     w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
+    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace); continue; }
     if (w.role === 'soldier') {
       procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
       const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
