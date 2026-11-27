@@ -87,7 +87,7 @@ function reachDay() {
   later(0.6, () => say('d' + d, 4.4));
   later(3.7, () => $('#night').classList.remove('on'));
   if (d === 3) { // from the fourth day you do not walk alone: the armed men, the horns and the ark go before you, the people come behind
-    later(1.8, () => { showCompanions(true); showProcession(true); });
+    later(3.75, () => { showCompanions(true); showProcession(true); }); // only once the third night has passed and the fourth day is named
     later(3.9, () => { G.ov = { yaw: P.heading + Math.PI + 0.42, pitch: 0.5, dist: 13.5, lookY: 2.6, back: CAM.yaw }; });
     later(7.7, () => { G.ov = { yaw: G.ov.back, pitch: CFG.camPitch, dist: CFG.camDist, lookY: 2 }; });
     later(9.0, () => { G.ov = null; cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
