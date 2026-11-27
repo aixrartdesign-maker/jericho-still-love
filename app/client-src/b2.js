@@ -55,10 +55,11 @@ const FLOCK = {};
       const r0 = [0.04 * sx, 0.01, 0.12], r1 = [0.04 * sx, 0.01, -0.06], w0 = [0.26 * sx, 0.07, 0.1], w1 = [0.25 * sx, 0.07, -0.08];
       T(...r0, ...w0, ...r1); T(...r1, ...w0, ...w1);
       const tips = [[0.52, 0.05, 0.02], [0.53, 0.04, -0.04], [0.5, 0.03, -0.1], [0.45, 0.03, -0.15]];
-      let prev = w0; for (const tp of tips) { const q = [tp[0] * sx, tp[1], tp[2]]; T(...prev, ...q, ...w1); prev = [(q[0] + w1[0]) * 0.5 + 0.02 * sx * 0, (q[1] + w1[1]) * 0.5, (q[2] + w1[2]) * 0.5]; T(...q, ...prev, ...w1); }
+      let prev = w0; for (const tp of tips) { const q = [tp[0] * sx, tp[1], tp[2]]; T(...prev, ...q, ...w1); prev = q; } // a fan of feathers from the wrist (no flat triangles: a zero-area face gives a NaN normal and blacks out the bloom)
     }
     T(0, 0.01, -0.14, -0.09, 0.005, -0.34, 0.09, 0.005, -0.34); // tail
     bird.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); }
+  bird.computeVertexNormals(); { const nn = bird.attributes.normal; for (let i = 0; i < nn.count; i++) { const l = Math.hypot(nn.getX(i), nn.getY(i), nn.getZ(i)); if (!(l > 1e-6)) nn.setXYZ(i, 0, 1, 0); } }
   bird.computeVertexNormals();
   const fly = new THREE.BufferGeometry();
   fly.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.05, -0.5, 0.25, 0.2, -0.45, 0.25, -0.25, 0, 0, 0.05, 0.5, 0.25, 0.2, 0.45, 0.25, -0.25, 0, 0, 0.05, -0.45, 0.25, -0.25, 0, 0, -0.1, 0, 0, 0.05, 0.45, 0.25, -0.25, 0, 0, -0.1], 3));
