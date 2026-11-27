@@ -879,7 +879,11 @@ function hornCall(c) { // tap a priest and he answers with his horn
 }
 function updateProcession(dt) {
   if (!PROC.ready || !PROC.on) return;
-  let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) PROC.th = Math.max(PROC.th, PROC.pa); // the host keeps ahead of the furthest point you have reached
+  let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) { // the host walks at its own steady pace and stops short of the next light, so you can walk up among them and see their faces
+    const R0 = CFG.beaconR, cap = ((G.day + 1) * TAU) / 7 - 22 / R0, lead = PROC.th - PROC.pa;
+    if (P.moving && lead > -8 / R0 && lead < 6 / R0) PROC.th += (CFG.speed * 0.72 * dt) / R0; // they move on only while you walk behind or among them
+    PROC.th = Math.max(Math.min(PROC.th, cap), PROC.pa - 24 / R0); // and never fall far behind you
+  }
   const march = G.stage === 3 && !G.collapsed, vmax = CFG.speed * (march && AX.run && P.moving ? CFG.run * 1.08 : 1.25), now = G.now;
   if (march && P.moving && !subsOff && G.phase === 'play' && now > PROC.call) { PROC.call = now + 18 + Math.random() * 10; const h = play('shofar', 0.07); if (h) h.s.playbackRate.value = 1.12 + Math.random() * 0.1; } // the horns, faintly, now and then (Joshua 6:13)
   for (const w of PROC.walkers) {
