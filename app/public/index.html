@@ -327,6 +327,13 @@
       #langRow { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; max-width:min(90vw,420px); margin:0 auto 22px; font:400 12px/1.6 var(--sans); }
       #langRow button { background:none; border:0; padding:2px 0; color:rgba(239,230,210,.56); font:inherit; pointer-events:auto; }
       #langRow button.on { color:var(--gold); }
+      #langRow { flex-direction:column; align-items:center; gap:10px; }
+      #langNow { display:flex !important; align-items:center; gap:6px; color:rgba(239,230,210,.72) !important; font:400 13px/1 var(--sans) !important; padding:6px 4px !important; }
+      #langList { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 12px; }
+      #langList[hidden] { display:none; }
+      #startRow small { display:none; }
+      #startRow .btn.big { justify-content:center !important; text-align:center; }
+      #startRow .btn.big b { flex:none !important; margin:0 !important; }
       @media (prefers-reduced-motion: reduce) { #act,#act img,#hint svg { animation:none; } }
       /* the survey as a leaf of old parchment, sealed with a red clay seal */
       #survey { background:rgba(30,22,14,.42); padding:calc(40px + var(--sat)) calc(26px + var(--sar)) calc(40px + var(--sab)) calc(26px + var(--sal)); }

@@ -695,9 +695,16 @@ document.documentElement.lang = LANG; if (LANG === 'ar' || LANG === 'ur') docume
 document.querySelectorAll('#title h1, #end h1').forEach((h) => { h.innerHTML = STR.title; });
 { // the language row on the title page: plain words, the current one in gold
   const row = document.getElementById('langRow');
+  if (row) { // one word for the language in use; the others open beneath it when it is tapped
+    const now = document.createElement('button'); now.type = 'button'; now.id = 'langNow'; now.textContent = (LANGS.find((l) => l[0] === LANG) || LANGS[0])[1];
+    const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24'); ic.setAttribute('width', '13'); ic.setAttribute('height', '13'); ic.innerHTML = '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8ZM12 4.1c.8 1.1 1.5 2.4 1.9 3.9h-3.8c.4-1.5 1.1-2.8 1.9-3.9ZM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4H4.3Zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16Zm3-8h-3a8 8 0 0 1 4.4-3.6A15.7 15.7 0 0 0 8.1 8ZM12 19.9c-.8-1.1-1.5-2.4-1.9-3.9h3.8c-.4 1.5-1.1 2.8-1.9 3.9Zm2.3-5.9H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4Zm.2 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6Zm1.8-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4h-3.4Z" fill="currentColor"/>'; now.prepend(ic);
+    const list = document.createElement('div'); list.id = 'langList'; list.hidden = true;
+    now.addEventListener('click', () => { list.hidden = !list.hidden; });
+    row.append(now, list);
+  }
   if (row) for (const [code, name] of LANGS) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.lang = code; if (code === LANG) b.className = 'on';
     b.addEventListener('click', () => { store('jericho:lang', code); const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); });
-    row.append(b);
+    document.getElementById('langList').append(b);
   }
 }
