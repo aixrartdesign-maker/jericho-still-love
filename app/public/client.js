@@ -2246,6 +2246,9 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['soldier', 21.6, -0.9, [10.9, 50.5], 2.6, 2.0, [8.6, 4.4], true],
   ['soldier', 20.4, 0.9, [9.4, 49.7], 1.8, 1.0, [9.6, 0.6], true],
   ['soldier', 19.0, 0, [7.9, 50.4], 1.0, 0, [9.0, -2.8], false],
+  ['soldier', 25.4, 0, [15.6, 50.6], 3.4, 2.6, [10.8, 2.6], false],
+  ['soldier', 24.2, -0.9, [14.1, 51.4], 3.0, 1.6, [11.0, -0.8], false],
+  ['soldier', 23.0, 0.9, [12.6, 50.8], 2.2, 0.6, [10.4, -4.4], false],
   ['horn', 15.6, 0.85, [6.2, 51.2], 2.6, 8.0, [5.7, 3.8], true],
   ['horn', 14.6, -0.85, [4.7, 51.9], 2.3, 7.0, [6.9, 1.5], true],
   ['horn', 13.4, 0.05, [3.2, 51.2], 2.0, 6.0, [7.4, -1.2], false],
@@ -2260,7 +2263,9 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['woman', -18.2, 1.4, [7.4, 54.6], 1.8, 16.4, [8.4, -6.2], false],
   ['elder', -20.4, -0.2, [11.2, 53.8], 2.6, 17, [-1.8, 7.8], false],
   ['soldier', -23.4, -1.1, [-12.6, 53.0], -2.2, 18, [-9.8, -1.6], false],
-  ['soldier', -23.9, 1.1, [14.6, 52.4], 2.2, 18.6, [10.4, -4.4], false],
+  ['soldier', -23.9, 1.1, [14.6, 52.4], 2.2, 18.6, [6.4, -7.0], false],
+  ['soldier', -25.2, -1.1, [-15.6, 52.2], -3.0, 19.4, [-10.6, 1.6], false],
+  ['soldier', -25.7, 1.1, [17.4, 51.6], 3.2, 20, [-9.0, 5.6], false],
 ];
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
@@ -2419,6 +2424,7 @@ function updateProcession(dt) {
     const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
     if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), k = Math.min(1, (sp * dt) / dist); w.x += dx * k; w.z += dz * k; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
+    { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
     const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
     if (w.role === 'ark') { // the bearers keep their places at the poles
@@ -2445,6 +2451,7 @@ function updateProcession(dt) {
       w.horn.position.set(px, py, pz); w.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k));
     }
   }
+  { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.5; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
   const ark = PROC.ark, apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
   for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) apart(c, ark.x, ark.z, 1.5); } // those who walk with you make room for the host
 }
@@ -3301,7 +3308,14 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
   window.__g = { PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
-  if (qs.get('stage') && SAVE) begin('resume');
+  if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
+  $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
+    if (G.phase === 'title' || G.phase === 'end' || G.stage < 2) return;
+    const to = G.stage >= 6 ? 5 : G.stage - 1, u = new URL(location.href);
+    ['stage', 'day', 'fear', 'easy'].forEach((k) => u.searchParams.delete(k)); u.searchParams.set('stage', to);
+    if (to >= 3 && G.fear) u.searchParams.set('fear', G.fear.id); if (AUTO.easy) u.searchParams.set('easy', '');
+    location.replace(u.toString());
+  });
 });
 requestAnimationFrame(frame);
 

@@ -209,7 +209,14 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
   window.__g = { PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
-  if (qs.get('stage') && SAVE) begin('resume');
+  if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
+  $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
+    if (G.phase === 'title' || G.phase === 'end' || G.stage < 2) return;
+    const to = G.stage >= 6 ? 5 : G.stage - 1, u = new URL(location.href);
+    ['stage', 'day', 'fear', 'easy'].forEach((k) => u.searchParams.delete(k)); u.searchParams.set('stage', to);
+    if (to >= 3 && G.fear) u.searchParams.set('fear', G.fear.id); if (AUTO.easy) u.searchParams.set('easy', '');
+    location.replace(u.toString());
+  });
 });
 requestAnimationFrame(frame);
 
