@@ -2344,7 +2344,7 @@ function buildProcession(sol, lev, kin = {}) {
       const K = procKin(kin[role]); if (!K) continue;
       Object.assign(w, procBody(K.M, K.clips)); w.kind = 'people'; w.holder.scale.multiplyScalar(0.95 + R2() * 0.08); PROC.people.push(w);
     } else if (role === 'soldier') {
-      Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder');
+      Object.assign(w, procBody(S, solClips)); { const dye = [0, 0xb0843a, 0x77703f, 0xa65a38, 0][nSol++ % 5]; if (dye) dyeCloth(w.root, 1, dye); w.holder.scale.multiplyScalar(0.96 + R2() * 0.08); } w.hand = procBone(w.root, 'RightHand'); w.ls = procBone(w.root, 'LeftShoulder'); w.rs = procBone(w.root, 'RightShoulder'); w.lfa = procBone(w.root, 'LeftForeArm'); w.lh = procBone(w.root, 'LeftHand');
       w.spear = new THREE.Mesh(spearG, kit); w.shield = new THREE.Mesh(shieldG, kit);
       for (const m of [w.spear, w.shield]) { m.castShadow = hi; m.visible = false; m.frustumCulled = false; scene.add(m); }
       PROC.people.push(w);
@@ -2425,8 +2425,9 @@ function updateProcession(dt) {
       procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
       const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
       w.spear.quaternion.setFromUnitVectors(SHD_UP, V2); w.spear.position.set(hp.x - V2.x * 0.95, hp.y - V2.y * 0.95, hp.z - V2.z * 0.95);
-      const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3); // the shield is slung across the back
-      w.shield.position.set((a.x + b.x) / 2 - fx * 0.19, (a.y + b.y) / 2 - 0.25, (a.z + b.z) / 2 - fz * 0.19); w.shield.rotation.set(0, w.heading, 0);
+      const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3), lx = a.x - b.x, lz = a.z - b.z, ll = Math.hypot(lx, lz) || 1; // the round shield rides on the left forearm, facing out, so the arm holds it instead of passing through it
+      const f0 = w.lfa.getWorldPosition(V2), h0 = w.lh.getWorldPosition(V3), sx = (f0.x + h0.x) / 2 + (lx / ll) * 0.13, sy = (f0.y + h0.y) / 2 + 0.04, sz = (f0.z + h0.z) / 2 + (lz / ll) * 0.13;
+      w.shield.position.set(sx, sy, sz); w.shield.lookAt(sx - lx / ll, sy, sz - lz / ll);
     } else {
       const blow = w.blow > now || (G.stage === 4 && (ACT.going || G.cheer)) || (march && go && Math.sin(now * 0.55 + w.ph) > -0.25);
       procAnim(w, go ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
@@ -3142,6 +3143,7 @@ function update(dt) {
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
       if (G.now - input.lastLook > 1.4 && input.lookId === null) { if (AUTO.on) CAM.yaw = lerpAngle(CAM.yaw, Math.atan2(-ux, -uz), 1 - Math.exp(-1.2 * dt)); else if (Math.abs(AX.x) > 0.15) CAM.yaw -= AX.x * 1.2 * dt; }
       constrain(px, pz);
+      { const got = Math.hypot(P.x - px, P.z - pz) / (sp * dt || 1); P.flow = damp(P.flow ?? 1, got, 10, dt); if (P.flow < 0.3) P.moving = false; } // held back by people or a wall: stand rather than walk on the spot
       P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74) * (P.running ? (HERO.runSteps ? (CFG.run * CFG.speed) / (HERO.runSteps * HERO.act.Run.timeScale) / (CFG.speed / (HERO.steps * HERO.stride || 1)) : CFG.run / 1.72) : 1)) { P.step = 0; if (P.jh < 0.05) stampFoot(); } // one print per step of the clip
       if (!G.movedOnce) { G.movedOnce = true; later(3, hideHint); }
     }
