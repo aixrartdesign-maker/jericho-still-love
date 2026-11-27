@@ -111,7 +111,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) npcTalk(c); else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -176,6 +176,27 @@ function hitHero(sx, sy) { // the pilgrim you walk as: tap anywhere on the body
   const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, bx = (V2.x * 0.5 + 0.5) * innerWidth, by = (-V2.y * 0.5 + 0.5) * innerHeight;
   const L = Math.hypot(bx - ax, by - ay) || 1, t = clamp(((sx - ax) * (bx - ax) + (sy - ay) * (by - ay)) / (L * L), 0, 1), dd = Math.hypot(ax + (bx - ax) * t - sx, ay + (by - ay) * t - sy);
   return dd < Math.max(34, L * 0.34);
+}
+const ANIMAL_H = { dog: 0.62, sheep: 0.85, goat: 0.95, donkey: 1.55, ox: 1.6, hen: 0.42, chick: 0.14 }, ANIMAL_N = { dog: 2 }, ANIMAL_BUF = {};
+function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, and turns to look
+  if ((G.phase !== 'play' && G.phase !== 'beat') || typeof ANIMALS === 'undefined') return false;
+  let best = null, bd = 1e9;
+  for (const a of ANIMALS) {
+    const x = a.px ?? a.x, z = a.pz ?? a.z, dist = Math.hypot(x - P.x, z - P.z); if (dist > 30) continue;
+    const h = (ANIMAL_H[a.kind] || 0.8) * a.s, y = a.y; V1.set(x, y + h * 0.1, z).project(camera); V2.set(x, y + h, z).project(camera); if (V1.z > 1 || V2.z > 1) continue;
+    const ax = (V1.x * 0.5 + 0.5) * innerWidth, ay = (-V1.y * 0.5 + 0.5) * innerHeight, by = (-V2.y * 0.5 + 0.5) * innerHeight, r = Math.max(30, Math.abs(ay - by) * 0.75);
+    const d = Math.hypot(sx - ax, sy - (ay + by) / 2); if (d < r && d < bd) { bd = d; best = a; }
+  }
+  if (!best) return false;
+  best.look = G.now + 2.6; buzz(8);
+  if (SND.ctx && SET.sound) {
+    if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
+    const key = best.kind + '_' + (1 + Math.floor(Math.random() * (ANIMAL_N[best.kind] || 1))), dist = Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z);
+    const go = (b) => { const s = SND.ctx.createBufferSource(), g = SND.ctx.createGain(); s.buffer = b; s.playbackRate.value = 0.94 + Math.random() * 0.12; g.gain.value = 1.1 / (1 + dist / 7); s.connect(g); g.connect(SND.sfx); s.start(); };
+    if (ANIMAL_BUF[key]) go(ANIMAL_BUF[key]);
+    else fetch(`/assets/audio/animal_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => SND.ctx.decodeAudioData(ab)).then((b) => { ANIMAL_BUF[key] = b; go(b); }).catch(() => {});
+  }
+  return true;
 }
 const HERO_TALK = { x: 0, y: 0, z: 0, holder: null, role: 'self' };
 function heroTalk() {

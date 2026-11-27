@@ -108,8 +108,48 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
   });
 }
 // ── animals: flocks grazing by the camp and outside the walls ─────────────
+// The animal models are single still meshes, so legs and tails move in the vertex shader:
+// legs below the belly swing in diagonal pairs (a walk), the tail sways from its root.
+const GAIT_T = { value: 0 };
+const GAIT = { // leg height (share of height), tail starts (share of half-length from the middle), tail sway (share of height), legs walk?, turn the model to face +z
+  sheep: [0.36, 0.84, 0.05, 1, 0], goat: [0.42, 0.84, 0.07, 1, 0], donkey: [0.45, 0.84, 0.08, 1, 1], ox: [0.42, 0.86, 0.07, 1, 0], dog: [0.3, 0.48, 0.2, 0, 1] };
+function gaitify(im, kind) {
+  const k = GAIT[kind]; if (!im || !k) return; const geo = im.geometry;
+  if (k[4]) geo.rotateY(Math.PI);
+  geo.computeBoundingBox(); const b = geo.boundingBox, H = b.max.y, half = (b.max.z - b.min.z) / 2;
+  geo.setAttribute('aGait', new THREE.InstancedBufferAttribute(new Float32Array(im.count * 3), 3));
+  const mat = im.material; mat.customProgramCacheKey = () => 'gait-' + kind;
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uGaitT = GAIT_T; sh.uniforms.uG = { value: new THREE.Vector4(k[0] * H, half, H, k[3]) }; sh.uniforms.uTail = { value: new THREE.Vector3(k[1], k[2] * H, kind === 'dog' ? 0.04 * H : k[0] * H) };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aGait; uniform float uGaitT; uniform vec4 uG; uniform vec3 uTail;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        float zn = transformed.z / uG.y;
+        float leg = (1.0 - smoothstep(uG.x * 0.2, uG.x, transformed.y)) * smoothstep(0.08, 0.3, abs(zn)) * (1.0 - smoothstep(0.62, 0.8, zn)) * (1.0 - smoothstep(0.8, 0.95, -zn));
+        float a = aGait.x + abs(step(0.0, zn) - step(0.0, transformed.x)) * 3.14159;
+        float w = leg * aGait.y * uG.w;
+        transformed.z += w * uG.x * 0.36 * sin(a);
+        transformed.y += w * uG.x * 0.12 * max(0.0, cos(a));
+        float tl = clamp((-zn - uTail.x) / (1.0 - uTail.x), 0.0, 1.0) * step(uTail.z, transformed.y);
+        transformed.x += tl * aGait.z * uTail.y * sin(uGaitT * 13.0 + float(gl_InstanceID) * 2.3);
+      }`);
+  };
+  mat.needsUpdate = true;
+}
+function setGait(a) { const at = a.im.geometry.attributes.aGait; if (!at) return; at.setXYZ(a.i, a.gp || 0, a.amp || 0, a.wag || 0); at.needsUpdate = true; }
+const HOUSE_H = 6.2 / 1.342; // the house model's height once it is 6.2 m across
+function houseWalls(p) { // the four walls as a fence of small posts, open at the doorway (local +z, toward the city's heart)
+  const H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), add = (lx, lz) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r: 0.12, house: true });
+  const hx = 0.645 * H, hz = 0.51 * H, d0 = 0.1 * H - 0.25, d1 = 0.43 * H + 0.25;
+  for (let x = -hx; x <= hx + 0.01; x += 0.3) { add(x, -hz); if (x < d0 || x > d1) add(x, hz); }
+  for (let z = -hz; z <= hz + 0.01; z += 0.3) { add(-hx, z); add(hx, z); }
+}
+function inHouse(x, z) {
+  for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
+  return false;
+}
 const ANIMALS = [];
-const WANDER = { dog: [2.4, 0.85, 0.23, 4.2, 0.05], sheep: [0.75, 0.16, 0.13, 3, 0.015], goat: [0.95, 0.22, 0.17, 3.4, 0.02], donkey: [0.55, 0.08, 0.09, 2.5, 0.012], ox: [0.5, 0.06, 0.07, 2.2, 0.01] }; // radius, speed, rhythm, bob per radian, bob height
+const WANDER = { sheep: [0.75, 0.16, 0.13, 3, 0.015], goat: [0.95, 0.22, 0.17, 3.4, 0.02], donkey: [0.55, 0.08, 0.09, 2.5, 0.012], ox: [0.5, 0.06, 0.07, 2.2, 0.01] }; // radius, speed, rhythm, bob per radian, bob height
 function layoutAnimals() {
   const herds = [ // centre, radius
     { x: -14, z: 75, r: 4.5, sheep: 4, goat: 2, dog: 1 }, { x: 15, z: 30, r: 5, sheep: 5, goat: 3, dog: 1 },
@@ -132,14 +172,14 @@ function layoutAnimals() {
   const tint = new THREE.Color();
   for (const kind in rows) {
     const im = M[kind]; if (!im) continue;
-    rows[kind].forEach((p, i) => { if (i >= im.count) return; const y = groundY(p[0], p[1]); ANIMALS.push({ im, i, kind, x: p[0], z: p[1], y, ry: p[2], s: p[3], ph: R2() * 100 }); if (kind !== 'hen' && kind !== 'chick') COL.push({ x: p[0], z: p[1], r: kind === 'ox' || kind === 'donkey' ? 0.9 : 0.45 }); const v = 0.86 + R2() * 0.2; im.setColorAt(i, tint.setRGB(v, v, v * 0.98)); });
+    rows[kind].forEach((p, i) => { if (i >= im.count) return; const y = groundY(p[0], p[1]); ANIMALS.push({ im, i, kind, x: p[0], z: p[1], y, ry: p[2], ry0: p[2], s: p[3], ph: R2() * 100, wag: kind === 'dog' ? 0.4 : 0.2 }); if (kind !== 'hen' && kind !== 'chick') COL.push({ x: p[0], z: p[1], r: kind === 'ox' || kind === 'donkey' ? 0.9 : 0.45 }); const v = 0.86 + R2() * 0.2; im.setColorAt(i, tint.setRGB(v, v, v * 0.98)); });
     for (let i = rows[kind].length; i < im.count; i++) { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
     if (im.instanceColor) im.instanceColor.needsUpdate = true; im.material.needsUpdate = true;
   }
   updateAnimals(0, true); initShadows();
 }
 function updateAnimals(dt, all) { // grazing life: slow turns and breathing
-  const t = G.now, dirty = new Set();
+  const t = G.now, dirty = new Set(); GAIT_T.value = t;
   for (const a of ANIMALS) {
     if (!all && Math.abs(a.x - P.x) + Math.abs(a.z - P.z) > 70) continue;
     const grazer = a.kind === 'sheep' || a.kind === 'goat', bird = a.kind === 'hen' || a.kind === 'chick'; let x = a.x, z = a.z, y = a.y - 0.03, sq = 1;
@@ -151,7 +191,15 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       const w = WANDER[a.kind], sp = w[1] * Math.max(0, Math.sin(t * w[2] + a.ph) * 1.3 - 0.3); a.u = (a.u || 0) + dt * sp;
       const u = a.u + a.ph, r = w[0]; x += Math.sin(u) * r; z += Math.cos(u * 0.77 + 1.3) * r * 0.8;
       if (sp > 0.004) a.ry = lerpAngle(a.ry, Math.atan2(Math.cos(u) * r, -0.616 * Math.sin(u * 0.77 + 1.3) * r), 1 - Math.exp(-4 * dt));
-      y = groundY(x, z) - 0.03 + Math.abs(Math.sin(a.u * w[3])) * w[4] * Math.min(1, sp / (w[1] * 0.5));
+      const v = a.px === undefined || dt <= 0 ? 0 : Math.hypot(x - a.px, z - a.pz) / dt, leg = GAIT[a.kind][0] * a.s * (a.kind === 'sheep' ? 0.7 : a.kind === 'goat' ? 0.9 : 1.6);
+      a.amp = damp(a.amp || 0, clamp(v / 0.18, 0, 1), 5, dt); a.gp = (a.gp || 0) + dt * (v / Math.max(leg * 1.5, 0.05)) * TAU * 0.5 + dt * a.amp * 0.5;
+      y = groundY(x, z) - 0.03 + Math.abs(Math.sin(a.gp)) * w[4] * a.amp;
+      if (a.look > t) a.ry = lerpAngle(a.ry, Math.atan2(P.x - x, P.z - z), 1 - Math.exp(-3 * dt));
+      a.wag = damp(a.wag, a.look > t ? 0.9 : 0.2 + 0.25 * Math.max(0, Math.sin(t * 0.7 + a.ph)), 4, dt); setGait(a);
+    } else if (a.kind === 'dog') { // a sitting dog: it watches you come, wags, and barks back when you tap it
+      const d = Math.hypot(P.x - x, P.z - z), near = d < 11 && G.phase !== 'title';
+      a.ry = lerpAngle(a.ry, near ? Math.atan2(P.x - x, P.z - z) : a.ry0 + Math.sin(t * 0.17 + a.ph) * 0.7, 1 - Math.exp(-(near ? 2.4 : 0.6) * dt));
+      a.wag = damp(a.wag, a.look > t ? 1.25 : near ? 0.85 : 0.3 + 0.3 * Math.max(0, Math.sin(t * 0.4 + a.ph)), 5, dt); setGait(a);
     } else a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
     const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
     a.px = x; a.pz = z; dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
@@ -192,7 +240,7 @@ function layoutScenery() {
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
   WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
-  const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; return [CFG.cx + Math.sin(a) * r, CFG.cz + Math.cos(a) * r, R() * TAU, 0.85 + R() * 0.35, -0.1]; });
+  const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; const hx = CFG.cx + Math.sin(a) * r, hz = CFG.cz + Math.cos(a) * r; R(); return [hx, hz, Math.atan2(CFG.cx - hx, CFG.cz - hz) + (R() - 0.5) * 0.5, 0.9 + R() * 0.3, -0.1]; });
   put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false;
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
@@ -582,4 +630,122 @@ function updateShadows() {
   for (const c of COMP) if (c.on && c.holder.visible) shadowPair(i++, c.x, c.z, c.heading, 0.58, 0.44, 1.7);
   if (HERO.body && HERO.body.visible) { const f = 1 / (1 + Math.max(0, P.jh || 0) * 0.8); shadowPair(i++, P.x, P.z, P.heading, 0.6, 0.46, 1.75, f); }
   SHD.core.count = SHD.halo.count = i; SHD.core.instanceMatrix.needsUpdate = true; SHD.halo.instanceMatrix.needsUpdate = true;
+}
+
+// ── the people of Israel around Jericho (Joshua 6): armed men ahead, seven priests with shofars,
+// the ark on its bearers' shoulders, then the people and a rear guard. They walk the ring with you,
+// stop when you stop, face the city at the gate, and pour in through the fallen walls.
+const CROWD = { list: [], on: 0, D: 0, th: null, built: false };
+function buildCrowd(g, src) { // g: the baked crowd model (two walking poses per body); src: { priest, woman, elder } gltfs for their materials
+  if (!g) return;
+  const geos = {}; g.scene.traverse((o) => { if (o.isMesh) geos[o.name] = o.geometry; });
+  const matOf = (gl) => { let m = null; gl && gl.scene.traverse((o) => { if (o.isMesh && !m) m = o.material; }); m = m ? m.clone() : new THREE.MeshStandardMaterial({ color: 0xcdbb9e }); fixMat(m); return m; };
+  const hi = QL.tier === 'high', L = CROWD.list, col = new THREE.Color();
+  const add = (role, body, s, l, tint) => L.push({ role, body, s, l, tint, ph: R2() * 0.8, sw: (R2() - 0.5) * 0.25, h: 0.94 + R2() * 0.1 });
+  const ROBE = [[0.86, 0.74, 0.58], [0.72, 0.58, 0.44], [0.62, 0.52, 0.42], [0.8, 0.66, 0.5], [0.58, 0.46, 0.36], [0.9, 0.84, 0.72], [0.66, 0.42, 0.34]];
+  const ARMS = [[0.7, 0.42, 0.32], [0.62, 0.46, 0.34], [0.74, 0.5, 0.36]];
+  const pick = (a) => a[(R2() * a.length) | 0];
+  for (let r = 0; r < (hi ? 10 : 6); r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', 36 - r * 1.35 + (R2() - 0.5) * 0.9, (k - 1.5) * 1.15 + (R2() - 0.5) * 0.5, pick(ARMS));
+  for (let k = 0; k < 7; k++) add('horn', 'priest', 21 - k * 1.05 + (R2() - 0.5) * 0.5, (k % 3 - 1) * 0.9 + (R2() - 0.5) * 0.3, [1, 1, 1]);
+  for (const [ds, dl] of [[0.95, -0.72], [0.95, 0.72], [-0.95, -0.72], [-0.95, 0.72]]) add('bearer', 'priest', 12.5 + ds, dl, [1, 1, 1]);
+  for (const s of [7.5, 6.2, 4.9]) for (const l of [-2.6, 2.6]) add('people', pick(['woman', 'elder', 'priest']), s, l + (R2() - 0.5) * 0.4, pick(ROBE));
+  const rows = hi ? 30 : 14;
+  for (let r = 0; r < rows; r++) { const w = 4 + ((R2() * 3) | 0); for (let k = 0; k < w; k++) add('people', pick(['woman', 'woman', 'elder', 'priest']), -12.5 - r * 1.25 + (R2() - 0.5) * 1.1, (k - (w - 1) / 2) * (1.05 + R2() * 0.3) + Math.sin(r * 0.7) * 0.9 + (R2() - 0.5) * 0.6, pick(ROBE)); }
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) add('arms', R2() < 0.5 ? 'elder' : 'priest', -12.5 - rows * 1.25 - 1.6 - r * 1.35, (k - 1.5) * 1.05, pick(ARMS));
+  CROWD.mesh = {};
+  for (const body of ['priest', 'woman', 'elder']) {
+    const mat = matOf(src[body]), n = L.filter((p) => p.body === body).length;
+    for (const pose of [0, 1]) {
+      const geo = geos[`${body}_${pose}`]; if (!geo) continue;
+      const im = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); im.frustumCulled = false; im.castShadow = hi; im.receiveShadow = true; im.visible = false; scene.add(im);
+      CROWD.mesh[`${body}_${pose}`] = im;
+    }
+  }
+  const idx = { priest: 0, woman: 0, elder: 0 };
+  for (const p of L) { p.i = idx[p.body]++; for (const pose of [0, 1]) { const im = CROWD.mesh[`${p.body}_${pose}`]; if (im) im.setColorAt(p.i, col.setRGB(p.tint[0], p.tint[1], p.tint[2])); } }
+  for (const k in CROWD.mesh) if (CROWD.mesh[k].instanceColor) CROWD.mesh[k].instanceColor.needsUpdate = true;
+  // what they carry: spears and wicker shields for the armed men, shofars for the seven, the ark for its bearers
+  const arms = L.filter((p) => p.role === 'arms'), horns = L.filter((p) => p.role === 'horn');
+  const spearG = new THREE.CylinderGeometry(0.022, 0.026, 2.5, 5); spearG.translate(0, 1.25, 0);
+  const tip = new THREE.ConeGeometry(0.05, 0.22, 5); tip.translate(0, 2.6, 0);
+  CROWD.spear = new THREE.InstancedMesh(mergeGeos([spearG, tip]), new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.8 }), arms.length);
+  const shG = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 18); shG.rotateX(Math.PI / 2);
+  CROWD.shield = new THREE.InstancedMesh(shG, new THREE.MeshStandardMaterial({ color: 0x9c7a4a, roughness: 0.95 }), arms.length);
+  let hornG = null; if (src.shofar) src.shofar.scene.traverse((o) => { if (o.isMesh && !hornG) { hornG = o.geometry.clone(); o.updateMatrixWorld(true); hornG.applyMatrix4(o.matrixWorld); CROWD.hornMat = o.material; } });
+  if (hornG) { hornG.computeBoundingBox(); const b = hornG.boundingBox, sz = b.getSize(new THREE.Vector3()), m = Math.max(sz.x, sz.y, sz.z); hornG.translate(-(b.min.x + b.max.x) / 2, -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2); hornG.scale(0.62 / m, 0.62 / m, 0.62 / m); }
+  CROWD.horn = new THREE.InstancedMesh(hornG || new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(Math.PI / 2), CROWD.hornMat || new THREE.MeshStandardMaterial({ color: 0xc89a5a }), horns.length);
+  arms.forEach((p, i) => { p.k = i; }); horns.forEach((p, i) => { p.k = i; });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd8a743, metalness: 0.85, roughness: 0.32, emissive: 0x3a2604, emissiveIntensity: 0.4 });
+  const ark = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.68, 1.15), gold); box.position.y = 0.34; ark.add(box);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.07, 1.23), gold); lid.position.y = 0.7; ark.add(lid);
+  for (const x of [-0.42, 0.42]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.1, 6), gold); pole.rotation.x = Math.PI / 2; pole.position.set(x, 0.12, 0); ark.add(pole); }
+  ark.traverse((o) => { if (o.isMesh) o.castShadow = true; }); ark.visible = false; scene.add(ark); CROWD.ark = ark;
+  for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) { im.frustumCulled = false; im.castShadow = hi; im.visible = false; scene.add(im); }
+  CROWD.built = true;
+}
+function mergeGeos(list) { const out = new THREE.BufferGeometry(), pos = [], nor = []; for (const g0 of list) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); } out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return out; }
+const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
+function updateCrowd(dt) {
+  if (!CROWD.built) return;
+  const t = G.now, march = G.stage === 3 && G.phase !== 'title', gate = G.stage === 4, after = G.collapsed && G.stage <= 5;
+  const want = march || gate || after ? 1 : 0, show = want > 0 || CROWD.on > 0.01;
+  CROWD.on = want; for (const k in CROWD.mesh) CROWD.mesh[k].visible = show; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.visible = show; CROWD.ark.visible = show;
+  if (!show) { CROWD.th = null; return; }
+  const dx = P.x - CFG.cx, dz = P.z - CFG.cz, th = Math.atan2(dx, dz), rp = clamp(Math.hypot(dx, dz), CFG.keepOut + 2.5, 58);
+  if (CROWD.th === null) { CROWD.th = th; CROWD.r = rp; }
+  if (march) { let d = th - CROWD.th; d = Math.atan2(Math.sin(d), Math.cos(d)); CROWD.th = th; if (d > 0) CROWD.D += d * rp; CROWD.r = damp(CROWD.r, rp, 1.5, dt); }
+  const moving = march && P.moving, inward = after ? clamp((t - G.tCol - 2.5) / 14, 0, 1) : 0;
+  for (const p of CROWD.list) {
+    let r = CROWD.r + p.l, a = CROWD.th + p.s / CROWD.r;
+    if (inward > 0) r -= smooth(clamp(inward * 1.25 - (p.s + 40) / 160, 0, 1)) * (r - (CFG.wallR - 8 - (p.l + 2) * 1.4));
+    const x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r, y = groundY(x, z);
+    const ph = (CROWD.D + p.s) / 0.62 + p.ph, step = moving || (inward > 0 && inward < 1);
+    const pose = step ? (Math.floor(ph + (inward > 0 ? t * 1.6 : 0)) & 1) : 0;
+    const hd = gate || (after && inward <= 0) ? Math.atan2(CFG.cx - x, CFG.cz - z) : inward > 0 ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2;
+    const bob = step ? Math.abs(Math.sin(ph * Math.PI)) * 0.04 : 0;
+    CD.position.set(x, y + bob, z); CD.rotation.set(0, hd + p.sw * 0.3, 0); CD.scale.setScalar(p.h); CD.updateMatrix();
+    for (const ps of [0, 1]) { const im = CROWD.mesh[`${p.body}_${ps}`]; if (!im) continue; if (ps === pose) im.setMatrixAt(p.i, CD.matrix); else { CD2.position.set(0, -80, 0); CD2.scale.setScalar(1e-4); CD2.updateMatrix(); im.setMatrixAt(p.i, CD2.matrix); } }
+    const fx = Math.sin(hd), fz = Math.cos(hd), rx = Math.cos(hd), rz = -Math.sin(hd);
+    if (p.role === 'arms') {
+      CD2.position.set(x - rx * 0.32 + fx * 0.12, y + 0.05, z - rz * 0.32 + fz * 0.12); CD2.rotation.set(0.12, hd, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.spear.setMatrixAt(p.k, CD2.matrix);
+      CD2.position.set(x + rx * 0.33 + fx * 0.05, y + 1.05 * p.h, z + rz * 0.33 + fz * 0.05); CD2.rotation.set(0, hd + Math.PI / 2 - 0.25, 0); CD2.scale.setScalar(p.h); CD2.updateMatrix(); CROWD.shield.setMatrixAt(p.k, CD2.matrix);
+    } else if (p.role === 'horn') {
+      const blow = G.stage === 4 || after || (march && Math.sin(t * 0.9 + p.k) > 0.2);
+      CD2.position.set(x + fx * 0.42, y + (blow ? 1.62 : 1.2) * p.h, z + fz * 0.42); CD2.rotation.set(blow ? -0.45 : 0.6, hd, 0); CD2.scale.setScalar(1); CD2.updateMatrix(); CROWD.horn.setMatrixAt(p.k, CD2.matrix);
+    }
+  }
+  { const a = CROWD.th + 12.5 / CROWD.r, r = CROWD.r - (inward > 0 ? Math.min(1, inward) * 6 : 0), x = CFG.cx + Math.sin(a) * r, z = CFG.cz + Math.cos(a) * r; CROWD.ark.position.set(x, groundY(x, z) + 1.42 + (moving ? Math.abs(Math.sin(CROWD.D * 2.5)) * 0.03 : 0), z); CROWD.ark.rotation.y = gate ? Math.atan2(CFG.cx - x, CFG.cz - z) : a + Math.PI / 2; }
+  for (const k in CROWD.mesh) CROWD.mesh[k].instanceMatrix.needsUpdate = true; for (const im of [CROWD.spear, CROWD.shield, CROWD.horn]) im.instanceMatrix.needsUpdate = true;
+}
+
+// ── houses built on top of the wall (cf. Joshua 2:15): small mud-brick rooms that show above the parapet
+const WH = { im: null, list: [] };
+function buildWallHouses() {
+  const t = canvasTex(128, 128, (c) => {
+    c.fillStyle = '#b99572'; c.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 900; i++) { const v = 150 + Math.random() * 60; c.fillStyle = `rgba(${v},${v * 0.8},${v * 0.6},.18)`; c.fillRect(Math.random() * 128, Math.random() * 128, 2 + Math.random() * 5, 1 + Math.random() * 3); }
+    c.fillStyle = '#2b1f16'; c.fillRect(28, 46, 14, 18); c.fillRect(82, 46, 14, 18); c.fillRect(56, 84, 16, 44);
+  });
+  const geo = new THREE.BoxGeometry(1, 1, 1); geo.translate(0, 0.5, 0);
+  const im = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, metalness: 0 }), 34); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); WH.im = im;
+  const top = 13 * CFG.blockH, col = new THREE.Color(); let n = 0;
+  for (let k = 0; k < 40 && n < im.count; k++) {
+    const a = (k / 40) * TAU + (R() - 0.5) * 0.05; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.32) continue; // keep the gate clear
+    if (R() < 0.18) continue;
+    const loc = ((((a + Math.PI / 8) % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4)) - Math.PI / 8, r = (CFG.wallR - 1.6) / Math.cos(loc);
+    const w = 2.6 + R() * 1.8, d = 2.4 + R() * 1.2, h = 2.6 + R() * 2.2;
+    WH.list.push({ x: CFG.cx + Math.sin(a) * r, z: CFG.cz + Math.cos(a) * r, y: top, ry: a + (R() - 0.5) * 0.1, w, d, h, fall: 0.3 + R() * 1.6, sx: (R() - 0.5) * 2, sz: (R() - 0.5) * 2 });
+    const g = 0.88 + R() * 0.22; im.setColorAt(n, col.setRGB(g, g * (0.96 + R() * 0.06), g * (0.9 + R() * 0.1))); n++;
+  }
+  im.count = WH.list.length; if (im.instanceColor) im.instanceColor.needsUpdate = true; updateWallHouses(true);
+}
+function updateWallHouses(force) {
+  if (!WH.im) return; const t = G.now, col = G.collapsed, since = col ? t - (G.tCol || 0) : -1;
+  if (!force && !col && !WH.dirty) return;
+  if (col && since > 8) { if (WH.im.visible) WH.im.visible = false; return; }
+  WH.list.forEach((h, i) => {
+    const k = col ? clamp((since - h.fall) / 2.2, 0, 1) : 0, drop = k * k * (h.y + 2);
+    CD.position.set(h.x + h.sx * k * 3, h.y - drop, h.z + h.sz * k * 3); CD.rotation.set(k * h.sx * 0.9, h.ry, k * h.sz * 0.9); CD.scale.set(h.w, h.h * (1 - k * 0.5), h.d); CD.updateMatrix(); WH.im.setMatrixAt(i, CD.matrix);
+  });
+  WH.im.instanceMatrix.needsUpdate = true; WH.dirty = col;
 }

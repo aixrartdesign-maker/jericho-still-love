@@ -126,7 +126,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   const n = specs.length; W.n = n;
   const stone = tex('stone2', [1.15, 0.8]), stoneN = texLoader.load('/assets/tex/stone2_n.jpg'); stoneN.wrapS = stoneN.wrapT = THREE.RepeatWrapping; stoneN.repeat.set(1.15, 0.8);
   stoneN.anisotropy = stone.anisotropy;
-  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0, flatShading: true });
+  const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0 });
   const HS = `vec3(${((bw + 0.05) / 2).toFixed(3)}, ${(CFG.blockH / 2).toFixed(3)}, ${(BD / 2).toFixed(3)})`;
   wallMat.onBeforeCompile = (sh) => { // each block its own patch of stone, chiselled edges, dark joints, dust toward the foot
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;\n' + GLSL_NOISE)
@@ -148,13 +148,16 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
       .replace('#include <map_fragment>', [
         '#include <map_fragment>',
-        'float eX = min(vFace.x, 1.0 - vFace.x), eY = min(vFace.y, 1.0 - vFace.y);',
-        'float joint = 1.0 - smoothstep(0.003, 0.013, eX) * smoothstep(0.004, 0.019, eY);',
-        'float lip = max(1.0 - smoothstep(0.013, 0.05, eX), 1.0 - smoothstep(0.019, 0.07, eY));',
-        'diffuseColor.rgb *= mix(1.0 + 0.07 * lip, 0.4, joint);',
+        // Bronze Age build: dressed stone for the lowest courses, sun-dried mud brick above. No drawn joints or edge lines.
+        'float mudW = smoothstep(5.4, 6.6, vWy);',
+        'vec2 bq = vec2(vFace.x * 7.0 + 0.5 * step(0.5, fract(vFace.y * 3.0)), vFace.y * 6.0);',
+        'vec2 bf = fract(bq); float bed = smoothstep(0.0, 0.09, min(bf.y, 1.0 - bf.y)) * smoothstep(0.0, 0.05, min(bf.x, 1.0 - bf.x));',
+        'float bn = fract(sin(dot(floor(bq), vec2(12.9898, 78.233))) * 43758.5453);',
+        'vec3 mud = vec3(0.74, 0.58, 0.42) * (0.88 + 0.16 * bn) * mix(0.93, 1.0, bed);',
+        'diffuseColor.rgb = mix(diffuseColor.rgb, mud * (0.78 + 0.3 * diffuseColor.g), mudW * 0.82);',
         'diffuseColor.rgb *= mix(0.62, 1.04, smoothstep(0.0, 9.0, vWy));',
       ].join('\n'))
-      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nvec2 bev = vec2((1.0 - smoothstep(0.0, 0.05, vFace.x)) - (1.0 - smoothstep(0.0, 0.05, 1.0 - vFace.x)), (1.0 - smoothstep(0.0, 0.07, vFace.y)) - (1.0 - smoothstep(0.0, 0.07, 1.0 - vFace.y)));\nmapN.xy -= bev * 0.85;'));
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nmapN.xy *= 1.0 - 0.6 * smoothstep(5.4, 6.6, vWy);'));
   };
   wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD, 5, 3, 3), wallMat, n);
   wall.frustumCulled = false; wall.castShadow = true; wall.receiveShadow = true;
@@ -173,7 +176,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     W.rest[i] = 0.45 * sy + R() * R() * 2.4;
     planFall(i); setBlock(i);
     const v = 0.74 + R() * 0.26, w = (R() - 0.5) * 0.09; R2();
-    const pc = STONES[Math.min(STONES.length - 1, (R2() * R2() * STONES.length * 1.6) | 0)], g = 0.84 + R2() * 0.26, mud = r >= ROWS - 3 && sz > 0.9 ? 0.55 : 0; // the upper courses carry the mud-brick of the Bronze Age town
+    const pc = STONES[Math.min(STONES.length - 1, (R2() * R2() * STONES.length * 1.6) | 0)], g = 0.84 + R2() * 0.26, mud = r >= 3 ? 0.7 : 0; // stone footing, mud brick above (the Bronze Age way of building)
     col.setRGB(pc[0] * g, pc[1] * g, pc[2] * g).lerp(MUD.setRGB(0.86 * g, 0.66 * g, 0.5 * g), mud * (0.6 + R2() * 0.4)); col.multiplyScalar(v / 0.87); col.r *= 1 + w; col.b *= 1 - w * 1.4; wall.setColorAt(i, col);
   });
   scene.add(wall);

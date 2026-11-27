@@ -95,7 +95,7 @@ function reachDay() {
 }
 function openCity() { // what the fallen wall reveals
   if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true;
-  (WORLD.houseSpots || []).forEach((p) => COL.push({ x: p[0], z: p[1], r: 3.2 * p[3] })); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
+  (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
   if (G.collapsed) return; G.collapsed = true; G.phase = 'cine'; G.tCol = G.now; setTarget(null); dropInput(); cine(true); $('#goal').textContent = '';
@@ -112,7 +112,7 @@ function startCollapse() {
   later(5.6, () => { if (G.ov && G.phase === 'cine') G.ov = { yaw: G.ov.yaw, pitch: 0.2, dist: 13, lookY: 4.4 }; }); // as the dust settles, come back down to the people
   later(3.6, openCity); later(4, () => { play('chime', 0.6); if (horn) horn.visible = false; }); later(6.5, () => play('chime', 0.5)); later(8.5, flyBirds);
   later(3.2, () => say('fallen1', 4)); later(8, () => say('fallen2', 6));
-  later(14, () => { G.ov = null; cine(false); setStage(5); resumePlay(); setTarget({ x: CFG.cx, z: CFG.cz + 3.6, r: 1.5 }); say('reflect', 7); });
+  later(14, () => { G.ov = null; cine(false); setStage(5); resumePlay(); setTarget({ x: CFG.cx, z: CFG.cz + 2.15, r: 0.7 }); say('reflect', 7); });
 }
 function fastCollapse() { // resume after the fall: settle everything at once
   G.collapsed = true; wordPlane.visible = false; W.active = true; W.t = 0; GATE.t = 0; let guard = 0;
@@ -137,13 +137,13 @@ function resumeAt(s) {
   else {
     rp({ type: 'advance', to: 4 }); P.heading = Math.PI; CAM.yaw = 0;
     if (st === 4) { setStage(4, true); sceneCard(4); fade(LOOPS.fear, 0.1, 1); if (horn) { horn.visible = true; horn.position.set(P.x, groundY(P.x, P.z) + 1.6, P.z - 1.5); } later(1.2, () => { showAction(startCollapse); say('blow', 6); }); }
-    else { rp({ type: 'advance', to: 5 }); fastCollapse(); setStage(5, true); sceneCard(5); setTarget({ x: CFG.cx, z: CFG.cz + 3.6, r: 1.5 }); later(1.5, () => say('reflect', 7)); }
+    else { rp({ type: 'advance', to: 5 }); fastCollapse(); setStage(5, true); sceneCard(5); setTarget({ x: CFG.cx, z: CFG.cz + 2.15, r: 0.7 }); later(1.5, () => say('reflect', 7)); }
   }
   if (AUTO.want) setAuto(true);
 }
 function atCairn() {
   setTarget(null); G.phase = 'cine'; dropInput(); cine(true); G.kneel = true; HERO.kneelGoal = HERO.kneelT;
-  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI - 0.8, pitch: 0.22, dist: 5.8, lookY: 1.25 };
+  G.face = Math.atan2(CFG.cx - P.x, CFG.cz - P.z); G.ov = { yaw: G.face + Math.PI - 1.05, pitch: 0.4, dist: 4.4, lookY: 1.35 };
   say('cairn', 6); later(5, () => { G.phase = 'modal'; $('#write').hidden = false; });
 }
 function closeWrite(text) {
