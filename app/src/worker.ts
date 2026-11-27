@@ -44,6 +44,42 @@ const ASSET_LINKS = JSON.stringify([
   },
 ]);
 
+
+/**
+ * The visitor survey. Answers are anonymous (no name, no account) and live in this
+ * site's D1 database. `/api/survey.csv?key=…` hands them to a Google Sheet via
+ * =IMPORTDATA(); the key keeps the list away from anyone who only has the site URL.
+ */
+const SURVEY_KEY = "REPLACE_WITH_YOUR_OWN_KEY";
+const SURVEY_SQL = "CREATE TABLE IF NOT EXISTS survey (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, lang TEXT, device TEXT, fear TEXT, minutes REAL, q1 INTEGER, q2 INTEGER, q3 INTEGER, q4 INTEGER, comment TEXT)";
+const csvCell = (v: unknown) => { const t = v == null ? "" : String(v); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+const score = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null; };
+const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : null);
+
+async function survey(request: Request, env: Env, url: URL): Promise<Response> {
+  await env.DB.prepare(SURVEY_SQL).run();
+  if (request.method === "POST") {
+    let b: Record<string, unknown>;
+    try { b = await request.json(); } catch { return new Response("bad json", { status: 400 }); }
+    const q = [score(b.q1), score(b.q2), score(b.q3), score(b.q4)];
+    if (q.every((x) => x === null)) return new Response("empty", { status: 400 });
+    const min = Number(b.minutes);
+    await env.DB.prepare("INSERT INTO survey (at, lang, device, fear, minutes, q1, q2, q3, q4, comment) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(new Date().toISOString(), word(b.lang, 8), word(b.device, 12), word(b.fear, 24), Number.isFinite(min) ? Math.round(Math.max(0, Math.min(600, min)) * 10) / 10 : null, q[0], q[1], q[2], q[3], word(b.comment, 300))
+      .run();
+    return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json" } });
+  }
+  if (request.method === "GET" && url.pathname === "/api/survey.csv") {
+    if (url.searchParams.get("key") !== SURVEY_KEY) return new Response("forbidden", { status: 403 });
+    const { results } = await env.DB.prepare("SELECT * FROM survey ORDER BY id").all();
+    const head = ["번호", "응답 시각(UTC)", "언어", "기기", "선택한 여리고", "체험 시간(분)", "전체 만족", "위로·의미", "조작 쉬움", "추천 의향", "한 줄 소감"];
+    const cols = ["id", "at", "lang", "device", "fear", "minutes", "q1", "q2", "q3", "q4", "comment"];
+    const body = [head.join(","), ...results.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(","))].join("\r\n");
+    return new Response("\ufeff" + body, { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-store" } });
+  }
+  return new Response("not found", { status: 404 });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -51,6 +87,8 @@ export default {
     if (url.pathname === "/.well-known/assetlinks.json") {
       return new Response(ASSET_LINKS, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" } });
     }
+
+    if (url.pathname === "/api/survey" || url.pathname === "/api/survey.csv") return survey(request, env, url);
 
     if (url.pathname === WS_PREFIX || url.pathname.startsWith(WS_PREFIX + "/")) {
       // Reject non-upgrade traffic here rather than paying for a DO wake-up.

@@ -51,7 +51,7 @@
       sh.uniforms.haze = haze;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRh; varying vec2 vRp;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRh = clamp((position.y + 6.0) / ${top.toFixed(1)}, 0.0, 1.0); vRp = position.xz;`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze; varying float vRh; varying vec2 vRp;')
-        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\noutgoingLight *= 0.94 + 0.1 * rn * smoothstep(0.2, 0.9, vRh);\noutgoingLight = mix(haze, outgoingLight, smoothstep(0.0, 0.75, vRh) * 0.85 + 0.1);\n#include <opaque_fragment>`);
+        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\nfloat rn2 = fract(sin(dot(floor(vRp * 0.21 + vec2(vRh * 9.0, 0.0)), vec2(39.3468, 11.135))) * 24634.6345);\noutgoingLight *= (0.86 + 0.12 * rn + 0.08 * rn2) * mix(0.9, 1.0, vRh);\noutgoingLight = mix(haze * 0.92, outgoingLight, smoothstep(0.0, 0.6, vRh) * 0.7 + 0.3);\n#include <opaque_fragment>`);
     };
     const m = new THREE.Mesh(rg, rmat); m.userData.haze = haze; m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
   }
@@ -97,7 +97,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   W.vx[i] = (lx - W.px[i]) / tAir; W.vz[i] = (lz - W.pz[i]) / tAir; W.lx[i] = lx; W.lz[i] = lz; W.rest[i] += Math.max(0, groundY(lx, lz));
 }
 {
-  const SIDE = 2 * CFG.wallR * Math.tan(Math.PI / 8), COLS = 9, bw = SIDE / COLS, ROWS = 13, TOWER = 18, GROWS = 6, GT = 20, BD = CFG.blockD;
+  const SIDE = 2 * CFG.wallR * Math.tan(Math.PI / 8), COLS = 9, bw = SIDE / COLS, ROWS = 13, TOWER = 18, GROWS = 7, GT = 20, BD = CFG.blockD;
   const specs = []; // x, z, rotY, row, sx, sy, sz, outX, outZ, outSpeed
   for (let f = 0; f < 8; f++) {
     const phi = f * (Math.PI / 4), nx = Math.sin(phi), nz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi);
@@ -195,10 +195,11 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   glacis.receiveShadow = true; scene.add(glacis);
   const gw = bw * 3 + 0.3, gh = GROWS * CFG.blockH;
   WORLD.gatePivot = new THREE.Group(); WORLD.gatePivot.position.set(CFG.cx, 0.02, CFG.cz + CFG.wallR - 0.45);
-  const gate = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0, side: THREE.DoubleSide }));
+  const gFace = new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0 }), gEdge = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.95, metalness: 0 });
+  const gate = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.75), [gEdge, gEdge, gEdge, gEdge, gFace, gFace]);
   gate.position.y = gh / 2; gate.castShadow = true; gate.receiveShadow = true; WORLD.gatePivot.add(gate); scene.add(WORLD.gatePivot);
   wordPlane = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 3.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
-  wordPlane.position.set(CFG.cx, gh + 5.6, CFG.cz + CFG.wallR + BD / 2 + 0.08); wordPlane.visible = false; scene.add(wordPlane);
+  wordPlane.position.set(CFG.cx, gh + 5.2, CFG.cz + CFG.wallR + BD / 2 + 1.1); wordPlane.renderOrder = 3; wordPlane.visible = false; scene.add(wordPlane);
   // watch-fires: on the gatehouse towers, and two braziers before the gate
   const flame = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 36, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.3, 'rgba(255,170,70,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   WORLD.flame = flame; WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
@@ -227,7 +228,7 @@ function updateWall(dt) {
   if (!busy) { W.active = false; if (!W.settled) { W.settled = true; for (let i = 0; i < W.n; i++) COL.push({ x: W.px[i], z: W.pz[i], r: 1.5 * Math.max(W.sx[i], 0.6) }); } }
 }
 function drawWord(label) {
-  const t = canvasTex(1024, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = '800 176px "JM","AppleMyungjo","Batang",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(34,25,16,.82)'; c.fillText(label, w / 2, h / 2 + 8); });
+  const t = canvasTex(1024, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = '800 176px "JM","AppleMyungjo","Batang",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(20,12,4,.85)'; c.shadowBlur = 18; c.shadowOffsetY = 6; c.fillStyle = 'rgba(244,226,182,.95)'; c.fillText(label, w / 2, h / 2 + 8); });
   wordPlane.material.map = t; wordPlane.material.needsUpdate = true; wordPlane.visible = !G.collapsed;
 }
 

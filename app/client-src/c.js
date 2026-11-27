@@ -109,6 +109,7 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
 }
 // ── animals: flocks grazing by the camp and outside the walls ─────────────
 const ANIMALS = [];
+const WANDER = { dog: [2.4, 0.85, 0.23, 4.2, 0.05], sheep: [0.75, 0.16, 0.13, 3, 0.015], goat: [0.95, 0.22, 0.17, 3.4, 0.02], donkey: [0.55, 0.08, 0.09, 2.5, 0.012], ox: [0.5, 0.06, 0.07, 2.2, 0.01] }; // radius, speed, rhythm, bob per radian, bob height
 function layoutAnimals() {
   const herds = [ // centre, radius
     { x: -14, z: 75, r: 4.5, sheep: 4, goat: 2, dog: 1 }, { x: 15, z: 30, r: 5, sheep: 5, goat: 3, dog: 1 },
@@ -146,6 +147,11 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       const ch = a.kind === 'chick', w = ch ? 0.55 : 0.7, f = ch ? 1.3 : 0.45, u = t * f + a.ph, v = t * f * 0.8 + a.ph * 1.7;
       x += Math.sin(u) * w; z += Math.cos(v) * w; a.ry = Math.atan2(Math.cos(u), -Math.sin(v) * 0.8);
       y = groundY(x, z) - 0.01 + (ch ? Math.abs(Math.sin(t * 9 + a.ph)) * 0.025 : 0); if (!ch && Math.sin(t * 2.1 + a.ph) > 0.55) sq = 0.88;
+    } else if (WANDER[a.kind]) { // drift about home: dogs trot in bursts, flocks shuffle while grazing, cattle take a step now and then
+      const w = WANDER[a.kind], sp = w[1] * Math.max(0, Math.sin(t * w[2] + a.ph) * 1.3 - 0.3); a.u = (a.u || 0) + dt * sp;
+      const u = a.u + a.ph, r = w[0]; x += Math.sin(u) * r; z += Math.cos(u * 0.77 + 1.3) * r * 0.8;
+      if (sp > 0.004) a.ry = lerpAngle(a.ry, Math.atan2(Math.cos(u) * r, -0.616 * Math.sin(u * 0.77 + 1.3) * r), 1 - Math.exp(-4 * dt));
+      y = groundY(x, z) - 0.03 + Math.abs(Math.sin(a.u * w[3])) * w[4] * Math.min(1, sp / (w[1] * 0.5));
     } else a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
     const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
     a.px = x; a.pz = z; dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);

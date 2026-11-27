@@ -159,7 +159,7 @@ function buildOptions() {
   T('#titleLead', STR.lead); V('#titleVerse', STR.verse0); T('#titleRef', STR.ref0); T('#tip', STR.tips[Math.floor(Math.random() * STR.tips.length)]);
   T('#easyT', STR.easy); T('#easyS', STR.easySub); T('#manualT', STR.manual); T('#manualS', STR.manualSub); T('#resume', STR.resume);
   T('#chooseH', STR.chooseH); T('#chooseP', STR.chooseP); T('#writeH', STR.writeH); T('#writeP', STR.writeP); $('#note').placeholder = STR.notePh;
-  T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
+  T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#jumpT', STR.jump); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
   T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); T('#endWho', STR.cardWho);
   T('#endCard', STR.again); T('#endReplay', STR.replay); T('#lostText', STR.lost); T('#reload', STR.reload); T('#turnText', STR.turn);
   for (const f of FEARS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f.label; b.addEventListener('click', () => pickFear(f)); $('#fears').append(b); }
@@ -190,8 +190,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
     const b = new THREE.Box3().setFromObject(c), s = b.getSize(new THREE.Vector3()), holder = new THREE.Group();
     c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); holder.add(c); holder.scale.setScalar(44 / Math.max(s.x, s.z)); holder.position.set(CFG.cx, 0, CFG.cz); holder.rotation.y = WORLD.citadelYaw; scene.add(holder); WORLD.citadel = holder;
   }
-  const sg = new THREE.IcosahedronGeometry(0.2, 1); sg.scale(1.25, 0.7, 1);
-  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0xc4bdae, roughness: 0.9, emissive: 0x6a4c12, emissiveIntensity: 0.4 })); WORLD.stoneY = 1.78;
+  const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
+  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xd8cfbe, roughness: 0.82, metalness: 0, emissive: 0x6a4c12, emissiveIntensity: 0.25 })); WORLD.stoneY = 1.78;
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
   if (WORLD.campfire) {
     const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: WORLD.flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
@@ -205,3 +205,29 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   if (qs.get('stage') && SAVE) begin('resume');
 });
 requestAnimationFrame(frame);
+
+// ── the visitor survey: four 1–5 questions and one optional line, sent anonymously ──
+const svT = (id, t) => { $(id).textContent = t; };
+const SV = { a: [0, 0, 0, 0], t0: Date.now(), sent: false };
+function buildSurvey() {
+  const S = STR.survey; svT('#endSurvey', S.open); svT('#svH', S.h); svT('#svP', S.p); svT('#svSend', S.send); svT('#svSkip', S.skip); $('#svC').placeholder = S.ph;
+  const box = $('#svQ'); box.innerHTML = '';
+  S.q.forEach((txt, i) => {
+    const q = document.createElement('div'); q.className = 'svq'; const b = document.createElement('b'); b.textContent = txt; const sc = document.createElement('div'); sc.className = 'sc';
+    for (let v = 1; v <= 5; v++) { const k = document.createElement('button'); k.type = 'button'; k.textContent = v; k.addEventListener('click', () => { SV.a[i] = v; [...sc.children].forEach((x, j) => x.classList.toggle('on', j + 1 === v)); buzz(6); }); sc.append(k); }
+    const ends = document.createElement('div'); ends.className = 'ends'; const lo = document.createElement('span'); lo.textContent = S.lo; const hi = document.createElement('span'); hi.textContent = S.hi; ends.append(lo, hi);
+    q.append(b, sc, ends); box.append(q);
+  });
+}
+function openSurvey() { if (SV.sent) return; $('#survey').hidden = false; }
+function sendSurvey() {
+  if (SV.sent || SV.a.every((x) => !x)) return;
+  const btn = $('#svSend'); btn.disabled = true;
+  const body = { q1: SV.a[0] || null, q2: SV.a[1] || null, q3: SV.a[2] || null, q4: SV.a[3] || null, comment: $('#svC').value, lang: LANG, device: COARSE ? 'touch' : 'desktop', fear: G.fear ? G.fear.id : '', minutes: (Date.now() - SV.t0) / 60000 };
+  fetch('/api/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; $('#endSurvey').hidden = true; })
+    .catch(() => { btn.disabled = false; $('#svDone').textContent = STR.survey.fail; $('#svDone').hidden = false; });
+}
+buildSurvey();
+$('#endSurvey').addEventListener('click', openSurvey); $('#svSend').addEventListener('click', sendSurvey); $('#svSkip').addEventListener('click', () => { $('#survey').hidden = true; });
+new MutationObserver(() => { if (!$('#end').hidden && !SV.sent && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden) openSurvey(); }, 7000); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });

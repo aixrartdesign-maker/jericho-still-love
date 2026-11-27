@@ -12,6 +12,8 @@ export interface Env {
   ASSETS: Fetcher;
   /** One Durable Object instance per room — `app.manifest.json` → durableObject. */
   ROOMS: DurableObjectNamespace;
+  /** The site's D1 database — `app.manifest.json` → db. Holds the visitor survey. */
+  DB: D1Database;
   /** "dev" | "prod" — the CODE's environment label. Storage is shared, not split. */
   HF_ENV?: string;
   /** This app's subdomain label. */

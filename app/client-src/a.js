@@ -42,12 +42,12 @@ const STR = {
   tips: ['이어폰을 끼면 더 깊이 들립니다', '자동 걷기 버튼으로 한 손으로도 걸을 수 있어요', '멀리 있는 빛을 누르면 그 자리로 바로 갈 수 있어요', '끝까지 걷는 데 6분쯤 걸립니다'],
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
-  hintTouch: '왼쪽을 끌어 걷기 · 끝까지 밀면 달리기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
+  hintTouch: '왼쪽 끌기 걷기 · 오른쪽 끌기 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
   npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
   npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
-  hintEasyTouch: '자동으로 걷는 중 · 화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
+  hintEasyTouch: '화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
-  auto: '자동 걷기', warp: '빛으로\n바로 가기', hintWarp: '빛을 누르면 그 자리로 바로 갑니다',
+  auto: '자동', warp: '빛으로', hintWarp: '빛을 누르면 바로 갑니다',
   stages: [null,
     { no: '01', name: '건너다', goal: '물이 멈춘 요단강, 마른 강바닥을 걸어 건너세요' },
     { no: '02', name: '마주하다', goal: '빛기둥까지 걸어가 여리고 성을 마주하세요' },
@@ -97,6 +97,9 @@ const STR = {
   cardMine: '나의 여리고',
   cardCore: '그럼에도 우리를 사랑하시고, 선한 길로 이끄시는 하나님',
   cardWho: '광림교회 청년선교국 달레트팀 × 미술인선교회',
+  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로 저장되며, 이름이나 연락처는 묻지 않습니다. 전시를 더 낫게 만드는 데 쓰입니다.',
+    q: ['전체적으로 만족스러우셨나요?', '두려움을 마주하며 위로나 의미를 느끼셨나요?', '걷고 누르는 조작이 쉬웠나요?', '다른 사람에게도 권하고 싶으신가요?'],
+    lo: '전혀 아니다', hi: '매우 그렇다', ph: '한 줄 소감 (선택)', send: '보내기', skip: '다음에', done: '감사합니다. 마음이 잘 전해졌습니다.', fail: '지금은 보내지 못했습니다. 잠시 후 다시 눌러 주세요.' },
 };
 const FEARS = [
   { id: 'anxiety', label: '불안', msg: '염려가 가득한 날에도, 함께 걷는 분이 계십니다.', ref: '여호수아 1:9' },
@@ -206,8 +209,8 @@ TOD.days = [
 ];
 const TODC = new THREE.Color();
 function todDeriveRidges() { // the hills take the colour of the air in front of them, darker where nearer
-  MOOD.ridgeFarA.copy(MOOD.fogA).multiplyScalar(0.8).lerp(MOOD.bgA, 0.3);
-  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.8).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.9), 0.22);
+  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.6);
+  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.78).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
 }
 todDeriveRidges();
 function tickTOD(now, h) {

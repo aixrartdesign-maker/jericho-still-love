@@ -42,12 +42,12 @@ const STR = {
   tips: ['이어폰을 끼면 더 깊이 들립니다', '자동 걷기 버튼으로 한 손으로도 걸을 수 있어요', '멀리 있는 빛을 누르면 그 자리로 바로 갈 수 있어요', '끝까지 걷는 데 6분쯤 걸립니다'],
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
-  hintTouch: '왼쪽을 끌어 걷기 · 끝까지 밀면 달리기 · 오른쪽을 끌어 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
+  hintTouch: '왼쪽 끌기 걷기 · 오른쪽 끌기 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
   npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
   npc: {"hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
-  hintEasyTouch: '자동으로 걷는 중 · 화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
+  hintEasyTouch: '화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
   turn: '이쪽으로', close: '닫기', optView: '시점', v3: '3인칭', v1: '1인칭',
-  auto: '자동 걷기', warp: '빛으로\n바로 가기', hintWarp: '빛을 누르면 그 자리로 바로 갑니다',
+  auto: '자동', warp: '빛으로', hintWarp: '빛을 누르면 바로 갑니다',
   stages: [null,
     { no: '01', name: '건너다', goal: '물이 멈춘 요단강, 마른 강바닥을 걸어 건너세요' },
     { no: '02', name: '마주하다', goal: '빛기둥까지 걸어가 여리고 성을 마주하세요' },
@@ -97,6 +97,9 @@ const STR = {
   cardMine: '나의 여리고',
   cardCore: '그럼에도 우리를 사랑하시고, 선한 길로 이끄시는 하나님',
   cardWho: '광림교회 청년선교국 달레트팀 × 미술인선교회',
+  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로 저장되며, 이름이나 연락처는 묻지 않습니다. 전시를 더 낫게 만드는 데 쓰입니다.',
+    q: ['전체적으로 만족스러우셨나요?', '두려움을 마주하며 위로나 의미를 느끼셨나요?', '걷고 누르는 조작이 쉬웠나요?', '다른 사람에게도 권하고 싶으신가요?'],
+    lo: '전혀 아니다', hi: '매우 그렇다', ph: '한 줄 소감 (선택)', send: '보내기', skip: '다음에', done: '감사합니다. 마음이 잘 전해졌습니다.', fail: '지금은 보내지 못했습니다. 잠시 후 다시 눌러 주세요.' },
 };
 const FEARS = [
   { id: 'anxiety', label: '불안', msg: '염려가 가득한 날에도, 함께 걷는 분이 계십니다.', ref: '여호수아 1:9' },
@@ -206,8 +209,8 @@ TOD.days = [
 ];
 const TODC = new THREE.Color();
 function todDeriveRidges() { // the hills take the colour of the air in front of them, darker where nearer
-  MOOD.ridgeFarA.copy(MOOD.fogA).multiplyScalar(0.8).lerp(MOOD.bgA, 0.3);
-  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.8).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.9), 0.22);
+  MOOD.ridgeFarA.copy(MOOD.fogA).lerp(MOOD.bgA, 0.5).multiplyScalar(0.6);
+  MOOD.ridgeNearA.copy(MOOD.ridgeFarA).multiplyScalar(0.78).lerp(TODC.copy(MOOD.hemiGndA).multiplyScalar(0.8), 0.18);
 }
 todDeriveRidges();
 function tickTOD(now, h) {
@@ -241,6 +244,546 @@ function canvasTex(w, h, draw) {
 function fixMat(m) { if (!m) return; m.metalness = 0; m.roughness = 0.95; m.side = THREE.DoubleSide; }
 const dummy = new THREE.Object3D();
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+// ── languages: Korean is the source (STR above); the others are merged over it at start ──
+const LANGS = [['ko', '한국어'], ['en', 'English'], ['zh', '中文'], ['ja', '日本語'], ['vi', 'Tiếng Việt'], ['tl', 'Filipino'], ['my', 'မြန်မာ'], ['ln', 'Lingála'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español']];
+const I18N = {
+en: {
+  title: 'Still,<br />His Love', titleCard: ['Still,', 'His Love'],
+  lead: 'Become a pilgrim before Jericho and walk through six scenes. Face your fear, simply walk, and blow the shofar.',
+  verse0: 'And the LORD said unto Joshua, See, I have given into thine hand Jericho,\nand the king thereof, and the mighty men of valour.', ref0: 'Joshua 6:2 · KJV',
+  verse1: 'Have not I commanded thee? Be strong and of a good courage;\nbe not afraid, neither be thou dismayed:\nfor the LORD thy God is with thee whithersoever thou goest.', ref1: 'Joshua 1:9 · KJV',
+  tips: ['Earphones make it deeper', 'Auto walk lets you walk with one hand', 'Tap a distant light to go there at once', 'The whole walk takes about 6 minutes'],
+  easy: 'Walk with ease', easySub: 'Follows the path for you', manual: 'Walk yourself', manualSub: 'Steer with your finger', resume: 'Continue walking',
+  skip: 'Tap to skip', hintTouch: 'Drag left to walk · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
+  npcName: { priest: 'Priest', woman: 'Woman', elder: 'Elder', self: 'Me' }, npcHint: 'Tap a fellow walker, or yourself, to hear them.', jump: 'Jump',
+  hintEasyTouch: 'Drag to look around', hintEasyKeys: 'Walking by itself · drag to look · F to stop',
+  turn: 'This way', close: 'Close', optView: 'View', v3: '3rd person', v1: '1st person', auto: 'Auto', warp: 'To light', hintWarp: 'Tap the light to go there',
+  stages: [['Cross', 'The Jordan has stopped. Walk across the dry riverbed'], ['Face', 'Walk to the light and face the city of Jericho'], ['Go forward', 'Follow the light around the city'], ['Fall', 'Tap the shofar on screen to blow it'], ['Look back', 'Walk to the pile of stones at the heart of the fallen city'], ['Again, go forward', 'Walk out again, toward the rising sun']],
+  goal4k: 'Tap the shofar or press Space to blow it',
+  lines: {
+    intro: 'You stand before the river.\nTake a step onto the path where the water parted.',
+    crossed: 'You crossed.\nJust by stepping in, you have already overcome fear once.',
+    face: 'A high, strong city blocks the way.\nDo not turn away; go close and face it.',
+    choose: 'What is the Jericho before you?',
+    march: 'You do not have to tear it down.\nFollow the light, and simply walk around the city.',
+    d1: 'The first day.\nNothing happened.', d2: 'The second day.\nStill, you walked.', d3: 'The third day.\nThe city is as high as ever.',
+    d4: 'The fourth day.\nLooking back, you were not walking alone.', d5: 'The fifth day.\nEven in silence, the promise stands.', d6: 'The sixth day.\nToday too, one step is enough.', d7: 'The seventh day.\nNow it is time to lift the shofar.',
+    fallen1: 'Jericho has fallen.', fallen2: 'The city that was fear itself.\nAmong its ruins, flowers bloom.',
+    reflect: 'Walk into the heart of the fallen city,\nand look back on the road you came.',
+    cairn: 'Here, leave what is in your heart today\nas a single stone.',
+    again: 'Now it is time to walk back into everyday life.\nGo toward the rising sun.',
+    ending: 'Facing your fear is not the end.\nIn everyday life too, Someone walks with you.',
+    gauto: 'You walk the path automatically.\nDrag the screen to look around.',
+    guide: 'Follow the golden arrows on the ground\nto the pillar of light.',
+    lost: 'If the way is hard to find,\ntap Auto below.',
+    blow: 'Tap the shofar on screen and blow with all your might.',
+  },
+  dayNames: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'],
+  chooseH: 'What is the Jericho before you?', chooseP: 'Choose the wall that feels highest right now. It will be carved above the gate.',
+  blow: 'Blow the shofar', writeH: 'Leave a stone', writeP: 'Write one line about what you felt before your Jericho. It stays only on this device.', notePh: 'e.g. I was afraid, but I still took a step.',
+  skipWrite: 'Lay it in silence', keep: 'Lay the stone', save: 'Save card', roam: 'Go forward again', again: 'Message card', replay: 'Start over',
+  pauseH: 'Paused', cont: 'Keep walking', restart: 'Start over', optSound: 'Sound', optVoice: 'Narration voice', optHaptic: 'Vibration', optBig: 'Large text', optQuality: 'Quality', optFull: 'Full screen',
+  on: 'On', off: 'Off', qauto: 'Auto', qhigh: 'High', qlow: 'Low', open: 'Open', lost: 'The screen connection was lost.', reload: 'Reload',
+  cardMine: 'My Jericho', cardCore: 'God, who still loves us and leads us on a good path', cardWho: 'Gwanglim Church Young Adults Dalet Team × Christian Artists Mission',
+  fears: [['Anxiety', 'Even on anxious days, Someone walks with you.', 'Joshua 1:9'], ['Loneliness', 'It was never a road walked alone. He was with you from the start.', 'Isaiah 41:10'], ['Failure', 'Where things fell apart is not the end, but where flowers bloom.', 'Lamentations 3:22–23'], ['Tomorrow', 'Even an unseen tomorrow lies on a good path.', 'Jeremiah 29:11']],
+  npc: {
+    march_priest_1: 'It is fine to walk in silence. The ark goes before us.', march_priest_2: 'Not the trumpet yet. Today we simply walk together.',
+    march_woman_1: 'I was scared at first too. Walking together, my feet feel lighter.', march_woman_2: 'Do not look only at the wall. Look at the people walking beside you.',
+    march_elder_1: 'I walked forty years in the wilderness. Seven days will pass quickly.', march_elder_2: 'The promise may seem slow, but it is never late.',
+    gate_priest_1: 'Now it is time to lift the shofar. Blow with all your strength.', gate_woman_1: 'Take a deep breath. We will shout with you.', gate_elder_1: 'Feet that walked seven days are enough.',
+    fallen_priest_1: 'Did you see? It was not we who brought it down.', fallen_woman_1: 'That wall, so high, it really fell!', fallen_elder_1: 'Live long enough, and you see a day like this.',
+    ruins_priest_1: 'Leave a stone, so that you remember today.', ruins_woman_1: 'Flowers bloomed among the ruins. Just like our story.', ruins_elder_1: 'Look back on the road. You were not alone, were you?',
+    again_priest_1: 'Beyond the city too, He walks with us.', again_woman_1: 'Tomorrow may be frightening too. Still, walk as you did today.', again_elder_1: 'Come, let us go. Toward the rising sun.',
+    hello_priest_1: 'Peace be with you. Just follow the light.', hello_woman_1: 'Good to see you. Slowly, let us go together.', hello_elder_1: 'Ha, young one. You walk well.',
+    hello_self_1: 'So this is Jericho. Catch my breath, one step at a time.', hello_self_2: 'I am afraid… but let me go where the light points.',
+    march_self_1: 'Another day of walking without a word. But my heart is praying.', march_self_2: 'Will that wall really fall? Lord, add to my faith.',
+    gate_self_1: 'My hands are shaking, but I lift this shofar.', gate_self_2: 'We have gone around seven times. Now it is time to shout.',
+    fallen_self_1: 'It really… fell. It was not my strength.', fallen_self_2: 'The fear that stood so high has turned to dust.',
+    ruins_self_1: 'I want to carve today into this stone.', ruins_self_2: 'Looking back, I never once walked alone.',
+    again_self_1: 'Before tomorrow’s Jericho too, I will walk as today.', again_self_2: 'Still, because You love. I walk on again.',
+  },
+},
+zh: {
+  title: '即便如此，<br />因祂爱我们', titleCard: ['即便如此，', '因祂爱我们'],
+  lead: '化身为站在耶利哥城前的朝圣者，走过六个场景。面对恐惧，只管行走，然后吹响羊角号。',
+  verse0: '耶和华晓谕约书亚说：看哪，我已经把耶利哥\n和耶利哥的王，并大能的勇士，都交在你手中。', ref0: '约书亚记 6:2 · 和合本',
+  verse1: '我岂没有吩咐你吗？你当刚强壮胆！\n不要惧怕，也不要惊惶；\n因为你无论往哪里去，耶和华你的神必与你同在。', ref1: '约书亚记 1:9 · 和合本',
+  tips: ['戴上耳机，感受更深', '自动行走可以单手体验', '点击远处的光，可直接到达', '全程约需6分钟'],
+  easy: '轻松行走', easySub: '自动沿路前行', manual: '自己行走', manualSub: '用手指控制方向', resume: '继续行走',
+  skip: '点击屏幕跳过', hintTouch: '左侧拖动行走 · 右侧拖动环顾', hintKeys: 'WASD 行走 · Shift 奔跑 · 空格 跳跃 · 拖动环顾',
+  npcName: { priest: '祭司', woman: '同行的妇人', elder: '老人', self: '我' }, npcHint: '点击同行的人或自己，可以听到他们说话。', jump: '跳跃',
+  hintEasyTouch: '拖动屏幕环顾四周', hintEasyKeys: '自动行走中 · 拖动环顾 · 按 F 停止',
+  turn: '这边', close: '关闭', optView: '视角', v3: '第三人称', v1: '第一人称', auto: '自动', warp: '到光处', hintWarp: '点击光，即可直接到达',
+  stages: [['渡过', '约旦河水已停住，走过干涸的河床'], ['面对', '走向光柱，面对耶利哥城'], ['前行', '跟随光，绕城而行'], ['倒塌', '点击屏幕上的羊角号吹响它'], ['回望', '走到倒塌之城中央的石堆'], ['再次前行', '朝着日出的方向，再次走出去']],
+  goal4k: '点击羊角号或按空格键吹响',
+  lines: {
+    intro: '你站在河前。\n踏上河水分开的路，迈出一步吧。', crossed: '你渡过了。\n仅仅踏入，就已经战胜了一次恐惧。',
+    face: '高大坚固的城挡在前面。\n不要躲避，走近它，面对它。', choose: '你面前的耶利哥是什么？',
+    march: '你不必努力去推倒它。\n跟随光，只管绕城而行。',
+    d1: '第一日。\n什么也没有发生。', d2: '第二日。\n即便如此，仍然走了。', d3: '第三日。\n城依然高耸。', d4: '第四日。\n回头看，这不是独自走的路。',
+    d5: '第五日。\n即使在沉默中，应许依然不变。', d6: '第六日。\n今天，一步就足够。', d7: '第七日。\n现在，是举起羊角号的时候了。',
+    fallen1: '耶利哥倒塌了。', fallen2: '那座曾是恐惧本身的城。\n在它的废墟中，花儿绽放。',
+    reflect: '走进倒塌之城的中央，\n回望走过的路。', cairn: '在这里，把今天的心意\n留成一块石头。',
+    again: '现在，是回到日常生活的时候了。\n朝着日出的方向前行。', ending: '面对恐惧并不是终点。\n在日常中，也有一位与你同行。',
+    gauto: '自动沿路行走。\n拖动屏幕可以环顾四周。', guide: '跟随地上的金色箭头，\n走向光柱。',
+    lost: '如果找不到路，\n请点击下方的“自动”。', blow: '点击屏幕上的羊角号，用力吹响。',
+  },
+  dayNames: ['第一日', '第二日', '第三日', '第四日', '第五日', '第六日', '第七日'],
+  chooseH: '你面前的耶利哥是什么？', chooseP: '选出此刻感觉最高的一堵墙，它将刻在城门之上。',
+  blow: '吹号', writeH: '留下一块石头', writeP: '写下一行你在自己的耶利哥前的感受。只保存在本设备上。', notePh: '例：虽然害怕，我还是迈出了一步。',
+  skipWrite: '静静放下', keep: '放下石头', save: '保存卡片', roam: '再次前行', again: '信息卡片', replay: '从头开始',
+  pauseH: '暂停', cont: '继续行走', restart: '从头开始', optSound: '声音', optVoice: '旁白语音', optHaptic: '振动', optBig: '大字', optQuality: '画质', optFull: '全屏',
+  on: '开', off: '关', qauto: '自动', qhigh: '高', qlow: '低', open: '打开', lost: '画面连接已中断。', reload: '重新加载',
+  cardMine: '我的耶利哥', cardCore: '即便如此，仍爱我们、引导我们走善路的神', cardWho: '光林教会青年宣教局 Dalet 团队 × 美术人宣教会',
+  fears: [['不安', '即使在忧虑的日子，也有一位与你同行。', '约书亚记 1:9'], ['孤独', '这从不是独自走的路，祂从一开始就同在。', '以赛亚书 41:10'], ['失败', '倒塌之处不是终点，而是花开的地方。', '耶利米哀歌 3:22–23'], ['明天', '看不见的明天，也在善的道路上。', '耶利米书 29:11']],
+  npc: {
+    march_priest_1: '默默地走也没关系，约柜在前面引领。', march_priest_2: '还不到吹号的时候。今天只是一起行走。',
+    march_woman_1: '我一开始也很害怕。一起走，脚步就轻了。', march_woman_2: '不要只看城墙，也看看身边一起走的人。',
+    march_elder_1: '我在旷野走了四十年。七天，很快就过去。', march_elder_2: '应许看似迟延，却从不迟到。',
+    gate_priest_1: '现在是举起羊角号的时候了，用力吹吧。', gate_woman_1: '深吸一口气，我们也会一起呼喊。', gate_elder_1: '走了七天的这双脚，已经足够了。',
+    fallen_priest_1: '看见了吗？不是我们推倒的。', fallen_woman_1: '那么高的墙，真的倒了！', fallen_elder_1: '活得久了，也会遇见这样的日子。',
+    ruins_priest_1: '留下一块石头，好记住今天。', ruins_woman_1: '废墟间开出了花，就像我们的故事。', ruins_elder_1: '回头看看走过的路，你并不孤单，对吧？',
+    again_priest_1: '在城外，祂也与我们同行。', again_woman_1: '明天也许还会害怕，但像今天这样走就好。', again_elder_1: '来，走吧，朝着日出的方向。',
+    hello_priest_1: '愿你平安。跟着光走就好。', hello_woman_1: '很高兴见到你。慢慢地，一起走吧。', hello_elder_1: '呵呵，年轻人，你走得真好。',
+    hello_self_1: '这就是耶利哥。喘口气，一步一步来。', hello_self_2: '虽然害怕……还是朝着光指的方向走吧。',
+    march_self_1: '今天也默默地走。但我的心在祷告。', march_self_2: '那堵墙真的会倒吗？主啊，加添我的信心。',
+    gate_self_1: '手在颤抖，但我举起这羊角号。', gate_self_2: '已经绕了七圈，现在该呼喊了。',
+    fallen_self_1: '真的……倒了。不是靠我的力量。', fallen_self_2: '那么高的恐惧，化作了尘土。',
+    ruins_self_1: '想把今天刻在这块石头上。', ruins_self_2: '回头看，我从未独自走过。',
+    again_self_1: '在明天的耶利哥前，我也会像今天这样走。', again_self_2: '即便如此，因祢爱我。我再次前行。',
+  },
+},
+ja: {
+  title: 'それでも、<br />愛してくださるから', titleCard: ['それでも、', '愛してくださるから'],
+  lead: 'エリコの前に立つ巡礼者となり、六つの場面を歩きます。恐れと向き合い、ただ歩き、角笛を吹いてください。',
+  verse0: '主はヨシュアに言われた、「見よ、わたしはエリコと、\nその王および大勇士を、あなたの手にわたしている。', ref0: 'ヨシュア記 6:2 · 口語訳',
+  verse1: 'わたしはあなたに命じたではないか。強く、また雄々しくあれ。\nあなたがどこへ行くにも、あなたの神、主が共におられるゆえ、\n恐れてはならない、おののいてはならない」。', ref1: 'ヨシュア記 1:9 · 口語訳',
+  tips: ['イヤホンをつけると、より深く聞こえます', '自動歩行なら片手でも歩けます', '遠くの光をタップすると、すぐに移動できます', '最後まで歩くのに約6分かかります'],
+  easy: '楽に歩く', easySub: '道に沿って自動で歩きます', manual: '自分で歩く', manualSub: '指で方向を決めます', resume: '続きから歩く',
+  skip: 'タップでスキップ', hintTouch: '左をドラッグで歩く · 右をドラッグで見回す', hintKeys: 'WASD 歩く · Shift 走る · Space ジャンプ · ドラッグで見回す',
+  npcName: { priest: '祭司', woman: '共に歩く女性', elder: '老人', self: 'わたし' }, npcHint: '共に歩く人や自分をタップすると、声が聞こえます。', jump: 'ジャンプ',
+  hintEasyTouch: 'ドラッグで見回す', hintEasyKeys: '自動で歩いています · ドラッグで見回す · F で停止',
+  turn: 'こちらへ', close: '閉じる', optView: '視点', v3: '三人称', v1: '一人称', auto: '自動', warp: '光へ', hintWarp: '光をタップするとすぐに行けます',
+  stages: [['渡る', '流れが止まったヨルダン川、乾いた川床を歩いて渡ってください'], ['向き合う', '光の柱まで歩き、エリコの町と向き合ってください'], ['進む', '光に従って町の周りを歩いてください'], ['崩れる', '画面の角笛をタップして吹いてください'], ['振り返る', '崩れた町の真ん中、石積みまで歩いてください'], ['再び、進む', '日の昇る方へ、もう一度歩き出してください']],
+  goal4k: '角笛をタップするか、スペースキーで吹いてください',
+  lines: {
+    intro: '川の前に立ちました。\n水が分かれた道へ、一歩踏み出してみてください。', crossed: '渡りました。\n踏み入れただけで、もう一度恐れに打ち勝ったのです。',
+    face: '高く堅固な町が行く手をふさいでいます。\n避けずに、近づいて向き合ってください。', choose: 'あなたの前のエリコは、何ですか？',
+    march: '崩そうと頑張らなくていいのです。\n光に従って、ただ町の周りを歩いてください。',
+    d1: '一日目。\n何も起こりませんでした。', d2: '二日目。\nそれでも、歩きました。', d3: '三日目。\n町は変わらず高いままです。', d4: '四日目。\n振り返ると、ひとりで歩く道ではありませんでした。',
+    d5: '五日目。\n沈黙の中でも、約束は変わりません。', d6: '六日目。\n今日も、一歩で十分です。', d7: '七日目。\nいよいよ、角笛を手に取る時です。',
+    fallen1: 'エリコが、崩れました。', fallen2: '恐れそのものだった町。\nその瓦礫の間から、花が咲きます。',
+    reflect: '崩れた町の真ん中へ歩き、\n歩いてきた道を振り返ってください。', cairn: 'この場所に、今日の思いを\n石ひとつにして残してください。',
+    again: '今、もう一度日常へ歩いていく時です。\n日の昇る方へ進んでください。', ending: '恐れと向き合ったことが終わりではありません。\n日常の中でも、共に歩んでくださる方がいます。',
+    gauto: '道に沿って自動で歩きます。\n画面をドラッグすると見回せます。', guide: '地面の金色の矢印に従って、\n光の柱まで歩いてください。',
+    lost: '道が分かりにくいときは、\n下の「自動」をタップしてください。', blow: '画面の角笛をタップして、力いっぱい吹いてください。',
+  },
+  dayNames: ['一日目', '二日目', '三日目', '四日目', '五日目', '六日目', '七日目'],
+  chooseH: 'あなたの前のエリコは何ですか？', chooseP: '今いちばん高く感じる壁をひとつ選んでください。城門の上に刻まれます。',
+  blow: '角笛を吹く', writeH: '石をひとつ残す', writeP: '自分のエリコの前で感じた思いを一行書いてください。この端末にだけ残ります。', notePh: '例）怖かったけれど、それでも一歩歩いた。',
+  skipWrite: '黙って置く', keep: '石を置く', save: 'カードを保存', roam: 'もう一度、進む', again: 'メッセージカード', replay: '最初から',
+  pauseH: '一時停止', cont: '歩き続ける', restart: '最初から', optSound: 'サウンド', optVoice: 'ナレーション音声', optHaptic: '振動', optBig: '大きな文字', optQuality: '画質', optFull: '全画面',
+  on: 'オン', off: 'オフ', qauto: '自動', qhigh: '高', qlow: '低', open: '開く', lost: '画面の接続が切れました。', reload: '再読み込み',
+  cardMine: 'わたしのエリコ', cardCore: 'それでもわたしたちを愛し、善い道へ導かれる神', cardWho: '光林教会 青年宣教局 ダレットチーム × 美術人宣教会',
+  fears: [['不安', '思い煩いの多い日にも、共に歩んでくださる方がいます。', 'ヨシュア記 1:9'], ['孤独', 'ひとりで回る道ではありませんでした。初めから共におられました。', 'イザヤ書 41:10'], ['失敗', '崩れた場所は終わりではなく、花が咲く場所です。', '哀歌 3:22–23'], ['明日', '見えない明日も、善い道の上に置かれています。', 'エレミヤ書 29:11']],
+  npc: {
+    march_priest_1: '黙って歩いても大丈夫です。契約の箱が先を行っていますから。', march_priest_2: '角笛はまだです。今日はただ、共に歩く日です。',
+    march_woman_1: 'わたしも最初は怖かった。一緒に歩くと足が軽くなります。', march_woman_2: '城壁ばかり見ないで、隣を歩く人たちも見てください。',
+    march_elder_1: '荒野を四十年歩いたのじゃ。七日など、すぐじゃよ。', march_elder_2: '約束は遅く思えても、遅れることはないのじゃ。',
+    gate_priest_1: '角笛を手に取る時です。力いっぱい吹いてください。', gate_woman_1: '大きく息を吸って。わたしたちも一緒に叫びます。', gate_elder_1: '七日歩いてきたその足なら、十分じゃ。',
+    fallen_priest_1: '見ましたか？わたしたちが崩したのではありません。', fallen_woman_1: 'あんなに高かった壁が、本当に崩れました！', fallen_elder_1: '長く生きていると、こんな日も来るものじゃ。',
+    ruins_priest_1: '石をひとつ残してください。今日を忘れないように。', ruins_woman_1: '瓦礫の間に花が咲きました。わたしたちの物語みたい。', ruins_elder_1: '来た道を振り返ってごらん。ひとりではなかったじゃろう？',
+    again_priest_1: '町の外でも、あの方は共に歩まれます。', again_woman_1: '明日も怖いかもしれない。でも今日のように歩けばいいの。', again_elder_1: 'さあ、行こう。日の昇る方へ。',
+    hello_priest_1: '平安がありますように。光に従えば大丈夫です。', hello_woman_1: 'お会いできてうれしい。ゆっくり、一緒に行きましょう。', hello_elder_1: 'ほほう、若いの。いい歩きっぷりじゃ。',
+    hello_self_1: 'ここがエリコか。息を整えて、一歩ずつ。', hello_self_2: '怖いけれど……光が指す方へ行ってみよう。',
+    march_self_1: '今日も黙って歩く。それでも心は祈っている。', march_self_2: 'あの壁は本当に崩れるのだろうか。主よ、信仰を増してください。',
+    gate_self_1: '手は震えているけれど、この角笛を掲げます。', gate_self_2: '七周回りました。今こそ叫ぶ時です。',
+    fallen_self_1: '本当に……崩れた。わたしの力ではなかった。', fallen_self_2: 'あれほど高かった恐れが、ちりになった。',
+    ruins_self_1: 'この石に、今日を刻んでおきたい。', ruins_self_2: '振り返れば、一度もひとりで歩いたことはなかった。',
+    again_self_1: '明日のエリコの前でも、今日のように歩きます。', again_self_2: 'それでも、愛してくださるから。もう一度歩き出します。',
+  },
+},
+vi: {
+  title: 'Dù vậy,<br />vì Ngài yêu thương', titleCard: ['Dù vậy,', 'vì Ngài yêu thương'],
+  lead: 'Hãy trở thành người hành hương đứng trước Giê-ri-cô và bước qua sáu cảnh. Đối diện nỗi sợ, cứ bước đi, và thổi kèn sừng.',
+  verse0: 'Đức Giê-hô-va phán cùng Giô-suê rằng: Kìa, ta đã phó vào tay ngươi\nthành Giê-ri-cô, vua, và những người mạnh dạn của nó.', ref0: 'Giô-suê 6:2 · Bản Truyền Thống 1926',
+  verse1: 'Ta há không có phán dặn ngươi sao? Hãy vững lòng bền chí,\nchớ run sợ, chớ kinh khủng;\nvì Giê-hô-va Đức Chúa Trời ngươi vẫn ở cùng ngươi trong mọi nơi ngươi đi.', ref1: 'Giô-suê 1:9 · Bản Truyền Thống 1926',
+  tips: ['Đeo tai nghe để nghe sâu hơn', 'Nút Tự động giúp bạn đi chỉ với một tay', 'Chạm vào ánh sáng ở xa để đến ngay', 'Đi hết hành trình mất khoảng 6 phút'],
+  easy: 'Đi nhẹ nhàng', easySub: 'Tự động đi theo con đường', manual: 'Tự đi', manualSub: 'Dùng ngón tay chọn hướng', resume: 'Đi tiếp',
+  skip: 'Chạm để bỏ qua', hintTouch: 'Kéo bên trái để đi · kéo bên phải để nhìn', hintKeys: 'WASD đi · Shift chạy · Space nhảy · kéo để nhìn',
+  npcName: { priest: 'Thầy tế lễ', woman: 'Người phụ nữ', elder: 'Cụ già', self: 'Tôi' }, npcHint: 'Chạm vào người cùng đi hoặc chính bạn để nghe họ nói.', jump: 'Nhảy',
+  hintEasyTouch: 'Kéo màn hình để nhìn quanh', hintEasyKeys: 'Đang tự đi · kéo để nhìn · F để dừng',
+  turn: 'Lối này', close: 'Đóng', optView: 'Góc nhìn', v3: 'Ngôi thứ ba', v1: 'Ngôi thứ nhất', auto: 'Tự động', warp: 'Đến ánh sáng', hintWarp: 'Chạm vào ánh sáng để đến ngay',
+  stages: [['Băng qua', 'Sông Giô-đanh đã ngừng chảy, hãy đi qua lòng sông khô'], ['Đối diện', 'Đi đến cột ánh sáng và đối diện thành Giê-ri-cô'], ['Tiến bước', 'Theo ánh sáng, đi quanh thành'], ['Sụp đổ', 'Chạm vào kèn sừng trên màn hình để thổi'], ['Nhìn lại', 'Đi đến đống đá giữa thành đã sụp đổ'], ['Lại tiến bước', 'Hướng về phía mặt trời mọc, hãy bước đi lần nữa']],
+  goal4k: 'Chạm vào kèn sừng hoặc nhấn Space để thổi',
+  lines: {
+    intro: 'Bạn đứng trước dòng sông.\nHãy bước một bước lên con đường nơi nước rẽ ra.', crossed: 'Bạn đã băng qua.\nChỉ cần bước vào, bạn đã một lần chiến thắng nỗi sợ.',
+    face: 'Một thành cao và kiên cố chắn lối.\nĐừng tránh né, hãy đến gần và đối diện.', choose: 'Giê-ri-cô trước mặt bạn là gì?',
+    march: 'Bạn không cần cố gắng phá đổ nó.\nHãy theo ánh sáng, chỉ cần đi quanh thành.',
+    d1: 'Ngày thứ nhất.\nChẳng có gì xảy ra.', d2: 'Ngày thứ hai.\nDù vậy, vẫn bước đi.', d3: 'Ngày thứ ba.\nThành vẫn cao như cũ.', d4: 'Ngày thứ tư.\nNhìn lại, đó không phải con đường đi một mình.',
+    d5: 'Ngày thứ năm.\nDù trong im lặng, lời hứa vẫn còn đó.', d6: 'Ngày thứ sáu.\nHôm nay, một bước là đủ.', d7: 'Ngày thứ bảy.\nGiờ là lúc cầm lấy kèn sừng.',
+    fallen1: 'Giê-ri-cô đã sụp đổ.', fallen2: 'Thành từng là chính nỗi sợ.\nGiữa đống đổ nát ấy, hoa đã nở.',
+    reflect: 'Hãy đi vào giữa thành đã đổ,\nvà nhìn lại con đường đã qua.', cairn: 'Tại nơi này, hãy để lại tấm lòng hôm nay\nbằng một hòn đá.',
+    again: 'Giờ là lúc trở lại đời sống thường ngày.\nHãy tiến về phía mặt trời mọc.', ending: 'Đối diện nỗi sợ không phải là kết thúc.\nTrong đời thường, vẫn có Đấng đồng hành cùng bạn.',
+    gauto: 'Bạn tự động đi theo con đường.\nKéo màn hình để nhìn quanh.', guide: 'Hãy theo những mũi tên vàng trên mặt đất\nđến cột ánh sáng.',
+    lost: 'Nếu khó tìm đường,\nhãy chạm nút Tự động bên dưới.', blow: 'Chạm vào kèn sừng trên màn hình và thổi thật mạnh.',
+  },
+  dayNames: ['Ngày 1', 'Ngày 2', 'Ngày 3', 'Ngày 4', 'Ngày 5', 'Ngày 6', 'Ngày 7'],
+  chooseH: 'Giê-ri-cô trước mặt bạn là gì?', chooseP: 'Hãy chọn bức tường bạn thấy cao nhất lúc này. Nó sẽ được khắc trên cổng thành.',
+  blow: 'Thổi kèn', writeH: 'Để lại một hòn đá', writeP: 'Viết một dòng về cảm xúc của bạn trước Giê-ri-cô của mình. Chỉ lưu trên thiết bị này.', notePh: 'VD: Tôi đã sợ, nhưng vẫn bước một bước.',
+  skipWrite: 'Đặt trong im lặng', keep: 'Đặt hòn đá', save: 'Lưu thẻ', roam: 'Lại tiến bước', again: 'Thẻ thông điệp', replay: 'Bắt đầu lại',
+  pauseH: 'Tạm dừng', cont: 'Tiếp tục đi', restart: 'Bắt đầu lại', optSound: 'Âm thanh', optVoice: 'Giọng dẫn truyện', optHaptic: 'Rung', optBig: 'Chữ lớn', optQuality: 'Chất lượng', optFull: 'Toàn màn hình',
+  on: 'Bật', off: 'Tắt', qauto: 'Tự động', qhigh: 'Cao', qlow: 'Thấp', open: 'Mở', lost: 'Mất kết nối màn hình.', reload: 'Tải lại',
+  cardMine: 'Giê-ri-cô của tôi', cardCore: 'Đức Chúa Trời vẫn yêu thương và dẫn chúng ta trên con đường tốt lành', cardWho: 'Nhóm Dalet, Ban Thanh niên Hội thánh Gwanglim × Hội Truyền giáo Nghệ sĩ',
+  fears: [['Lo âu', 'Ngay cả trong những ngày lo lắng, vẫn có Đấng đồng hành.', 'Giô-suê 1:9'], ['Cô đơn', 'Đó chưa bao giờ là con đường đi một mình. Ngài đã ở cùng từ đầu.', 'Ê-sai 41:10'], ['Thất bại', 'Nơi sụp đổ không phải là kết thúc, mà là nơi hoa nở.', 'Ca-thương 3:22–23'], ['Ngày mai', 'Ngày mai chưa thấy cũng nằm trên con đường tốt lành.', 'Giê-rê-mi 29:11']],
+  npc: {
+    march_priest_1: 'Im lặng mà đi cũng được. Hòm giao ước đang đi trước.', march_priest_2: 'Chưa đến lúc thổi kèn. Hôm nay chỉ cùng nhau bước đi.',
+    march_woman_1: 'Lúc đầu tôi cũng sợ. Đi cùng nhau, bước chân nhẹ hơn.', march_woman_2: 'Đừng chỉ nhìn tường thành, hãy nhìn những người đi bên cạnh.',
+    march_elder_1: 'Ta đã đi bốn mươi năm trong đồng vắng. Bảy ngày qua nhanh thôi.', march_elder_2: 'Lời hứa có vẻ chậm, nhưng chẳng bao giờ trễ.',
+    gate_priest_1: 'Giờ là lúc cầm kèn lên. Hãy thổi hết sức.', gate_woman_1: 'Hít một hơi thật sâu. Chúng tôi cũng sẽ cùng reo hò.', gate_elder_1: 'Đôi chân đã đi bảy ngày, thế là đủ rồi.',
+    fallen_priest_1: 'Thấy chưa? Không phải chúng ta đã đánh đổ nó.', fallen_woman_1: 'Bức tường cao như thế, thật sự đã đổ rồi!', fallen_elder_1: 'Sống lâu, rồi cũng gặp được ngày như thế này.',
+    ruins_priest_1: 'Hãy để lại một hòn đá, để nhớ ngày hôm nay.', ruins_woman_1: 'Hoa nở giữa đống đổ nát, giống như câu chuyện của chúng ta.', ruins_elder_1: 'Hãy nhìn lại con đường đã qua. Không phải một mình, đúng không?',
+    again_priest_1: 'Ngoài thành, Ngài vẫn đồng hành cùng chúng ta.', again_woman_1: 'Ngày mai có thể vẫn sợ. Nhưng cứ bước như hôm nay.', again_elder_1: 'Nào, đi thôi. Về phía mặt trời mọc.',
+    hello_priest_1: 'Bình an cho bạn. Cứ theo ánh sáng là được.', hello_woman_1: 'Rất vui được gặp bạn. Từ từ, cùng đi nhé.', hello_elder_1: 'Hà hà, người trẻ. Bước đi khá lắm.',
+    hello_self_1: 'Đây là Giê-ri-cô. Thở chậm lại, từng bước một.', hello_self_2: 'Tôi sợ… nhưng hãy đi theo hướng ánh sáng chỉ.',
+    march_self_1: 'Hôm nay lại lặng lẽ bước đi. Nhưng lòng tôi đang cầu nguyện.', march_self_2: 'Bức tường kia thật sự sẽ đổ sao? Chúa ơi, thêm đức tin cho con.',
+    gate_self_1: 'Tay tôi run, nhưng tôi vẫn nâng chiếc kèn này.', gate_self_2: 'Đã đi bảy vòng. Giờ là lúc reo lên.',
+    fallen_self_1: 'Thật sự… đã đổ. Không phải nhờ sức của tôi.', fallen_self_2: 'Nỗi sợ cao ngất ấy đã thành bụi đất.',
+    ruins_self_1: 'Tôi muốn khắc ngày hôm nay lên hòn đá này.', ruins_self_2: 'Nhìn lại, tôi chưa bao giờ bước đi một mình.',
+    again_self_1: 'Trước Giê-ri-cô của ngày mai, con cũng sẽ bước như hôm nay.', again_self_2: 'Dù vậy, vì Ngài yêu thương. Con lại bước đi.',
+  },
+},
+tl: {
+  title: 'Gayunpaman,<br />dahil Siya ay umiibig', titleCard: ['Gayunpaman,', 'dahil Siya ay umiibig'],
+  lead: 'Maging isang manlalakbay sa harap ng Jerico at lakarin ang anim na tagpo. Harapin ang takot, lumakad lamang, at hipan ang tambuli.',
+  verse0: 'At sinabi ng Panginoon kay Josue, Tingnan mo, aking ibinigay sa iyong kamay ang Jerico,\nat ang hari niyaon, at ang mga makapangyarihang lalaking matapang.', ref0: 'Josue 6:2 · Ang Biblia 1905',
+  verse1: 'Hindi ba kita inutusan? Ikaw ay magpakalakas at magpakatapang na mabuti;\nhuwag kang matakot, o manglupaypay man:\nsapagka’t ang Panginoon mong Dios ay sumasaiyo saan ka man pumaroon.', ref1: 'Josue 1:9 · Ang Biblia 1905',
+  tips: ['Mas malalim ang tunog kung may earphones', 'Sa Auto, makalalakad ka gamit ang isang kamay', 'Pindutin ang malayong liwanag para agad makarating', 'Mga 6 na minuto ang buong paglalakad'],
+  easy: 'Madaling lakad', easySub: 'Kusang sinusundan ang daan', manual: 'Sariling lakad', manualSub: 'Daliri ang magtuturo ng direksiyon', resume: 'Ituloy ang lakad',
+  skip: 'Pindutin para laktawan', hintTouch: 'Hilahin sa kaliwa para lumakad · sa kanan para tumingin', hintKeys: 'WASD lakad · Shift takbo · Space talon · hilahin para tumingin',
+  npcName: { priest: 'Saserdote', woman: 'Babaeng kasama', elder: 'Matanda', self: 'Ako' }, npcHint: 'Pindutin ang kasama o ang sarili para marinig sila.', jump: 'Talon',
+  hintEasyTouch: 'Hilahin ang screen para tumingin', hintEasyKeys: 'Kusang naglalakad · hilahin para tumingin · F para huminto',
+  turn: 'Dito', close: 'Isara', optView: 'Tanaw', v3: 'Ikatlong panauhan', v1: 'Unang panauhan', auto: 'Auto', warp: 'Sa liwanag', hintWarp: 'Pindutin ang liwanag para agad pumunta',
+  stages: [['Tumawid', 'Tumigil ang Ilog Jordan. Lakarin ang tuyong ilog'], ['Harapin', 'Lumakad sa liwanag at harapin ang lungsod ng Jerico'], ['Sumulong', 'Sundan ang liwanag paikot sa lungsod'], ['Gumuho', 'Pindutin ang tambuli sa screen para hipan'], ['Lumingon', 'Lumakad sa bunton ng bato sa gitna ng gumuhong lungsod'], ['Muling sumulong', 'Patungo sa sikat ng araw, lumakad muli']],
+  goal4k: 'Pindutin ang tambuli o ang Space para hipan',
+  lines: {
+    intro: 'Nakatayo ka sa harap ng ilog.\nHumakbang sa daang nahawi ng tubig.', crossed: 'Nakatawid ka.\nSa paghakbang pa lamang, napagtagumpayan mo na ang takot.',
+    face: 'Isang mataas at matibay na lungsod ang humaharang.\nHuwag umiwas; lumapit at harapin ito.', choose: 'Ano ang Jerico sa harap mo?',
+    march: 'Hindi mo kailangang pilitin itong gibain.\nSundan ang liwanag at lumakad lamang paikot sa lungsod.',
+    d1: 'Unang araw.\nWalang nangyari.', d2: 'Ikalawang araw.\nGayunpaman, lumakad ka.', d3: 'Ikatlong araw.\nMataas pa rin ang lungsod.', d4: 'Ikaapat na araw.\nSa paglingon, hindi pala ito daang nilakad nang mag-isa.',
+    d5: 'Ikalimang araw.\nKahit sa katahimikan, nananatili ang pangako.', d6: 'Ikaanim na araw.\nNgayon din, sapat na ang isang hakbang.', d7: 'Ikapitong araw.\nOras na para itaas ang tambuli.',
+    fallen1: 'Gumuho ang Jerico.', fallen2: 'Ang lungsod na mismong takot.\nSa pagitan ng mga guho, namumukadkad ang mga bulaklak.',
+    reflect: 'Lumakad sa gitna ng gumuhong lungsod\nat lingunin ang daang tinahak.', cairn: 'Dito, iwan ang laman ng iyong puso ngayon\nbilang isang bato.',
+    again: 'Oras na para bumalik sa araw-araw na buhay.\nSumulong patungo sa sikat ng araw.', ending: 'Hindi katapusan ang pagharap sa takot.\nSa araw-araw na buhay, may Kasama kang lumalakad.',
+    gauto: 'Kusang sinusundan ang daan.\nHilahin ang screen para tumingin sa paligid.', guide: 'Sundan ang gintong mga palaso sa lupa\npatungo sa haligi ng liwanag.',
+    lost: 'Kung mahirap hanapin ang daan,\npindutin ang Auto sa ibaba.', blow: 'Pindutin ang tambuli sa screen at hipan nang buong lakas.',
+  },
+  dayNames: ['Araw 1', 'Araw 2', 'Araw 3', 'Araw 4', 'Araw 5', 'Araw 6', 'Araw 7'],
+  chooseH: 'Ano ang Jerico sa harap mo?', chooseP: 'Piliin ang pader na pinakamataas sa pakiramdam mo ngayon. Iuukit ito sa itaas ng pintuang-bayan.',
+  blow: 'Hipan ang tambuli', writeH: 'Mag-iwan ng bato', writeP: 'Sumulat ng isang linya tungkol sa naramdaman mo sa harap ng iyong Jerico. Sa device na ito lamang ito mananatili.', notePh: 'hal. Natakot ako, pero humakbang pa rin.',
+  skipWrite: 'Ilagay nang tahimik', keep: 'Ilagay ang bato', save: 'I-save ang card', roam: 'Muling sumulong', again: 'Message card', replay: 'Magsimula muli',
+  pauseH: 'Nakahinto', cont: 'Ituloy ang lakad', restart: 'Magsimula muli', optSound: 'Tunog', optVoice: 'Boses ng tagapagsalaysay', optHaptic: 'Panginginig', optBig: 'Malaking titik', optQuality: 'Kalidad', optFull: 'Buong screen',
+  on: 'On', off: 'Off', qauto: 'Auto', qhigh: 'Mataas', qlow: 'Mababa', open: 'Buksan', lost: 'Naputol ang koneksiyon ng screen.', reload: 'I-reload',
+  cardMine: 'Ang aking Jerico', cardCore: 'Ang Diyos na patuloy na umiibig sa atin at umaakay sa mabuting daan', cardWho: 'Dalet Team, Young Adults ng Gwanglim Church × Christian Artists Mission',
+  fears: [['Pagkabalisa', 'Kahit sa mga araw ng pag-aalala, may Kasama kang lumalakad.', 'Josue 1:9'], ['Pag-iisa', 'Hindi ito kailanman daang nilakad nang mag-isa. Kasama Siya mula sa simula.', 'Isaias 41:10'], ['Kabiguan', 'Ang lugar ng pagguho ay hindi wakas, kundi lugar kung saan namumukadkad ang bulaklak.', 'Panaghoy 3:22–23'], ['Bukas', 'Pati ang bukas na di pa nakikita ay nasa mabuting daan.', 'Jeremias 29:11']],
+  npc: {
+    march_priest_1: 'Ayos lang lumakad nang tahimik. Nauuna sa atin ang kaban.', march_priest_2: 'Hindi pa oras ng tambuli. Ngayon, sabay lang tayong lalakad.',
+    march_woman_1: 'Natakot din ako noong una. Kapag sabay-sabay, gumagaan ang paa.', march_woman_2: 'Huwag lang pader ang tingnan. Tingnan din ang mga kasabay mo.',
+    march_elder_1: 'Apatnapung taon akong lumakad sa ilang. Mabilis lang ang pitong araw.', march_elder_2: 'Mukhang mabagal ang pangako, pero hindi ito nahuhuli.',
+    gate_priest_1: 'Oras na para itaas ang tambuli. Hipan mo nang buong lakas.', gate_woman_1: 'Huminga nang malalim. Sisigaw rin kami kasama mo.', gate_elder_1: 'Sapat na ang mga paang lumakad nang pitong araw.',
+    fallen_priest_1: 'Nakita mo ba? Hindi tayo ang nagpabagsak nito.', fallen_woman_1: 'Ang pader na kay taas, talagang gumuho!', fallen_elder_1: 'Kapag matagal kang nabuhay, darating din ang ganitong araw.',
+    ruins_priest_1: 'Mag-iwan ka ng isang bato, para maalala ang araw na ito.', ruins_woman_1: 'May bulaklak sa pagitan ng mga guho. Parang kuwento natin.', ruins_elder_1: 'Lingunin ang daang nilakad. Hindi ka nag-iisa, hindi ba?',
+    again_priest_1: 'Kahit sa labas ng lungsod, kasama natin Siya.', again_woman_1: 'Baka matakot pa rin bukas. Pero lumakad lang tulad ngayon.', again_elder_1: 'Halika, tayo na. Patungo sa sikat ng araw.',
+    hello_priest_1: 'Kapayapaan sa iyo. Sundan lang ang liwanag.', hello_woman_1: 'Masaya akong makita ka. Dahan-dahan, sabay tayo.', hello_elder_1: 'Hehe, binata. Ang ganda ng lakad mo.',
+    hello_self_1: 'Ito pala ang Jerico. Huminga muna, isa-isang hakbang.', hello_self_2: 'Natatakot ako… pero pupunta ako kung saan tumuturo ang liwanag.',
+    march_self_1: 'Tahimik na naman akong lumalakad. Pero nananalangin ang puso ko.', march_self_2: 'Guguho kaya talaga ang pader na iyon? Panginoon, dagdagan Mo ang aking pananampalataya.',
+    gate_self_1: 'Nanginginig ang kamay ko, pero itinataas ko ang tambuling ito.', gate_self_2: 'Pitong ikot na. Oras na para sumigaw.',
+    fallen_self_1: 'Talagang… gumuho. Hindi dahil sa lakas ko.', fallen_self_2: 'Ang napakataas na takot ay naging alabok.',
+    ruins_self_1: 'Gusto kong iukit ang araw na ito sa batong ito.', ruins_self_2: 'Sa paglingon, hindi ako kailanman lumakad nang mag-isa.',
+    again_self_1: 'Sa harap ng Jerico ng bukas, lalakad din ako tulad ngayon.', again_self_2: 'Gayunpaman, dahil Ikaw ay umiibig. Lalakad akong muli.',
+  },
+},
+my: {
+  title: 'သို့သော်လည်း၊<br />ချစ်တော်မူသောကြောင့်', titleCard: ['သို့သော်လည်း၊', 'ချစ်တော်မူသောကြောင့်'],
+  lead: 'ယေရိခေါမြို့ရှေ့တွင် ရပ်နေသော ခရီးသည်တစ်ဦး ဖြစ်လာပြီး မြင်ကွင်းခြောက်ခုကို လျှောက်သွားပါ။ ကြောက်ရွံ့မှုကို ရင်ဆိုင်ပြီး လျှောက်သွားကာ ဦးချိုတံပိုးကို မှုတ်ပါ။',
+  verse0: 'ထာဝရဘုရားက ယောရှုအား မိန့်တော်မူသည်မှာ၊ ကြည့်လော့၊ ယေရိခေါမြို့နှင့်\nထိုမြို့၏ ရှင်ဘုရင်၊ ခွန်အားကြီးသော စစ်သူရဲတို့ကို သင့်လက်သို့ ငါအပ်ပြီ။', ref0: 'ယောရှု ၆:၂',
+  verse1: 'ငါမှာထားသည်မဟုတ်လော။ အားယူ၍ ရဲရင့်ခြင်းရှိလော့။\nမကြောက်နှင့်၊ စိတ်မပျက်နှင့်။\nသင်သွားလေရာရာ၌ သင်၏ဘုရားသခင် ထာဝရဘုရားသည် သင်နှင့်အတူရှိတော်မူ၏။', ref1: 'ယောရှု ၁:၉',
+  tips: ['နားကြပ်တပ်လျှင် ပိုနက်ရှိုင်းစွာ ကြားရပါမည်', 'အလိုအလျောက် ခလုတ်ဖြင့် လက်တစ်ဖက်တည်းဖြင့် လျှောက်နိုင်သည်', 'အဝေးရှိ အလင်းကို နှိပ်လျှင် ချက်ချင်းရောက်နိုင်သည်', 'အဆုံးထိ လျှောက်ရန် ၆ မိနစ်ခန့် ကြာသည်'],
+  easy: 'အလွယ်တကူ လျှောက်ရန်', easySub: 'လမ်းအတိုင်း အလိုအလျောက် လျှောက်သည်', manual: 'ကိုယ်တိုင် လျှောက်ရန်', manualSub: 'လက်ချောင်းဖြင့် ဦးတည်ရာ ရွေးသည်', resume: 'ဆက်လျှောက်ရန်',
+  skip: 'ကျော်ရန် နှိပ်ပါ', hintTouch: 'ဘယ်ဘက်ဆွဲ၍ လျှောက် · ညာဘက်ဆွဲ၍ ကြည့်', hintKeys: 'WASD လျှောက် · Shift ပြေး · Space ခုန် · ဆွဲ၍ ကြည့်',
+  npcName: { priest: 'ယဇ်ပုရောဟိတ်', woman: 'အတူလျှောက်သော အမျိုးသမီး', elder: 'အဘိုးအို', self: 'ကျွန်ုပ်' }, npcHint: 'အတူလျှောက်သူ သို့မဟုတ် ကိုယ့်ကိုယ်ကို နှိပ်လျှင် စကားသံ ကြားရပါမည်။', jump: 'ခုန်',
+  hintEasyTouch: 'ပတ်ဝန်းကျင်ကြည့်ရန် ဆွဲပါ', hintEasyKeys: 'အလိုအလျောက် လျှောက်နေသည် · ဆွဲ၍ ကြည့် · F ဖြင့် ရပ်',
+  turn: 'ဤဘက်', close: 'ပိတ်ရန်', optView: 'မြင်ကွင်း', v3: 'တတိယပုဂ္ဂိုလ်', v1: 'ပထမပုဂ္ဂိုလ်', auto: 'အလိုအလျောက်', warp: 'အလင်းဆီ', hintWarp: 'အလင်းကို နှိပ်လျှင် ချက်ချင်း ရောက်သည်',
+  stages: [['ဖြတ်ကူး', 'ယော်ဒန်မြစ်ရေ ရပ်တန့်ပြီ၊ ခြောက်သွေ့သော မြစ်ကြမ်းပြင်ကို ဖြတ်လျှောက်ပါ'], ['ရင်ဆိုင်', 'အလင်းတိုင်ဆီ လျှောက်ပြီး ယေရိခေါမြို့ကို ရင်ဆိုင်ပါ'], ['ရှေ့သို့', 'အလင်းနောက်လိုက်၍ မြို့ပတ်လည် လျှောက်ပါ'], ['ပြိုကျ', 'မျက်နှာပြင်ပေါ်ရှိ ဦးချိုတံပိုးကို နှိပ်၍ မှုတ်ပါ'], ['နောက်ပြန်ကြည့်', 'ပြိုကျသောမြို့ အလယ်ရှိ ကျောက်ပုံဆီ လျှောက်ပါ'], ['တဖန် ရှေ့သို့', 'နေထွက်ရာဘက်သို့ တဖန် လျှောက်ထွက်ပါ']],
+  goal4k: 'ဦးချိုတံပိုးကို နှိပ်ပါ သို့မဟုတ် Space ကို နှိပ်၍ မှုတ်ပါ',
+  lines: {
+    intro: 'မြစ်ရှေ့တွင် ရပ်နေပါပြီ။\nရေကွဲသွားသော လမ်းပေါ်သို့ ခြေတစ်လှမ်း လှမ်းကြည့်ပါ။', crossed: 'ဖြတ်ကူးပြီးပါပြီ။\nဝင်ရောက်ရုံဖြင့် ကြောက်ရွံ့မှုကို တစ်ကြိမ် အနိုင်ယူပြီးပါပြီ။',
+    face: 'မြင့်မားခိုင်ခံ့သော မြို့က လမ်းကို ပိတ်ထားသည်။\nရှောင်မနေဘဲ နီးကပ်စွာသွား၍ ရင်ဆိုင်ပါ။', choose: 'သင့်ရှေ့ရှိ ယေရိခေါသည် အဘယ်နည်း။',
+    march: 'ဖြိုချရန် ကြိုးစားစရာ မလိုပါ။\nအလင်းနောက်လိုက်၍ မြို့ပတ်လည်ကို လျှောက်ရုံသာ။',
+    d1: 'ပထမနေ့။\nဘာမျှ မဖြစ်ခဲ့ပါ။', d2: 'ဒုတိယနေ့။\nသို့သော် လျှောက်ခဲ့သည်။', d3: 'တတိယနေ့။\nမြို့သည် မြင့်မားဆဲ။', d4: 'စတုတ္ထနေ့။\nနောက်ပြန်ကြည့်လျှင် တစ်ယောက်တည်း လျှောက်သောလမ်း မဟုတ်ခဲ့။',
+    d5: 'ပဉ္စမနေ့။\nတိတ်ဆိတ်မှုထဲတွင်ပင် ကတိတော်သည် တည်နေသည်။', d6: 'ဆဋ္ဌမနေ့။\nယနေ့လည်း ခြေတစ်လှမ်းဖြင့် လုံလောက်သည်။', d7: 'သတ္တမနေ့။\nယခု ဦးချိုတံပိုးကို မြှောက်ရမည့်အချိန်။',
+    fallen1: 'ယေရိခေါ ပြိုကျသွားပြီ။', fallen2: 'ကြောက်ရွံ့မှု ကိုယ်တိုင်ဖြစ်ခဲ့သော မြို့။\nထိုအပျက်အစီးကြားမှ ပန်းများ ပွင့်လာသည်။',
+    reflect: 'ပြိုကျသောမြို့ အလယ်သို့ လျှောက်သွားပြီး\nလာခဲ့သောလမ်းကို ပြန်ကြည့်ပါ။', cairn: 'ဤနေရာတွင် ယနေ့ စိတ်နှလုံးကို\nကျောက်တုံးတစ်လုံးအဖြစ် ထားခဲ့ပါ။',
+    again: 'ယခု နေ့စဉ်ဘဝသို့ ပြန်လျှောက်ရမည့်အချိန်။\nနေထွက်ရာဘက်သို့ ရှေ့ဆက်ပါ။', ending: 'ကြောက်ရွံ့မှုကို ရင်ဆိုင်ခြင်းသည် အဆုံးမဟုတ်ပါ။\nနေ့စဉ်ဘဝတွင်လည်း အတူလျှောက်သော အရှင်ရှိတော်မူသည်။',
+    gauto: 'လမ်းအတိုင်း အလိုအလျောက် လျှောက်နေသည်။\nမျက်နှာပြင်ကို ဆွဲ၍ ပတ်ဝန်းကျင်ကို ကြည့်နိုင်သည်။', guide: 'မြေပြင်ပေါ်ရှိ ရွှေရောင်မြားများနောက်လိုက်၍\nအလင်းတိုင်ဆီ လျှောက်ပါ။',
+    lost: 'လမ်းရှာရ ခက်လျှင်\nအောက်ရှိ အလိုအလျောက် ခလုတ်ကို နှိပ်ပါ။', blow: 'မျက်နှာပြင်ပေါ်ရှိ ဦးချိုတံပိုးကို နှိပ်၍ အားကုန် မှုတ်ပါ။',
+  },
+  dayNames: ['ပထမနေ့', 'ဒုတိယနေ့', 'တတိယနေ့', 'စတုတ္ထနေ့', 'ပဉ္စမနေ့', 'ဆဋ္ဌမနေ့', 'သတ္တမနေ့'],
+  chooseH: 'သင့်ရှေ့ရှိ ယေရိခေါသည် အဘယ်နည်း။', chooseP: 'ယခု အမြင့်ဆုံးဟု ခံစားရသော နံရံတစ်ခုကို ရွေးပါ။ မြို့တံခါးပေါ်တွင် ထွင်းထားပါမည်။',
+  blow: 'တံပိုးမှုတ်', writeH: 'ကျောက်တစ်လုံး ထားခဲ့ရန်', writeP: 'သင့်ယေရိခေါရှေ့တွင် ခံစားရသည်ကို တစ်ကြောင်း ရေးပါ။ ဤစက်ပေါ်တွင်သာ ကျန်ရှိမည်။', notePh: 'ဥပမာ - ကြောက်ခဲ့သော်လည်း ခြေတစ်လှမ်း လှမ်းခဲ့သည်။',
+  skipWrite: 'တိတ်ဆိတ်စွာ ထား', keep: 'ကျောက်ထား', save: 'ကတ်သိမ်း', roam: 'တဖန် ရှေ့သို့', again: 'သတင်းစကားကတ်', replay: 'အစမှ ပြန်စ',
+  pauseH: 'ခဏရပ်', cont: 'ဆက်လျှောက်', restart: 'အစမှ', optSound: 'အသံ', optVoice: 'ဇာတ်ကြောင်းပြော အသံ', optHaptic: 'တုန်ခါမှု', optBig: 'စာလုံးကြီး', optQuality: 'အရည်အသွေး', optFull: 'မျက်နှာပြင်အပြည့်',
+  on: 'ဖွင့်', off: 'ပိတ်', qauto: 'အလိုအလျောက်', qhigh: 'မြင့်', qlow: 'နိမ့်', open: 'ဖွင့်', lost: 'မျက်နှာပြင် ချိတ်ဆက်မှု ပြတ်သွားသည်။', reload: 'ပြန်ဖွင့်',
+  cardMine: 'ကျွန်ုပ်၏ ယေရိခေါ', cardCore: 'ကျွန်ုပ်တို့ကို ချစ်၍ ကောင်းသောလမ်းသို့ ပို့ဆောင်တော်မူသော ဘုရားသခင်', cardWho: 'ဂွမ်လင်းအသင်းတော် လူငယ် Dalet အဖွဲ့ × ခရစ်ယာန်အနုပညာရှင် သာသနာအဖွဲ့',
+  fears: [['စိုးရိမ်ပူပန်မှု', 'စိုးရိမ်ပူပန်သော နေ့ရက်များတွင်ပင် အတူလျှောက်သော အရှင်ရှိတော်မူသည်။', 'ယောရှု ၁:၉'], ['အထီးကျန်မှု', 'တစ်ယောက်တည်း လျှောက်သောလမ်း မဟုတ်ခဲ့ပါ။ အစကတည်းက အတူရှိခဲ့သည်။', 'ဟေရှာယ ၄၁:၁၀'], ['ရှုံးနိမ့်မှု', 'ပြိုကျသောနေရာသည် အဆုံးမဟုတ်ဘဲ ပန်းပွင့်ရာနေရာ ဖြစ်သည်။', 'ယေရမိ မြည်တမ်းစကား ၃:၂၂–၂၃'], ['မနက်ဖြန်', 'မမြင်ရသေးသော မနက်ဖြန်လည်း ကောင်းသောလမ်းပေါ်တွင် ရှိသည်။', 'ယေရမိ ၂၉:၁၁']],
+  npc: {
+    march_priest_1: 'တိတ်ဆိတ်စွာ လျှောက်လည်း ရပါသည်။ ပဋိညာဉ်သေတ္တာ ရှေ့ကသွားနေပါပြီ။', march_priest_2: 'တံပိုးမှုတ်ချိန် မရောက်သေးပါ။ ယနေ့ အတူလျှောက်ရုံသာ။',
+    march_woman_1: 'ကျွန်မလည်း အစက ကြောက်ခဲ့သည်။ အတူလျှောက်တော့ ခြေလှမ်း ပေါ့သွားသည်။', march_woman_2: 'မြို့ရိုးကိုသာ မကြည့်ပါနှင့်။ ဘေးမှ အတူလျှောက်သူများကိုလည်း ကြည့်ပါ။',
+    march_elder_1: 'တောကန္တာရတွင် အနှစ်လေးဆယ် လျှောက်ခဲ့သည်။ ခုနစ်ရက်ဆိုတာ ခဏလေးပါ။', march_elder_2: 'ကတိတော်သည် နှေးသည်ဟု ထင်ရသော်လည်း ဘယ်တော့မျှ နောက်မကျပါ။',
+    gate_priest_1: 'ယခု ဦးချိုတံပိုး မြှောက်ရမည့်အချိန်။ အားကုန် မှုတ်ပါ။', gate_woman_1: 'အသက်ကို ဝဝ ရှူပါ။ ကျွန်မတို့လည်း အတူ ကြွေးကြော်ပါမည်။', gate_elder_1: 'ခုနစ်ရက် လျှောက်ခဲ့သော ထိုခြေထောက်ဖြင့် လုံလောက်ပါပြီ။',
+    fallen_priest_1: 'မြင်ပါသလား။ ကျွန်ုပ်တို့ ဖြိုချခဲ့ခြင်း မဟုတ်ပါ။', fallen_woman_1: 'ထိုမျှမြင့်သော နံရံ တကယ် ပြိုကျသွားပြီ။', fallen_elder_1: 'ကြာကြာ အသက်ရှင်လျှင် ဤကဲ့သို့သော နေ့လည်း ရောက်လာသည်။',
+    ruins_priest_1: 'ယနေ့ကို အမှတ်ရရန် ကျောက်တစ်လုံး ထားခဲ့ပါ။', ruins_woman_1: 'အပျက်အစီးကြားမှ ပန်းပွင့်လာပြီ။ ကျွန်ုပ်တို့ ဇာတ်လမ်းနှင့် တူသည်။', ruins_elder_1: 'လာခဲ့သောလမ်းကို ပြန်ကြည့်ပါ။ တစ်ယောက်တည်း မဟုတ်ခဲ့ဘူးမဟုတ်လား။',
+    again_priest_1: 'မြို့အပြင်ဘက်တွင်လည်း ကိုယ်တော်သည် ကျွန်ုပ်တို့နှင့်အတူ လျှောက်တော်မူသည်။', again_woman_1: 'မနက်ဖြန်လည်း ကြောက်နိုင်သည်။ သို့သော် ယနေ့ကဲ့သို့ လျှောက်ရုံပါပဲ။', again_elder_1: 'လာ၊ သွားကြစို့။ နေထွက်ရာဘက်သို့။',
+    hello_priest_1: 'ငြိမ်သက်ခြင်း ရှိပါစေ။ အလင်းနောက်သာ လိုက်ပါ။', hello_woman_1: 'တွေ့ရတာ ဝမ်းသာပါသည်။ ဖြည်းဖြည်း အတူသွားကြစို့။', hello_elder_1: 'ဟဲဟဲ၊ လူငယ်။ လျှောက်ပုံ ကောင်းလှပါသည်။',
+    hello_self_1: 'ဒါ ယေရိခေါပဲ။ အသက်ရှူပြီး တစ်လှမ်းချင်း။', hello_self_2: 'ကြောက်ပေမဲ့… အလင်းညွှန်ရာဘက် သွားကြည့်မယ်။',
+    march_self_1: 'ယနေ့လည်း တိတ်ဆိတ်စွာ လျှောက်သည်။ သို့သော် စိတ်နှလုံးက ဆုတောင်းနေသည်။', march_self_2: 'ထိုနံရံ တကယ် ပြိုမှာလား။ သခင်၊ ယုံကြည်ခြင်းကို တိုးပွားစေတော်မူပါ။',
+    gate_self_1: 'လက်တုန်နေသော်လည်း ဤတံပိုးကို မြှောက်ပါသည်။', gate_self_2: 'ခုနစ်ပတ် ပတ်ပြီးပြီ။ ယခု ကြွေးကြော်ရမည့်အချိန်။',
+    fallen_self_1: 'တကယ်… ပြိုသွားပြီ။ ကျွန်ုပ်၏ အားကြောင့် မဟုတ်ခဲ့။', fallen_self_2: 'ထိုမျှမြင့်ခဲ့သော ကြောက်ရွံ့မှု မြေမှုန့် ဖြစ်သွားပြီ။',
+    ruins_self_1: 'ယနေ့ကို ဤကျောက်ပေါ်တွင် ထွင်းထားချင်သည်။', ruins_self_2: 'နောက်ပြန်ကြည့်လျှင် တစ်ခါမျှ တစ်ယောက်တည်း မလျှောက်ခဲ့ပါ။',
+    again_self_1: 'မနက်ဖြန်၏ ယေရိခေါရှေ့တွင်လည်း ယနေ့ကဲ့သို့ လျှောက်ပါမည်။', again_self_2: 'သို့သော်လည်း ချစ်တော်မူသောကြောင့်။ တဖန် လျှောက်သွားပါမည်။',
+  },
+},
+ln: {
+  title: 'Atako bongo,<br />mpo alingaka biso', titleCard: ['Atako bongo,', 'mpo alingaka biso'],
+  lead: 'Zala mobembo oyo atelemi liboso ya Yeriko mpe tambola na bisika motoba. Kutana na bobangi, tambola kaka, mpe beta kelelo.',
+  verse0: 'Yawe alobaki na Yosua: Tala, napesi Yeriko na maboko na yo,\nelongo na mokonzi na yango mpe basoda na yango ya makasi.', ref0: 'Yosua 6:2',
+  verse1: 'Napesaki yo mitindo te? Zala makasi mpe na mpiko;\nkobanga te, kolemba te,\nmpo Yawe Nzambe na yo azali elongo na yo epai nyonso okokende.', ref1: 'Yosua 1:9',
+  tips: ['Na écouteurs, okoyoka malamu koleka', 'Na Auto, okoki kotambola na loboko moko', 'Simba pole ya mosika mpo na kokoma kuna noki', 'Mobembo mobimba ezali pene na miniti 6'],
+  easy: 'Kotambola malembe', easySub: 'Elandi nzela yango moko', manual: 'Kotambola yo moko', manualSub: 'Mosapi na yo emonisi nzela', resume: 'Kokoba kotambola',
+  skip: 'Simba mpo na koleka', hintTouch: 'Benda na loboko ya mwasi mpo na kotambola · na ya mobali mpo na kotala', hintKeys: 'WASD kotambola · Shift kopota mbangu · Space kopumbwa · benda mpo na kotala',
+  npcName: { priest: 'Nganga-Nzambe', woman: 'Mwasi moninga', elder: 'Mobange', self: 'Ngai' }, npcHint: 'Simba moninga ya mobembo to yo moko mpo na koyoka bango.', jump: 'Kopumbwa',
+  hintEasyTouch: 'Benda mpo na kotala zingazinga', hintEasyKeys: 'Ezali kotambola yango moko · benda mpo na kotala · F mpo na kotelema',
+  turn: 'Awa', close: 'Kokanga', optView: 'Botali', v3: 'Moto ya misato', v1: 'Moto ya liboso', auto: 'Auto', warp: 'Na pole', hintWarp: 'Simba pole mpo na kokende kuna noki',
+  stages: [['Kokatisa', 'Ebale Yordani etelemi. Tambola na nse ya ebale oyo ekauki'], ['Kokutana', 'Tambola tii na likonzi ya pole mpe kutana na engumba Yeriko'], ['Kokende liboso', 'Landa pole, zinga engumba'], ['Kokweya', 'Simba kelelo na ekrani mpo na kobeta yango'], ['Kotala nsima', 'Tambola tii na liboke ya mabanga na kati ya engumba oyo ekweyi'], ['Lisusu, kokende liboso', 'Kende lisusu epai moi ebimaka']],
+  goal4k: 'Simba kelelo to finá Space mpo na kobeta yango',
+  lines: {
+    intro: 'Otelemi liboso ya ebale.\nTia litambe moko na nzela epai mai ekabwani.', crossed: 'Okatisi.\nKaka na kokota, olongi bobangi mbala moko.',
+    face: 'Engumba moko ya molai mpe ya makasi ekangi nzela.\nKokima te; pusana mpe kutana na yango.', choose: 'Yeriko oyo ezali liboso na yo ezali nini?',
+    march: 'Osengeli te kosala makasi mpo na kobuka yango.\nLanda pole, tambola kaka zingazinga ya engumba.',
+    d1: 'Mokolo ya liboso.\nEloko moko te esalemaki.', d2: 'Mokolo ya mibale.\nAtako bongo, otambolaki.', d3: 'Mokolo ya misato.\nEngumba ezali kaka molai.', d4: 'Mokolo ya minei.\nNa kotala nsima, ezalaki nzela ya kotambola yo moko te.',
+    d5: 'Mokolo ya mitano.\nAtako na kimya, elaka ezali kaka.', d6: 'Mokolo ya motoba.\nLelo lisusu, litambe moko ekoki.', d7: 'Mokolo ya nsambo.\nSikoyo, ntango ya kotombola kelelo.',
+    fallen1: 'Yeriko ekweyi.', fallen2: 'Engumba oyo ezalaki bobangi yango moko.\nKati na bitikala na yango, bafololo ebimi.',
+    reflect: 'Tambola na kati ya engumba oyo ekweyi,\nmpe tala nzela oyo outi.', cairn: 'Awa, tika makanisi ya motema na yo ya lelo\nlokola libanga moko.',
+    again: 'Sikoyo, ntango ya kozonga na bomoi ya mikolo nyonso.\nKende epai moi ebimaka.', ending: 'Kokutana na bobangi ezali nsuka te.\nNa bomoi ya mikolo nyonso, Moto moko atambolaka na yo.',
+    gauto: 'Ozali kotambola na nzela yango moko.\nBenda ekrani mpo na kotala zingazinga.', guide: 'Landa bilembo ya wolo na mabele\ntii na likonzi ya pole.',
+    lost: 'Soki nzela ezali pasi,\nsimba Auto na nse.', blow: 'Simba kelelo na ekrani mpe beta yango na makasi nyonso.',
+  },
+  dayNames: ['Mokolo 1', 'Mokolo 2', 'Mokolo 3', 'Mokolo 4', 'Mokolo 5', 'Mokolo 6', 'Mokolo 7'],
+  chooseH: 'Yeriko oyo ezali liboso na yo ezali nini?', chooseP: 'Pona efelo oyo omoni ete eleki molai sikoyo. Ekokomama likolo ya ekuke.',
+  blow: 'Beta kelelo', writeH: 'Kotika libanga', writeP: 'Koma molongo moko na oyo oyokaki liboso ya Yeriko na yo. Ekotikala kaka na esaleli oyo.', notePh: 'Ndakisa: Nabangaki, kasi natiaki kaka litambe.',
+  skipWrite: 'Tia na kimya', keep: 'Tia libanga', save: 'Bomba karte', roam: 'Kende liboso lisusu', again: 'Karte ya nsango', replay: 'Banda lisusu',
+  pauseH: 'Kotelema', cont: 'Kokoba kotambola', restart: 'Banda lisusu', optSound: 'Makelele', optVoice: 'Mongongo ya molobeli', optHaptic: 'Koningana', optBig: 'Makomi minene', optQuality: 'Bolamu', optFull: 'Ekrani mobimba',
+  on: 'Ya', off: 'Te', qauto: 'Auto', qhigh: 'Likolo', qlow: 'Nse', open: 'Fungola', lost: 'Boyokani ya ekrani ekatani.', reload: 'Zongisa',
+  cardMine: 'Yeriko na ngai', cardCore: 'Nzambe oyo alingaka biso kaka mpe atambwisaka biso na nzela ya malamu', cardWho: 'Ekipi Dalet ya bilenge, Lingomba Gwanglim × Misio ya Bayekoli ya Mayele',
+  fears: [['Mitungisi', 'Ata na mikolo ya mitungisi, Moto moko atambolaka na yo.', 'Yosua 1:9'], ['Bomoko', 'Ezalaki ata mokolo moko te nzela ya kotambola yo moko. Azalaki elongo na yo uta ebandeli.', 'Yisaya 41:10'], ['Kozanga kolonga', 'Esika oyo ekweyaki ezali nsuka te, kasi esika bafololo ebimaka.', 'Bileli 3:22–23'], ['Lobi', 'Ata lobi oyo emonani naino te ezali na nzela ya malamu.', 'Yilimia 29:11']],
+  npc: {
+    march_priest_1: 'Ezali malamu kotambola na kimya. Sanduku ya kondimana ezali liboso.', march_priest_2: 'Ntango ya kelelo ekoki naino te. Lelo totambola kaka elongo.',
+    march_woman_1: 'Ngai mpe nabangaki na ebandeli. Na kotambola elongo, makolo ekomi pepele.', march_woman_2: 'Tala kaka efelo te. Tala mpe bato oyo bazali kotambola pembeni na yo.',
+    march_elder_1: 'Natambolaki mibu ntuku minei na esobe. Mikolo nsambo ekoleka noki.', march_elder_2: 'Elaka ekoki komonana malembe, kasi ekoumelaka te.',
+    gate_priest_1: 'Sikoyo ntango ya kotombola kelelo. Beta na makasi nyonso.', gate_woman_1: 'Pema makasi. Biso mpe tokoganga elongo na yo.', gate_elder_1: 'Makolo oyo etambolaki mikolo nsambo ekoki.',
+    fallen_priest_1: 'Omoni? Ezali biso te tobukaki yango.', fallen_woman_1: 'Efelo oyo ya molai boye, ekweyi solo!', fallen_elder_1: 'Soki ozali na bomoi mibu ebele, mokolo lokola oyo ekoya.',
+    ruins_priest_1: 'Tika libanga moko, mpo okanisa lelo.', ruins_woman_1: 'Bafololo ebimi na kati ya bitikala. Lokola lisolo na biso.', ruins_elder_1: 'Tala nzela oyo outi. Ozalaki yo moko te, boye te?',
+    again_priest_1: 'Ata libanda ya engumba, Ye atambolaka elongo na biso.', again_woman_1: 'Lobi ekoki mpe kobangisa. Kasi tambola kaka lokola lelo.', again_elder_1: 'Yaka, tokende. Epai moi ebimaka.',
+    hello_priest_1: 'Kimya ezala na yo. Landa kaka pole.', hello_woman_1: 'Nasepeli komona yo. Malembe, tokende elongo.', hello_elder_1: 'Hehe, elenge. Otambolaka malamu mingi.',
+    hello_self_1: 'Oyo nde Yeriko. Pema, litambe na litambe.', hello_self_2: 'Nabangi… kasi tika nakende epai pole ezali kolakisa.',
+    march_self_1: 'Lelo lisusu natamboli na kimya. Kasi motema na ngai ezali kobondela.', march_self_2: 'Efelo wana ekokweya solo? Nkolo, bakisa kondima na ngai.',
+    gate_self_1: 'Maboko na ngai ezali koningana, kasi natomboli kelelo oyo.', gate_self_2: 'Tozingi mbala nsambo. Sikoyo ntango ya koganga.',
+    fallen_self_1: 'Ekweyi… solo. Ezalaki makasi na ngai te.', fallen_self_2: 'Bobangi oyo ezalaki molai boye ekomi putulu.',
+    ruins_self_1: 'Nalingi kokoma lelo na libanga oyo.', ruins_self_2: 'Na kotala nsima, natambolaki ata mbala moko te ngai moko.',
+    again_self_1: 'Liboso ya Yeriko ya lobi mpe, nakotambola lokola lelo.', again_self_2: 'Atako bongo, mpo olingaka ngai. Nakotambola lisusu.',
+  },
+},
+fr: {
+  title: 'Et pourtant,<br />parce qu’Il aime', titleCard: ['Et pourtant,', 'parce qu’Il aime'],
+  lead: 'Devenez un pèlerin devant Jéricho et traversez six scènes. Affrontez votre peur, marchez simplement, et sonnez du shofar.',
+  verse0: 'L’Éternel dit à Josué: Vois, je livre entre tes mains Jéricho\net son roi, ses vaillants soldats.', ref0: 'Josué 6:2 · Louis Segond 1910',
+  verse1: 'Ne t’ai-je pas donné cet ordre: Fortifie-toi et prends courage?\nNe t’effraie point et ne t’épouvante point,\ncar l’Éternel, ton Dieu, est avec toi dans tout ce que tu entreprendras.', ref1: 'Josué 1:9 · Louis Segond 1910',
+  tips: ['Avec des écouteurs, c’est plus profond', 'Le mode Auto permet de marcher d’une main', 'Touchez une lumière lointaine pour y aller aussitôt', 'Le parcours complet dure environ 6 minutes'],
+  easy: 'Marcher en douceur', easySub: 'Suit le chemin pour vous', manual: 'Marcher soi-même', manualSub: 'Votre doigt choisit la direction', resume: 'Reprendre la marche',
+  skip: 'Touchez pour passer', hintTouch: 'Glissez à gauche pour marcher · à droite pour regarder', hintKeys: 'WASD marcher · Maj courir · Espace sauter · glisser pour regarder',
+  npcName: { priest: 'Prêtre', woman: 'Compagne de route', elder: 'Ancien', self: 'Moi' }, npcHint: 'Touchez un compagnon, ou vous-même, pour l’entendre.', jump: 'Sauter',
+  hintEasyTouch: 'Glissez pour regarder autour', hintEasyKeys: 'Marche automatique · glisser pour regarder · F pour arrêter',
+  turn: 'Par ici', close: 'Fermer', optView: 'Vue', v3: '3e personne', v1: '1re personne', auto: 'Auto', warp: 'Vers la lumière', hintWarp: 'Touchez la lumière pour y aller',
+  stages: [['Traverser', 'Le Jourdain s’est arrêté. Traversez le lit asséché'], ['Faire face', 'Marchez jusqu’à la lumière et faites face à Jéricho'], ['Avancer', 'Suivez la lumière autour de la ville'], ['Tomber', 'Touchez le shofar à l’écran pour en sonner'], ['Regarder en arrière', 'Marchez jusqu’au tas de pierres au cœur de la ville tombée'], ['Avancer de nouveau', 'Repartez vers le soleil levant']],
+  goal4k: 'Touchez le shofar ou appuyez sur Espace pour en sonner',
+  lines: {
+    intro: 'Vous voici devant le fleuve.\nFaites un pas sur le chemin où l’eau s’est ouverte.', crossed: 'Vous avez traversé.\nRien qu’en avançant, vous avez déjà vaincu la peur une fois.',
+    face: 'Une ville haute et forte barre la route.\nNe l’évitez pas ; approchez et faites-lui face.', choose: 'Quel est le Jéricho devant vous ?',
+    march: 'Vous n’avez pas à la faire tomber.\nSuivez la lumière, et marchez simplement autour de la ville.',
+    d1: 'Premier jour.\nRien ne s’est passé.', d2: 'Deuxième jour.\nEt pourtant, vous avez marché.', d3: 'Troisième jour.\nLa ville est toujours aussi haute.', d4: 'Quatrième jour.\nEn regardant en arrière, vous ne marchiez pas seul.',
+    d5: 'Cinquième jour.\nMême dans le silence, la promesse demeure.', d6: 'Sixième jour.\nAujourd’hui encore, un pas suffit.', d7: 'Septième jour.\nIl est temps de lever le shofar.',
+    fallen1: 'Jéricho est tombée.', fallen2: 'La ville qui était la peur elle-même.\nParmi ses ruines, des fleurs éclosent.',
+    reflect: 'Marchez jusqu’au cœur de la ville tombée,\net regardez le chemin parcouru.', cairn: 'Ici, laissez ce qui est dans votre cœur aujourd’hui\nsous la forme d’une pierre.',
+    again: 'Il est temps de retourner à la vie de tous les jours.\nAvancez vers le soleil levant.', ending: 'Affronter sa peur n’est pas la fin.\nAu quotidien aussi, Quelqu’un marche avec vous.',
+    gauto: 'Vous suivez le chemin automatiquement.\nGlissez l’écran pour regarder autour.', guide: 'Suivez les flèches dorées au sol\njusqu’à la colonne de lumière.',
+    lost: 'Si le chemin est difficile à trouver,\ntouchez Auto en bas.', blow: 'Touchez le shofar à l’écran et soufflez de toutes vos forces.',
+  },
+  dayNames: ['1er jour', '2e jour', '3e jour', '4e jour', '5e jour', '6e jour', '7e jour'],
+  chooseH: 'Quel est le Jéricho devant vous ?', chooseP: 'Choisissez le mur qui vous paraît le plus haut en ce moment. Il sera gravé au-dessus de la porte.',
+  blow: 'Sonner', writeH: 'Laisser une pierre', writeP: 'Écrivez une ligne sur ce que vous avez ressenti devant votre Jéricho. Elle reste uniquement sur cet appareil.', notePh: 'ex. J’avais peur, mais j’ai quand même fait un pas.',
+  skipWrite: 'Poser en silence', keep: 'Poser la pierre', save: 'Enregistrer la carte', roam: 'Avancer de nouveau', again: 'Carte message', replay: 'Recommencer',
+  pauseH: 'Pause', cont: 'Continuer', restart: 'Recommencer', optSound: 'Son', optVoice: 'Voix narrative', optHaptic: 'Vibration', optBig: 'Grand texte', optQuality: 'Qualité', optFull: 'Plein écran',
+  on: 'Oui', off: 'Non', qauto: 'Auto', qhigh: 'Haute', qlow: 'Basse', open: 'Ouvrir', lost: 'La connexion de l’écran a été perdue.', reload: 'Recharger',
+  cardMine: 'Mon Jéricho', cardCore: 'Dieu qui nous aime malgré tout et nous conduit sur un bon chemin', cardWho: 'Équipe Dalet des jeunes adultes, Église Gwanglim × Mission des artistes chrétiens',
+  fears: [['Anxiété', 'Même les jours d’inquiétude, Quelqu’un marche avec vous.', 'Josué 1:9'], ['Solitude', 'Ce n’était jamais un chemin solitaire. Il était là dès le début.', 'Ésaïe 41:10'], ['Échec', 'Là où tout s’est effondré n’est pas la fin, mais le lieu où fleurissent les fleurs.', 'Lamentations 3:22–23'], ['Demain', 'Même un demain invisible repose sur un bon chemin.', 'Jérémie 29:11']],
+  npc: {
+    march_priest_1: 'On peut marcher en silence. L’arche va devant nous.', march_priest_2: 'Pas encore le shofar. Aujourd’hui, on marche simplement ensemble.',
+    march_woman_1: 'Moi aussi, j’avais peur au début. Ensemble, mes pas sont plus légers.', march_woman_2: 'Ne regardez pas que le mur. Regardez aussi ceux qui marchent à côté.',
+    march_elder_1: 'J’ai marché quarante ans au désert. Sept jours, ça passe vite.', march_elder_2: 'La promesse semble lente, mais elle n’est jamais en retard.',
+    gate_priest_1: 'Il est temps de lever le shofar. Soufflez de toutes vos forces.', gate_woman_1: 'Respirez profondément. Nous crierons avec vous.', gate_elder_1: 'Des pieds qui ont marché sept jours, cela suffit.',
+    fallen_priest_1: 'Vous avez vu ? Ce n’est pas nous qui l’avons abattu.', fallen_woman_1: 'Ce mur si haut est vraiment tombé !', fallen_elder_1: 'À vivre longtemps, on finit par voir un jour pareil.',
+    ruins_priest_1: 'Laissez une pierre, pour vous souvenir d’aujourd’hui.', ruins_woman_1: 'Des fleurs ont poussé entre les ruines. Comme notre histoire.', ruins_elder_1: 'Regarde le chemin parcouru. Tu n’étais pas seul, n’est-ce pas ?',
+    again_priest_1: 'Hors de la ville aussi, Il marche avec nous.', again_woman_1: 'Demain fera peut-être peur aussi. Marchez simplement comme aujourd’hui.', again_elder_1: 'Allons-y. Vers le soleil levant.',
+    hello_priest_1: 'La paix soit avec vous. Suivez simplement la lumière.', hello_woman_1: 'Contente de vous voir. Doucement, allons-y ensemble.', hello_elder_1: 'Ha, jeune homme. Tu marches bien.',
+    hello_self_1: 'Voici donc Jéricho. Reprendre mon souffle, pas à pas.', hello_self_2: 'J’ai peur… mais allons là où la lumière montre.',
+    march_self_1: 'Encore un jour à marcher sans un mot. Mais mon cœur prie.', march_self_2: 'Ce mur tombera-t-il vraiment ? Seigneur, augmente ma foi.',
+    gate_self_1: 'Mes mains tremblent, mais je lève ce shofar.', gate_self_2: 'Sept tours sont faits. Il est temps de crier.',
+    fallen_self_1: 'Il est vraiment… tombé. Ce n’était pas ma force.', fallen_self_2: 'La peur qui se dressait si haut est devenue poussière.',
+    ruins_self_1: 'Je veux graver ce jour dans cette pierre.', ruins_self_2: 'En regardant en arrière, je n’ai jamais marché seul.',
+    again_self_1: 'Devant le Jéricho de demain aussi, je marcherai comme aujourd’hui.', again_self_2: 'Et pourtant, parce que Tu aimes. Je repars.',
+  },
+},
+de: {
+  title: 'Dennoch,<br />weil Er liebt', titleCard: ['Dennoch,', 'weil Er liebt'],
+  lead: 'Werde ein Pilger vor Jericho und gehe durch sechs Szenen. Stell dich deiner Angst, geh einfach, und blase das Schofar.',
+  verse0: 'Aber der HERR sprach zu Josua: Siehe da, ich habe Jericho\nsamt ihrem König und Kriegsleuten in deine Hand gegeben.', ref0: 'Josua 6:2 · Luther 1912',
+  verse1: 'Siehe, ich habe dir geboten, daß du getrost und freudig seiest.\nLaß dir nicht grauen und entsetze dich nicht;\ndenn der HERR, dein Gott, ist mit dir in allem, was du tun wirst.', ref1: 'Josua 1:9 · Luther 1912',
+  tips: ['Mit Kopfhörern klingt es tiefer', 'Mit Auto gehst du mit einer Hand', 'Tippe auf ein fernes Licht, um sofort dorthin zu gelangen', 'Der ganze Weg dauert etwa 6 Minuten'],
+  easy: 'Entspannt gehen', easySub: 'Folgt dem Weg von selbst', manual: 'Selbst gehen', manualSub: 'Der Finger bestimmt die Richtung', resume: 'Weitergehen',
+  skip: 'Tippen zum Überspringen', hintTouch: 'Links ziehen zum Gehen · rechts ziehen zum Umsehen', hintKeys: 'WASD gehen · Shift rennen · Leertaste springen · ziehen zum Umsehen',
+  npcName: { priest: 'Priester', woman: 'Weggefährtin', elder: 'Alter Mann', self: 'Ich' }, npcHint: 'Tippe auf einen Weggefährten oder dich selbst, um sie zu hören.', jump: 'Springen',
+  hintEasyTouch: 'Ziehen zum Umsehen', hintEasyKeys: 'Geht von selbst · ziehen zum Umsehen · F zum Anhalten',
+  turn: 'Hierhin', close: 'Schließen', optView: 'Ansicht', v3: '3. Person', v1: '1. Person', auto: 'Auto', warp: 'Zum Licht', hintWarp: 'Tippe aufs Licht, um hinzugehen',
+  stages: [['Durchqueren', 'Der Jordan steht still. Geh durch das trockene Flussbett'], ['Begegnen', 'Geh zum Licht und stell dich der Stadt Jericho'], ['Vorangehen', 'Folge dem Licht rund um die Stadt'], ['Fallen', 'Tippe auf das Schofar, um es zu blasen'], ['Zurückblicken', 'Geh zum Steinhaufen in der Mitte der gefallenen Stadt'], ['Wieder vorangehen', 'Geh wieder hinaus, der aufgehenden Sonne entgegen']],
+  goal4k: 'Tippe auf das Schofar oder drücke die Leertaste',
+  lines: {
+    intro: 'Du stehst vor dem Fluss.\nSetz einen Schritt auf den Weg, wo sich das Wasser geteilt hat.', crossed: 'Du bist hinübergegangen.\nSchon durch das Hineingehen hast du die Angst einmal besiegt.',
+    face: 'Eine hohe, feste Stadt versperrt den Weg.\nWeich nicht aus; geh nah heran und stell dich ihr.', choose: 'Was ist das Jericho vor dir?',
+    march: 'Du musst sie nicht niederreißen.\nFolge dem Licht und geh einfach um die Stadt.',
+    d1: 'Erster Tag.\nNichts geschah.', d2: 'Zweiter Tag.\nDennoch bist du gegangen.', d3: 'Dritter Tag.\nDie Stadt ist so hoch wie zuvor.', d4: 'Vierter Tag.\nIm Rückblick warst du nicht allein unterwegs.',
+    d5: 'Fünfter Tag.\nAuch in der Stille bleibt die Verheißung.', d6: 'Sechster Tag.\nAuch heute genügt ein Schritt.', d7: 'Siebter Tag.\nJetzt ist es Zeit, das Schofar zu erheben.',
+    fallen1: 'Jericho ist gefallen.', fallen2: 'Die Stadt, die die Angst selbst war.\nZwischen ihren Trümmern blühen Blumen.',
+    reflect: 'Geh in die Mitte der gefallenen Stadt\nund blick auf den Weg zurück.', cairn: 'Lass hier, was heute in deinem Herzen ist,\nals einen Stein zurück.',
+    again: 'Jetzt ist es Zeit, in den Alltag zurückzugehen.\nGeh der aufgehenden Sonne entgegen.', ending: 'Der Angst zu begegnen ist nicht das Ende.\nAuch im Alltag geht Einer mit dir.',
+    gauto: 'Du folgst dem Weg automatisch.\nZiehe den Bildschirm, um dich umzusehen.', guide: 'Folge den goldenen Pfeilen am Boden\nbis zur Lichtsäule.',
+    lost: 'Wenn der Weg schwer zu finden ist,\ntippe unten auf Auto.', blow: 'Tippe auf das Schofar und blase mit aller Kraft.',
+  },
+  dayNames: ['Tag 1', 'Tag 2', 'Tag 3', 'Tag 4', 'Tag 5', 'Tag 6', 'Tag 7'],
+  chooseH: 'Was ist das Jericho vor dir?', chooseP: 'Wähle die Mauer, die sich gerade am höchsten anfühlt. Sie wird über dem Tor eingraviert.',
+  blow: 'Schofar blasen', writeH: 'Einen Stein hinterlassen', writeP: 'Schreib eine Zeile über das, was du vor deinem Jericho gefühlt hast. Sie bleibt nur auf diesem Gerät.', notePh: 'z. B. Ich hatte Angst, aber ich ging trotzdem einen Schritt.',
+  skipWrite: 'Still hinlegen', keep: 'Stein hinlegen', save: 'Karte speichern', roam: 'Wieder vorangehen', again: 'Botschaftskarte', replay: 'Von vorn',
+  pauseH: 'Pause', cont: 'Weitergehen', restart: 'Von vorn', optSound: 'Ton', optVoice: 'Erzählstimme', optHaptic: 'Vibration', optBig: 'Große Schrift', optQuality: 'Qualität', optFull: 'Vollbild',
+  on: 'An', off: 'Aus', qauto: 'Auto', qhigh: 'Hoch', qlow: 'Niedrig', open: 'Öffnen', lost: 'Die Bildschirmverbindung wurde unterbrochen.', reload: 'Neu laden',
+  cardMine: 'Mein Jericho', cardCore: 'Gott, der uns dennoch liebt und auf einen guten Weg führt', cardWho: 'Dalet-Team der jungen Erwachsenen, Gwanglim-Kirche × Mission christlicher Künstler',
+  fears: [['Angst', 'Auch an sorgenvollen Tagen geht Einer mit dir.', 'Josua 1:9'], ['Einsamkeit', 'Es war nie ein Weg allein. Er war von Anfang an da.', 'Jesaja 41:10'], ['Scheitern', 'Wo etwas zerbrach, ist nicht das Ende, sondern der Ort, an dem Blumen blühen.', 'Klagelieder 3:22–23'], ['Morgen', 'Auch ein unsichtbares Morgen liegt auf einem guten Weg.', 'Jeremia 29:11']],
+  npc: {
+    march_priest_1: 'Du darfst schweigend gehen. Die Lade geht uns voran.', march_priest_2: 'Noch nicht das Schofar. Heute gehen wir einfach zusammen.',
+    march_woman_1: 'Ich hatte am Anfang auch Angst. Zusammen werden die Füße leichter.', march_woman_2: 'Schau nicht nur auf die Mauer. Schau auch auf die, die neben dir gehen.',
+    march_elder_1: 'Vierzig Jahre bin ich durch die Wüste gegangen. Sieben Tage vergehen schnell.', march_elder_2: 'Die Verheißung scheint langsam, aber sie kommt nie zu spät.',
+    gate_priest_1: 'Jetzt ist es Zeit, das Schofar zu erheben. Blas mit aller Kraft.', gate_woman_1: 'Atme tief ein. Wir rufen mit dir.', gate_elder_1: 'Füße, die sieben Tage gegangen sind, genügen.',
+    fallen_priest_1: 'Hast du es gesehen? Nicht wir haben sie gestürzt.', fallen_woman_1: 'Die Mauer, so hoch, ist wirklich gefallen!', fallen_elder_1: 'Wer lange lebt, erlebt auch so einen Tag.',
+    ruins_priest_1: 'Lass einen Stein zurück, damit du dich an heute erinnerst.', ruins_woman_1: 'Zwischen den Trümmern blühen Blumen. Wie unsere Geschichte.', ruins_elder_1: 'Blick auf den Weg zurück. Du warst nicht allein, oder?',
+    again_priest_1: 'Auch außerhalb der Stadt geht Er mit uns.', again_woman_1: 'Morgen macht vielleicht auch Angst. Geh einfach wie heute.', again_elder_1: 'Komm, lass uns gehen. Der aufgehenden Sonne entgegen.',
+    hello_priest_1: 'Friede sei mit dir. Folge einfach dem Licht.', hello_woman_1: 'Schön, dich zu sehen. Langsam, gehen wir zusammen.', hello_elder_1: 'Ha, junger Mann. Du gehst gut.',
+    hello_self_1: 'Das also ist Jericho. Durchatmen, Schritt für Schritt.', hello_self_2: 'Ich habe Angst … aber ich gehe dorthin, wohin das Licht zeigt.',
+    march_self_1: 'Wieder ein Tag schweigend unterwegs. Aber mein Herz betet.', march_self_2: 'Wird diese Mauer wirklich fallen? Herr, stärke meinen Glauben.',
+    gate_self_1: 'Meine Hände zittern, aber ich erhebe dieses Schofar.', gate_self_2: 'Siebenmal sind wir herumgegangen. Jetzt ist es Zeit zu rufen.',
+    fallen_self_1: 'Sie ist wirklich … gefallen. Es war nicht meine Kraft.', fallen_self_2: 'Die Angst, die so hoch stand, ist zu Staub geworden.',
+    ruins_self_1: 'Ich möchte diesen Tag in diesen Stein ritzen.', ruins_self_2: 'Im Rückblick bin ich nie allein gegangen.',
+    again_self_1: 'Auch vor dem Jericho von morgen gehe ich wie heute.', again_self_2: 'Dennoch, weil Du liebst. Ich gehe wieder los.',
+  },
+},
+es: {
+  title: 'Aun así,<br />porque Él ama', titleCard: ['Aun así,', 'porque Él ama'],
+  lead: 'Conviértete en un peregrino ante Jericó y recorre seis escenas. Enfrenta tu miedo, simplemente camina y toca el shofar.',
+  verse0: 'Mas Jehová dijo á Josué: Mira, yo he entregado en tu mano á Jericó\ny á su rey, con sus varones de guerra.', ref0: 'Josué 6:2 · Reina-Valera 1909',
+  verse1: 'Mira que te mando que te esfuerces y seas valiente:\nno temas ni desmayes,\nporque Jehová tu Dios será contigo en donde quiera que fueres.', ref1: 'Josué 1:9 · Reina-Valera 1909',
+  tips: ['Con auriculares se escucha más profundo', 'Con Auto puedes caminar con una mano', 'Toca una luz lejana para ir allí al instante', 'El recorrido completo dura unos 6 minutos'],
+  easy: 'Caminar con calma', easySub: 'Sigue el camino por ti', manual: 'Caminar tú mismo', manualSub: 'Tu dedo elige la dirección', resume: 'Seguir caminando',
+  skip: 'Toca para saltar', hintTouch: 'Arrastra a la izquierda para caminar · a la derecha para mirar', hintKeys: 'WASD caminar · Mayús correr · Espacio saltar · arrastra para mirar',
+  npcName: { priest: 'Sacerdote', woman: 'Compañera de camino', elder: 'Anciano', self: 'Yo' }, npcHint: 'Toca a un compañero, o a ti mismo, para escucharlo.', jump: 'Saltar',
+  hintEasyTouch: 'Arrastra para mirar alrededor', hintEasyKeys: 'Caminando solo · arrastra para mirar · F para parar',
+  turn: 'Por aquí', close: 'Cerrar', optView: 'Vista', v3: '3.ª persona', v1: '1.ª persona', auto: 'Auto', warp: 'A la luz', hintWarp: 'Toca la luz para ir allí',
+  stages: [['Cruzar', 'El Jordán se ha detenido. Cruza el lecho seco del río'], ['Enfrentar', 'Camina hasta la luz y enfrenta la ciudad de Jericó'], ['Avanzar', 'Sigue la luz alrededor de la ciudad'], ['Caer', 'Toca el shofar en la pantalla para hacerlo sonar'], ['Mirar atrás', 'Camina hasta el montón de piedras en el centro de la ciudad caída'], ['Avanzar otra vez', 'Sal de nuevo, hacia el sol que nace']],
+  goal4k: 'Toca el shofar o pulsa Espacio para hacerlo sonar',
+  lines: {
+    intro: 'Estás ante el río.\nDa un paso en el camino donde el agua se abrió.', crossed: 'Has cruzado.\nCon solo entrar, ya venciste al miedo una vez.',
+    face: 'Una ciudad alta y firme cierra el paso.\nNo la evites; acércate y enfréntala.', choose: '¿Cuál es el Jericó que tienes delante?',
+    march: 'No tienes que derribarla.\nSigue la luz y simplemente camina alrededor de la ciudad.',
+    d1: 'El primer día.\nNo pasó nada.', d2: 'El segundo día.\nAun así, caminaste.', d3: 'El tercer día.\nLa ciudad sigue igual de alta.', d4: 'El cuarto día.\nAl mirar atrás, no caminabas solo.',
+    d5: 'El quinto día.\nAun en el silencio, la promesa sigue en pie.', d6: 'El sexto día.\nHoy también, un paso basta.', d7: 'El séptimo día.\nAhora es tiempo de alzar el shofar.',
+    fallen1: 'Jericó ha caído.', fallen2: 'La ciudad que era el miedo mismo.\nEntre sus ruinas, florecen las flores.',
+    reflect: 'Camina hacia el centro de la ciudad caída\ny mira el camino recorrido.', cairn: 'Aquí, deja lo que hay hoy en tu corazón\ncomo una piedra.',
+    again: 'Ahora es tiempo de volver a la vida diaria.\nAvanza hacia el sol que nace.', ending: 'Enfrentar el miedo no es el final.\nTambién en lo cotidiano, Alguien camina contigo.',
+    gauto: 'Sigues el camino automáticamente.\nArrastra la pantalla para mirar alrededor.', guide: 'Sigue las flechas doradas del suelo\nhasta la columna de luz.',
+    lost: 'Si cuesta encontrar el camino,\ntoca Auto abajo.', blow: 'Toca el shofar en la pantalla y sóplalo con todas tus fuerzas.',
+  },
+  dayNames: ['Día 1', 'Día 2', 'Día 3', 'Día 4', 'Día 5', 'Día 6', 'Día 7'],
+  chooseH: '¿Cuál es el Jericó que tienes delante?', chooseP: 'Elige el muro que ahora sientes más alto. Quedará grabado sobre la puerta.',
+  blow: 'Tocar el shofar', writeH: 'Dejar una piedra', writeP: 'Escribe una línea sobre lo que sentiste ante tu Jericó. Solo queda en este dispositivo.', notePh: 'p. ej. Tenía miedo, pero aun así di un paso.',
+  skipWrite: 'Dejarla en silencio', keep: 'Dejar la piedra', save: 'Guardar tarjeta', roam: 'Avanzar otra vez', again: 'Tarjeta de mensaje', replay: 'Empezar de nuevo',
+  pauseH: 'Pausa', cont: 'Seguir caminando', restart: 'Empezar de nuevo', optSound: 'Sonido', optVoice: 'Voz del narrador', optHaptic: 'Vibración', optBig: 'Texto grande', optQuality: 'Calidad', optFull: 'Pantalla completa',
+  on: 'Sí', off: 'No', qauto: 'Auto', qhigh: 'Alta', qlow: 'Baja', open: 'Abrir', lost: 'Se perdió la conexión de la pantalla.', reload: 'Recargar',
+  cardMine: 'Mi Jericó', cardCore: 'Dios, que aun así nos ama y nos guía por un buen camino', cardWho: 'Equipo Dalet de jóvenes adultos, Iglesia Gwanglim × Misión de Artistas Cristianos',
+  fears: [['Ansiedad', 'Aun en los días de inquietud, Alguien camina contigo.', 'Josué 1:9'], ['Soledad', 'Nunca fue un camino solitario. Él estuvo contigo desde el principio.', 'Isaías 41:10'], ['Fracaso', 'Donde todo se derrumbó no es el final, sino el lugar donde florecen las flores.', 'Lamentaciones 3:22–23'], ['Mañana', 'Aun un mañana que no se ve está sobre un buen camino.', 'Jeremías 29:11']],
+  npc: {
+    march_priest_1: 'Está bien caminar en silencio. El arca va delante de nosotros.', march_priest_2: 'Aún no es el shofar. Hoy solo caminamos juntos.',
+    march_woman_1: 'Yo también tenía miedo al principio. Juntos, los pies pesan menos.', march_woman_2: 'No mires solo el muro. Mira también a quienes caminan a tu lado.',
+    march_elder_1: 'Caminé cuarenta años por el desierto. Siete días pasan rápido.', march_elder_2: 'La promesa parece lenta, pero nunca llega tarde.',
+    gate_priest_1: 'Es hora de alzar el shofar. Sopla con todas tus fuerzas.', gate_woman_1: 'Respira hondo. Nosotros gritaremos contigo.', gate_elder_1: 'Unos pies que caminaron siete días bastan.',
+    fallen_priest_1: '¿Lo viste? No fuimos nosotros quienes lo derribamos.', fallen_woman_1: '¡Ese muro tan alto de verdad cayó!', fallen_elder_1: 'Viviendo mucho, uno llega a ver un día así.',
+    ruins_priest_1: 'Deja una piedra, para recordar el día de hoy.', ruins_woman_1: 'Brotaron flores entre las ruinas. Como nuestra historia.', ruins_elder_1: 'Mira el camino recorrido. No estabas solo, ¿verdad?',
+    again_priest_1: 'Fuera de la ciudad también, Él camina con nosotros.', again_woman_1: 'Mañana quizá también dé miedo. Aun así, camina como hoy.', again_elder_1: 'Ven, vamos. Hacia el sol que nace.',
+    hello_priest_1: 'La paz sea contigo. Solo sigue la luz.', hello_woman_1: 'Qué gusto verte. Despacio, vamos juntos.', hello_elder_1: 'Je, muchacho. Caminas muy bien.',
+    hello_self_1: 'Así que esto es Jericó. Respirar, paso a paso.', hello_self_2: 'Tengo miedo… pero iré hacia donde señala la luz.',
+    march_self_1: 'Otro día caminando sin decir nada. Pero mi corazón ora.', march_self_2: '¿De verdad caerá ese muro? Señor, aumenta mi fe.',
+    gate_self_1: 'Me tiemblan las manos, pero alzo este shofar.', gate_self_2: 'Dimos siete vueltas. Ahora es tiempo de gritar.',
+    fallen_self_1: 'De verdad… cayó. No fue por mi fuerza.', fallen_self_2: 'El miedo que se alzaba tan alto se hizo polvo.',
+    ruins_self_1: 'Quiero grabar este día en esta piedra.', ruins_self_2: 'Al mirar atrás, nunca caminé solo.',
+    again_self_1: 'Ante el Jericó de mañana también, caminaré como hoy.', again_self_2: 'Aun así, porque Tú amas. Vuelvo a caminar.',
+  },
+},
+};
+const LANG = (() => {
+  const ok = (l) => LANGS.some((x) => x[0] === l), q = qs.get('lang'); if (q && ok(q)) return q;
+  const s = load('jericho:lang'); if (s && ok(s)) return s;
+  const n = (navigator.language || 'ko').toLowerCase(), c = n.startsWith('fil') ? 'tl' : n.slice(0, 2); return ok(c) ? c : 'en';
+})();
+STR.title = '그럼에도,<br />사랑하시기에';
+if (LANG !== 'ko') {
+  const L = I18N[LANG];
+  for (const k in L) {
+    if (k === 'stages') L.stages.forEach((s, i) => { STR.stages[i + 1] = { ...STR.stages[i + 1], name: s[0], goal: i === 3 && !COARSE ? L.goal4k : s[1] }; });
+    else if (k === 'fears') L.fears.forEach((f, i) => Object.assign(FEARS[i], { label: f[0], msg: f[1], ref: f[2] }));
+    else if (k === 'titleCard') STR.cardTitle = L.titleCard;
+    else if (k === 'goal4k') continue;
+    else if (L[k] && typeof L[k] === 'object' && !Array.isArray(L[k]) && STR[k]) Object.assign(STR[k], L[k]);
+    else STR[k] = L[k];
+  }
+}
+if (LANG !== 'ko') STR.survey = { open: 'Take the short survey', h: 'A moment, please', p: 'Answers are anonymous. We never ask your name or contact. They help us make the exhibition better.',
+  q: ['Overall, how satisfied were you?', 'Did facing your fear bring comfort or meaning?', 'Were walking and tapping easy?', 'Would you recommend it to others?'],
+  lo: 'Not at all', hi: 'Very much', ph: 'One line about it (optional)', send: 'Send', skip: 'Later', done: 'Thank you. Your answer has arrived.', fail: 'Could not send right now. Please try again in a moment.' };
+document.documentElement.lang = LANG; document.body.classList.add('lang-' + LANG);
+document.querySelectorAll('#title h1, #end h1').forEach((h) => { h.innerHTML = STR.title; });
+{ // the language row on the title page: plain words, the current one in gold
+  const row = document.getElementById('langRow');
+  if (row) for (const [code, name] of LANGS) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.lang = code; if (code === LANG) b.className = 'on';
+    b.addEventListener('click', () => { store('jericho:lang', code); const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); });
+    row.append(b);
+  }
+}
 
 // ── terrain: one height field for the ground mesh and everything standing on it ──
 const TER = { n: 210, cell: 1.6, x0: -168, z0: CFG.wz - 168 }; // a 336 m square centred on the middle of the world
@@ -329,7 +872,7 @@ function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groun
       sh.uniforms.haze = haze;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vRh; varying vec2 vRp;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvRh = clamp((position.y + 6.0) / ${top.toFixed(1)}, 0.0, 1.0); vRp = position.xz;`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 haze; varying float vRh; varying vec2 vRp;')
-        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\noutgoingLight *= 0.94 + 0.1 * rn * smoothstep(0.2, 0.9, vRh);\noutgoingLight = mix(haze, outgoingLight, smoothstep(0.0, 0.75, vRh) * 0.85 + 0.1);\n#include <opaque_fragment>`);
+        .replace('#include <opaque_fragment>', `float rn = fract(sin(dot(floor(vRp * 0.06), vec2(12.9898, 78.233))) * 43758.5453);\nfloat rn2 = fract(sin(dot(floor(vRp * 0.21 + vec2(vRh * 9.0, 0.0)), vec2(39.3468, 11.135))) * 24634.6345);\noutgoingLight *= (0.86 + 0.12 * rn + 0.08 * rn2) * mix(0.9, 1.0, vRh);\noutgoingLight = mix(haze * 0.92, outgoingLight, smoothstep(0.0, 0.6, vRh) * 0.7 + 0.3);\n#include <opaque_fragment>`);
     };
     const m = new THREE.Mesh(rg, rmat); m.userData.haze = haze; m.userData.near = rad < 260; m.renderOrder = -9; scene.add(m); WORLD.ridges.push(m);
   }
@@ -375,7 +918,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   W.vx[i] = (lx - W.px[i]) / tAir; W.vz[i] = (lz - W.pz[i]) / tAir; W.lx[i] = lx; W.lz[i] = lz; W.rest[i] += Math.max(0, groundY(lx, lz));
 }
 {
-  const SIDE = 2 * CFG.wallR * Math.tan(Math.PI / 8), COLS = 9, bw = SIDE / COLS, ROWS = 13, TOWER = 18, GROWS = 6, GT = 20, BD = CFG.blockD;
+  const SIDE = 2 * CFG.wallR * Math.tan(Math.PI / 8), COLS = 9, bw = SIDE / COLS, ROWS = 13, TOWER = 18, GROWS = 7, GT = 20, BD = CFG.blockD;
   const specs = []; // x, z, rotY, row, sx, sy, sz, outX, outZ, outSpeed
   for (let f = 0; f < 8; f++) {
     const phi = f * (Math.PI / 4), nx = Math.sin(phi), nz = Math.cos(phi), tx = Math.cos(phi), tz = -Math.sin(phi);
@@ -473,10 +1016,11 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   glacis.receiveShadow = true; scene.add(glacis);
   const gw = bw * 3 + 0.3, gh = GROWS * CFG.blockH;
   WORLD.gatePivot = new THREE.Group(); WORLD.gatePivot.position.set(CFG.cx, 0.02, CFG.cz + CFG.wallR - 0.45);
-  const gate = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0, side: THREE.DoubleSide }));
+  const gFace = new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0 }), gEdge = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.95, metalness: 0 });
+  const gate = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.75), [gEdge, gEdge, gEdge, gEdge, gFace, gFace]);
   gate.position.y = gh / 2; gate.castShadow = true; gate.receiveShadow = true; WORLD.gatePivot.add(gate); scene.add(WORLD.gatePivot);
   wordPlane = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 3.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
-  wordPlane.position.set(CFG.cx, gh + 5.6, CFG.cz + CFG.wallR + BD / 2 + 0.08); wordPlane.visible = false; scene.add(wordPlane);
+  wordPlane.position.set(CFG.cx, gh + 5.2, CFG.cz + CFG.wallR + BD / 2 + 1.1); wordPlane.renderOrder = 3; wordPlane.visible = false; scene.add(wordPlane);
   // watch-fires: on the gatehouse towers, and two braziers before the gate
   const flame = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 36, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.3, 'rgba(255,170,70,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
   WORLD.flame = flame; WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
@@ -505,7 +1049,7 @@ function updateWall(dt) {
   if (!busy) { W.active = false; if (!W.settled) { W.settled = true; for (let i = 0; i < W.n; i++) COL.push({ x: W.px[i], z: W.pz[i], r: 1.5 * Math.max(W.sx[i], 0.6) }); } }
 }
 function drawWord(label) {
-  const t = canvasTex(1024, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = '800 176px "JM","AppleMyungjo","Batang",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(34,25,16,.82)'; c.fillText(label, w / 2, h / 2 + 8); });
+  const t = canvasTex(1024, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.font = '800 176px "JM","AppleMyungjo","Batang",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(20,12,4,.85)'; c.shadowBlur = 18; c.shadowOffsetY = 6; c.fillStyle = 'rgba(244,226,182,.95)'; c.fillText(label, w / 2, h / 2 + 8); });
   wordPlane.material.map = t; wordPlane.material.needsUpdate = true; wordPlane.visible = !G.collapsed;
 }
 
@@ -819,6 +1363,7 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
 }
 // ── animals: flocks grazing by the camp and outside the walls ─────────────
 const ANIMALS = [];
+const WANDER = { dog: [2.4, 0.85, 0.23, 4.2, 0.05], sheep: [0.75, 0.16, 0.13, 3, 0.015], goat: [0.95, 0.22, 0.17, 3.4, 0.02], donkey: [0.55, 0.08, 0.09, 2.5, 0.012], ox: [0.5, 0.06, 0.07, 2.2, 0.01] }; // radius, speed, rhythm, bob per radian, bob height
 function layoutAnimals() {
   const herds = [ // centre, radius
     { x: -14, z: 75, r: 4.5, sheep: 4, goat: 2, dog: 1 }, { x: 15, z: 30, r: 5, sheep: 5, goat: 3, dog: 1 },
@@ -856,6 +1401,11 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       const ch = a.kind === 'chick', w = ch ? 0.55 : 0.7, f = ch ? 1.3 : 0.45, u = t * f + a.ph, v = t * f * 0.8 + a.ph * 1.7;
       x += Math.sin(u) * w; z += Math.cos(v) * w; a.ry = Math.atan2(Math.cos(u), -Math.sin(v) * 0.8);
       y = groundY(x, z) - 0.01 + (ch ? Math.abs(Math.sin(t * 9 + a.ph)) * 0.025 : 0); if (!ch && Math.sin(t * 2.1 + a.ph) > 0.55) sq = 0.88;
+    } else if (WANDER[a.kind]) { // drift about home: dogs trot in bursts, flocks shuffle while grazing, cattle take a step now and then
+      const w = WANDER[a.kind], sp = w[1] * Math.max(0, Math.sin(t * w[2] + a.ph) * 1.3 - 0.3); a.u = (a.u || 0) + dt * sp;
+      const u = a.u + a.ph, r = w[0]; x += Math.sin(u) * r; z += Math.cos(u * 0.77 + 1.3) * r * 0.8;
+      if (sp > 0.004) a.ry = lerpAngle(a.ry, Math.atan2(Math.cos(u) * r, -0.616 * Math.sin(u * 0.77 + 1.3) * r), 1 - Math.exp(-4 * dt));
+      y = groundY(x, z) - 0.03 + Math.abs(Math.sin(a.u * w[3])) * w[4] * Math.min(1, sp / (w[1] * 0.5));
     } else a.ry += Math.sin(t * 0.11 + a.ph) * dt * (grazer ? 0.16 : 0.06);
     const br = 1 + 0.014 * Math.sin(t * (a.kind === 'dog' ? 3.2 : 1.5) + a.ph);
     a.px = x; a.pz = z; dummy.position.set(x, y, z); dummy.rotation.set(0, a.ry, 0); dummy.scale.set(a.s, a.s * br * sq, a.s); dummy.updateMatrix(); a.im.setMatrixAt(a.i, dummy.matrix); dirty.add(a.im);
@@ -1331,6 +1881,7 @@ function drum(vol = 0.7) { // a low frame-drum thump, synthesised
   o.connect(g); g.connect(SND.sfx); o.start(t); o.stop(t + 1);
 }
 function speak(key) { // narration; ducks the music while it talks
+  if (LANG !== 'ko') return 0; // recorded voices are Korean; other languages read the subtitle
   if (!SND.ctx || !SET.voice) return 0; const b = SND.buf['vo_' + key]; if (!b) return 0;
   if (SND.voNow) { try { SND.voNow.stop(); } catch { /* already ended */ } }
   const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s;
@@ -1471,7 +2022,7 @@ function heroTalk() {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_self_1'];
   const c = HERO_TALK; c.x = P.x; c.z = P.z; c.y = (P.y || 0) - 0.15; c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName.self; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
+  if (LANG !== 'ko' || !SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
@@ -1482,7 +2033,7 @@ function npcTalk(c) {
   const key = k + '_' + n, line = STR.npc[key] || STR.npc['hello_' + role + '_1'];
   c.talk = G.now + 4.5; buzz(8); NPC.cur = c; NPC.until = G.now + 4.5;
   const el = $('#npcSay'); el.innerHTML = ''; const who = document.createElement('small'); who.textContent = STR.npcName[role] || ''; el.append(who, document.createTextNode(line));
-  if (!SND.ctx || !SET.voice) { say(line, 4.5); return; }
+  if (LANG !== 'ko' || !SND.ctx || !SET.voice) { say(line, 4.5); return; }
   if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const go = (b) => { if (SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s; c.talk = G.now + b.duration + 0.6; NPC.until = G.now + Math.max(4.5, b.duration + 1.2); fade(SND.music, 0.5, 0.3); s.onended = () => { if (SND.voNow === s) { SND.voNow = null; fade(SND.music, 1, 0.9); } }; };
   if (NPC.buf[key]) { go(NPC.buf[key]); return; }
@@ -2006,7 +2557,7 @@ function buildOptions() {
   T('#titleLead', STR.lead); V('#titleVerse', STR.verse0); T('#titleRef', STR.ref0); T('#tip', STR.tips[Math.floor(Math.random() * STR.tips.length)]);
   T('#easyT', STR.easy); T('#easyS', STR.easySub); T('#manualT', STR.manual); T('#manualS', STR.manualSub); T('#resume', STR.resume);
   T('#chooseH', STR.chooseH); T('#chooseP', STR.chooseP); T('#writeH', STR.writeH); T('#writeP', STR.writeP); $('#note').placeholder = STR.notePh;
-  T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
+  T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#jumpT', STR.jump); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
   T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); T('#endWho', STR.cardWho);
   T('#endCard', STR.again); T('#endReplay', STR.replay); T('#lostText', STR.lost); T('#reload', STR.reload); T('#turnText', STR.turn);
   for (const f of FEARS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f.label; b.addEventListener('click', () => pickFear(f)); $('#fears').append(b); }
@@ -2037,8 +2588,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
     const b = new THREE.Box3().setFromObject(c), s = b.getSize(new THREE.Vector3()), holder = new THREE.Group();
     c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); holder.add(c); holder.scale.setScalar(44 / Math.max(s.x, s.z)); holder.position.set(CFG.cx, 0, CFG.cz); holder.rotation.y = WORLD.citadelYaw; scene.add(holder); WORLD.citadel = holder;
   }
-  const sg = new THREE.IcosahedronGeometry(0.2, 1); sg.scale(1.25, 0.7, 1);
-  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0xc4bdae, roughness: 0.9, emissive: 0x6a4c12, emissiveIntensity: 0.4 })); WORLD.stoneY = 1.78;
+  const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
+  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xd8cfbe, roughness: 0.82, metalness: 0, emissive: 0x6a4c12, emissiveIntensity: 0.25 })); WORLD.stoneY = 1.78;
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
   if (WORLD.campfire) {
     const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: WORLD.flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
@@ -2052,3 +2603,29 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   if (qs.get('stage') && SAVE) begin('resume');
 });
 requestAnimationFrame(frame);
+
+// ── the visitor survey: four 1–5 questions and one optional line, sent anonymously ──
+const svT = (id, t) => { $(id).textContent = t; };
+const SV = { a: [0, 0, 0, 0], t0: Date.now(), sent: false };
+function buildSurvey() {
+  const S = STR.survey; svT('#endSurvey', S.open); svT('#svH', S.h); svT('#svP', S.p); svT('#svSend', S.send); svT('#svSkip', S.skip); $('#svC').placeholder = S.ph;
+  const box = $('#svQ'); box.innerHTML = '';
+  S.q.forEach((txt, i) => {
+    const q = document.createElement('div'); q.className = 'svq'; const b = document.createElement('b'); b.textContent = txt; const sc = document.createElement('div'); sc.className = 'sc';
+    for (let v = 1; v <= 5; v++) { const k = document.createElement('button'); k.type = 'button'; k.textContent = v; k.addEventListener('click', () => { SV.a[i] = v; [...sc.children].forEach((x, j) => x.classList.toggle('on', j + 1 === v)); buzz(6); }); sc.append(k); }
+    const ends = document.createElement('div'); ends.className = 'ends'; const lo = document.createElement('span'); lo.textContent = S.lo; const hi = document.createElement('span'); hi.textContent = S.hi; ends.append(lo, hi);
+    q.append(b, sc, ends); box.append(q);
+  });
+}
+function openSurvey() { if (SV.sent) return; $('#survey').hidden = false; }
+function sendSurvey() {
+  if (SV.sent || SV.a.every((x) => !x)) return;
+  const btn = $('#svSend'); btn.disabled = true;
+  const body = { q1: SV.a[0] || null, q2: SV.a[1] || null, q3: SV.a[2] || null, q4: SV.a[3] || null, comment: $('#svC').value, lang: LANG, device: COARSE ? 'touch' : 'desktop', fear: G.fear ? G.fear.id : '', minutes: (Date.now() - SV.t0) / 60000 };
+  fetch('/api/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; $('#endSurvey').hidden = true; })
+    .catch(() => { btn.disabled = false; $('#svDone').textContent = STR.survey.fail; $('#svDone').hidden = false; });
+}
+buildSurvey();
+$('#endSurvey').addEventListener('click', openSurvey); $('#svSend').addEventListener('click', sendSurvey); $('#svSkip').addEventListener('click', () => { $('#survey').hidden = true; });
+new MutationObserver(() => { if (!$('#end').hidden && !SV.sent && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden) openSurvey(); }, 7000); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });
