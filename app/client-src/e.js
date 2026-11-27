@@ -55,7 +55,7 @@ function hitLight(sx, sy) { // is this tap on the pillar of light the player fol
 function jumpToLight() {
   const t = G.target; if (JUMP.busy || G.paused || G.phase !== 'play' || !t || ACT.on) return false;
   const reach = t.r || CFG.reach; if (Math.hypot(t.x - P.x, t.z - P.z) < reach + 1.5) return false; // already there
-  JUMP.busy = true; dropInput(); buzz(20); hideHint(); const fx = $('#warpFx'); fx.classList.add('on');
+  JUMP.busy = true; dropInput(); buzz(20); stat('빛으로 이동'); hideHint(); const fx = $('#warpFx'); fx.classList.add('on');
   setTimeout(() => {
     if (G.phase === 'play' && G.target === t && !G.paused) {
       const rg = ringGuide(), r = reach - 0.5; // stand just inside the ring, on the side the walk would have come from

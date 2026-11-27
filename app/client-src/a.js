@@ -119,6 +119,8 @@ const CFG = {
 
 // ── state ──────────────────────────────────────────────────────────────────
 const G = { phase: 'title', stage: 0, now: 0, slow: 1, paused: false, collapsed: false, hope: 0, hopeStart: Infinity, day: 0, fear: null, note: '', target: null, shake: 0, camDist: CFG.camDist, lookY: 2, ov: null, intro: 0, kneel: false, ended: false, frames: 0 };
+const ST = { sid: Math.random().toString(36).slice(2, 9) + Date.now().toString(36), t0: Date.now(), c: {}, i: {}, ms: 0, md: 0, sent: 0, dirty: true }; // how far each visit gets and what it touched, counted anonymously
+function stat(k, n = 1) { ST.i[k] = (ST.i[k] || 0) + n; ST.dirty = true; }
 const P = { x: 0, y: 0, z: CFG.startZ, heading: Math.PI, moving: false, state: 'Idle', step: 0, foot: 1 };
 const CAM = { yaw: 0, pitch: CFG.camPitch };
 const AUTO = { on: false };

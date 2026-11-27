@@ -119,6 +119,8 @@ const CFG = {
 
 // ── state ──────────────────────────────────────────────────────────────────
 const G = { phase: 'title', stage: 0, now: 0, slow: 1, paused: false, collapsed: false, hope: 0, hopeStart: Infinity, day: 0, fear: null, note: '', target: null, shake: 0, camDist: CFG.camDist, lookY: 2, ov: null, intro: 0, kneel: false, ended: false, frames: 0 };
+const ST = { sid: Math.random().toString(36).slice(2, 9) + Date.now().toString(36), t0: Date.now(), c: {}, i: {}, ms: 0, md: 0, sent: 0, dirty: true }; // how far each visit gets and what it touched, counted anonymously
+function stat(k, n = 1) { ST.i[k] = (ST.i[k] || 0) + n; ST.dirty = true; }
 const P = { x: 0, y: 0, z: CFG.startZ, heading: Math.PI, moving: false, state: 'Idle', step: 0, foot: 1 };
 const CAM = { yaw: 0, pitch: CFG.camPitch };
 const AUTO = { on: false };
@@ -2606,7 +2608,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) heroTalk(); else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -2630,7 +2632,7 @@ function readAxes() {
 // ── jump, and the people walking with you ─────────────────────────────────
 function jump() {
   if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
-  P.jv = CFG.jumpV; buzz(12);
+  P.jv = CFG.jumpV; buzz(12); stat('점프');
 }
 function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
   if (G.phase !== 'play' && G.phase !== 'beat') return null; let best = null, bd = Infinity;
@@ -2683,7 +2685,7 @@ function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, a
     const d = Math.hypot(sx - ax, sy - (ay + by) / 2); if (d < r && d < bd) { bd = d; best = a; }
   }
   if (!best) return false;
-  best.look = G.now + 2.6; buzz(8);
+  best.look = G.now + 2.6; buzz(8); stat('동물 탭:' + best.kind);
   if (SND.ctx && SET.sound) {
     if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
     const key = best.kind + '_' + (1 + Math.floor(Math.random() * (ANIMAL_N[best.kind] || 1))), dist = Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z);
@@ -2815,7 +2817,7 @@ function hitLight(sx, sy) { // is this tap on the pillar of light the player fol
 function jumpToLight() {
   const t = G.target; if (JUMP.busy || G.paused || G.phase !== 'play' || !t || ACT.on) return false;
   const reach = t.r || CFG.reach; if (Math.hypot(t.x - P.x, t.z - P.z) < reach + 1.5) return false; // already there
-  JUMP.busy = true; dropInput(); buzz(20); hideHint(); const fx = $('#warpFx'); fx.classList.add('on');
+  JUMP.busy = true; dropInput(); buzz(20); stat('빛으로 이동'); hideHint(); const fx = $('#warpFx'); fx.classList.add('on');
   setTimeout(() => {
     if (G.phase === 'play' && G.target === t && !G.paused) {
       const rg = ringGuide(), r = reach - 0.5; // stand just inside the ring, on the side the walk would have come from
@@ -3344,3 +3346,24 @@ function sendSurvey() {
 buildSurvey();
 $('#endSurvey').addEventListener('click', openSurvey); $('#svSend').addEventListener('click', sendSurvey); $('#svSkip').addEventListener('click', () => { $('#survey').hidden = true; });
 new MutationObserver(() => { if (!$('#end').hidden && !SV.sent && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden) openSurvey(); }, 7000); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Anonymous visit counts: furthest scene and day, buttons pressed, taps, and what was written. One row per visit, updated as it goes.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button,[role=button],a'); if (!b) return;
+  const k = b.id || (b.textContent || '').trim().slice(0, 18) || b.title; if (!k) return; ST.c[k] = (ST.c[k] || 0) + 1; ST.dirty = true;
+}, true);
+function statSend(force) {
+  if (!force && !ST.dirty) return; ST.dirty = false; ST.sent = Date.now();
+  const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0 };
+  const data = JSON.stringify(body);
+  try { if (navigator.sendBeacon && navigator.sendBeacon('/api/stats', new Blob([data], { type: 'application/json' }))) return; } catch (_) {}
+  fetch('/api/stats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: data, keepalive: true }).catch(() => {});
+}
+setInterval(() => {
+  if (G.stage > ST.ms) { ST.ms = G.stage; ST.dirty = true; } if (G.day > ST.md) { ST.md = G.day; ST.dirty = true; }
+  if (G.ended && !ST.end) { ST.end = 1; statSend(true); return; }
+  if (Date.now() - ST.sent > 40000 && document.visibilityState === 'visible') statSend();
+}, 3000);
+setTimeout(() => statSend(true), 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') statSend(true); });
+addEventListener('pagehide', () => statSend(true));

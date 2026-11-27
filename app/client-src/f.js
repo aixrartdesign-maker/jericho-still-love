@@ -245,3 +245,24 @@ function sendSurvey() {
 buildSurvey();
 $('#endSurvey').addEventListener('click', openSurvey); $('#svSend').addEventListener('click', sendSurvey); $('#svSkip').addEventListener('click', () => { $('#survey').hidden = true; });
 new MutationObserver(() => { if (!$('#end').hidden && !SV.sent && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden) openSurvey(); }, 7000); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });
+
+// Anonymous visit counts: furthest scene and day, buttons pressed, taps, and what was written. One row per visit, updated as it goes.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button,[role=button],a'); if (!b) return;
+  const k = b.id || (b.textContent || '').trim().slice(0, 18) || b.title; if (!k) return; ST.c[k] = (ST.c[k] || 0) + 1; ST.dirty = true;
+}, true);
+function statSend(force) {
+  if (!force && !ST.dirty) return; ST.dirty = false; ST.sent = Date.now();
+  const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0 };
+  const data = JSON.stringify(body);
+  try { if (navigator.sendBeacon && navigator.sendBeacon('/api/stats', new Blob([data], { type: 'application/json' }))) return; } catch (_) {}
+  fetch('/api/stats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: data, keepalive: true }).catch(() => {});
+}
+setInterval(() => {
+  if (G.stage > ST.ms) { ST.ms = G.stage; ST.dirty = true; } if (G.day > ST.md) { ST.md = G.day; ST.dirty = true; }
+  if (G.ended && !ST.end) { ST.end = 1; statSend(true); return; }
+  if (Date.now() - ST.sent > 40000 && document.visibilityState === 'visible') statSend();
+}, 3000);
+setTimeout(() => statSend(true), 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') statSend(true); });
+addEventListener('pagehide', () => statSend(true));
