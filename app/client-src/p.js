@@ -18,7 +18,8 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
   POST.down = new THREE.ShaderMaterial({ ...flat,
     uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pre: { value: 0 }, thr: { value: 1.05 }, knee: { value: 0.45 } },
     fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float pre, thr, knee; varying vec2 vUv;
-      vec3 s(vec2 o) { return texture2D(t, vUv + o * px).rgb; }
+      bool bad(vec3 v) { return any(equal(floatBitsToUint(v) & uvec3(0x7f800000u), uvec3(0x7f800000u))); } // NaN or Inf, read from the bits so no compiler can fold it away
+      vec3 s(vec2 o) { vec3 v = texture2D(t, vUv + o * px).rgb; return pre > 0.5 ? (bad(v) ? vec3(0.0) : clamp(v, 0.0, 64.0)) : v; } // one bad pixel must never spread through the glow
       void main() {
         vec3 c = (s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.125
                + (s(vec2(-2.0, -2.0)) + s(vec2(2.0, -2.0)) + s(vec2(-2.0, 2.0)) + s(vec2(2.0, 2.0))) * 0.03125
@@ -41,6 +42,7 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
   POST.fin = new THREE.ShaderMaterial({ ...flat,
     uniforms: { tS: { value: null }, tB: { value: null }, bloom: { value: POST.bloom }, expo: { value: 1 }, warm: { value: 0 }, vig: { value: POST.vig }, time: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } },
     fragmentShader: `uniform sampler2D tS, tB; uniform float bloom, expo, warm, vig, time; uniform vec2 res; varying vec2 vUv;
+      bool bad(vec3 v) { return any(equal(floatBitsToUint(v) & uvec3(0x7f800000u), uvec3(0x7f800000u))); }
       vec3 neutral(vec3 c) { // Khronos PBR Neutral
         float x = min(c.r, min(c.g, c.b)), off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
         float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c;
@@ -50,7 +52,9 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
       vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
       float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() {
-        vec3 c = (texture2D(tS, vUv).rgb + texture2D(tB, vUv).rgb * bloom) * expo;
+        vec3 cs = texture2D(tS, vUv).rgb, cb = texture2D(tB, vUv).rgb;
+        if (bad(cs)) cs = vec3(0.0); if (bad(cb)) cb = vec3(0.0);
+        vec3 c = (cs + cb * bloom) * expo;
         c = neutral(max(c, 0.0));
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
         c = mix(vec3(l), c, 1.07);                                                      // a touch more colour

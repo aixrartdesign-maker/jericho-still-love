@@ -76,21 +76,25 @@ const BD = new THREE.Object3D(); BD.rotation.order = 'YXZ';
 function placeBird(im, i, b, flap, roll, pitch) {
   BD.position.set(b.x, b.y, b.z); BD.rotation.set(pitch || 0, b.h, roll || 0); BD.scale.set(b.sz, b.sz * flap || 1e-4, b.sz); if (b.y < -10) BD.scale.setScalar(1e-4); BD.updateMatrix(); im.setMatrixAt(i, BD.matrix);
 }
+function clearLens(b, R) { // a bird never passes right in front of the lens: one that would come closer than R is drawn on the edge of that space instead
+  const c = camera.position, dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz);
+  if (d >= R) return; if (d < 1e-3) { b.y = c.y + R; return; } const k = R / d; b.x = c.x + dx * k; b.y = c.y + dy * k; b.z = c.z + dz * k;
+}
 function updateFlocks(dt) {
   const t = G.now, hope = G.hope || 0, col = G.collapsed;
   // ravens: high, slow circles over the shut city while it stands; they leave when it falls
   { const F = FLOCK.raven, want = !col && G.stage <= 4 ? 1 : 0;
     F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 10 + b.k * 12 + (1 - b.on) * 120, a = t * (0.09 + b.k * 0.05) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz; // high over the shut city, soaring more than flapping
       b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 30 + b.k * 12 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
-      const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
+      clearLens(b, 8); const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // doves: a small flock over the camp; after the fall, all of them rise out of the ruins and wheel above
   { const F = FLOCK.dove, burst = col ? clamp((t - (G.tCol || -100) - 3) / 6, 0, 1) : 0;
-    F.s.forEach((b, i) => { const ruins = col && (i >= 5 || G.stage >= 5), cx = ruins ? lerp(CFG.cx, P.x, 0.45) : 0, cz = ruins ? lerp(CFG.cz, P.z, 0.45) : 92, r = ruins ? 6 + b.k * 8 : 5 + b.k * 5;
+    F.s.forEach((b, i) => { const ruins = col && (i >= 5 || G.stage >= 5), cx = ruins ? lerp(CFG.cx, P.x, 0.45) : -11, cz = ruins ? lerp(CFG.cz, P.z, 0.45) : 97, r = ruins ? 6 + b.k * 8 : 5 + b.k * 5;
       const vis = ruins ? burst : i < 5 && G.stage <= 2 ? 1 : 0; b.on = damp(b.on, vis, 1.2, dt);
       const a = t * (0.45 + b.k * 0.25) + b.ph, rise = ruins ? (1 - burst) * -14 : 0;
-      b.x = cx + Math.cos(a) * r; b.z = cz + Math.sin(a) * r; b.y = (ruins ? 6 : 7) + b.k * 5 + Math.sin(t * 0.9 + b.ph) * 1.2 + rise; b.h = Math.atan2(-Math.sin(a), Math.cos(a));
-      if (b.on < 0.02) b.y = -50; placeBird(F.im, i, b, 0.15 + Math.abs(Math.sin(t * 11 + b.ph)) * 0.95, -0.4); });
+      b.x = cx + Math.cos(a) * r; b.z = cz + Math.sin(a) * r; b.y = (ruins ? 6 : 10) + b.k * 5 + Math.sin(t * 0.9 + b.ph) * 1.2 + rise; b.h = Math.atan2(-Math.sin(a), Math.cos(a));
+      if (b.on < 0.02) b.y = -50; else clearLens(b, 5); placeBird(F.im, i, b, 0.15 + Math.abs(Math.sin(t * 11 + b.ph)) * 0.95, -0.4); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // sparrows: flit from spot to spot around your feet, rest on the ground, fly on when you come close
   { const F = FLOCK.sparrow, live = G.phase !== 'intro' && (G.stage === 1 || G.stage >= 4);
@@ -99,7 +103,7 @@ function updateFlocks(dt) {
       const near = Math.hypot(b.x - P.x, b.z - P.z);
       if (b.y < -10 || near > 22) { const a = R2() * TAU, d = 6 + R2() * 9; b.x = P.x + Math.sin(a) * d; b.z = P.z + Math.cos(a) * d; b.y = groundY(b.x, b.z) + 0.05; b.rest = t + R2() * 3; b.fly = 0; }
       if (!b.fly && (t > b.rest || near < 2.4)) { const a = R2() * TAU, d = 2.5 + R2() * 5; b.sx = b.x; b.sz2 = b.z; b.sy = b.y; b.tx = P.x + Math.sin(a) * (4 + d); b.tz = P.z + Math.cos(a) * (4 + d); b.t0 = t; b.fly = 1; b.h = Math.atan2(b.tx - b.x, b.tz - b.z); }
-      if (b.fly) { const k = clamp((t - b.t0) / 1.1, 0, 1), gy = groundY(b.tx, b.tz) + 0.05; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz2, b.tz, k); b.y = lerp(b.sy, gy, k) + Math.sin(k * Math.PI) * 1.6;
+      if (b.fly) { const k = clamp((t - b.t0) / 1.1, 0, 1), gy = groundY(b.tx, b.tz) + 0.05; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz2, b.tz, k); b.y = lerp(b.sy, gy, k) + Math.sin(k * Math.PI) * 1.6; clearLens(b, 1.6);
         placeBird(F.im, i, b, 0.2 + Math.abs(Math.sin(t * 26 + b.ph)), 0, -0.15); if (k >= 1) { b.fly = 0; b.rest = t + 1 + R2() * 3.5; } }
       else { if (Math.sin(t * 3 + b.ph) > 0.92) b.h += (R2() - 0.5) * 1.2; placeBird(F.im, i, b, 0.12, 0, 0.1 + Math.max(0, Math.sin(t * 5 + b.ph)) * 0.35); } });
     F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; }
@@ -110,7 +114,7 @@ function updateFlocks(dt) {
       const ax = G.stage >= 5 && i % 2 ? CFG.cx : P.x, az = G.stage >= 5 && i % 2 ? CFG.cz : P.z;
       if (b.y < -10 || Math.hypot(b.ax - ax, b.az - az) > 30 || b.ax === undefined) { const a = R2() * TAU, d = 2 + R2() * 5; b.ax = ax + Math.sin(a) * d; b.az = az + Math.cos(a) * d; }
       b.x = b.ax + Math.sin(t * (0.7 + b.k * 0.5) + b.ph) * 1.8 + Math.sin(t * 2.3 + b.ph) * 0.3; b.z = b.az + Math.cos(t * (0.6 + b.k * 0.4) + b.ph * 1.3) * 1.8;
-      b.y = groundY(b.x, b.z) + 0.6 + Math.sin(t * 1.7 + b.ph) * 0.45 + Math.abs(Math.sin(t * 5 + b.ph)) * 0.15; b.h = t * 0.5 + b.ph;
+      b.y = groundY(b.x, b.z) + 0.6 + Math.sin(t * 1.7 + b.ph) * 0.45 + Math.abs(Math.sin(t * 5 + b.ph)) * 0.15; b.h = t * 0.5 + b.ph; clearLens(b, 0.9);
       placeBird(F.im, i, b, 0.1 + Math.abs(Math.sin(t * 24 + b.ph)) * 1.1, 0, -0.5); });
     F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; if (F.im.instanceColor) F.im.instanceColor.needsUpdate = true; }
 }

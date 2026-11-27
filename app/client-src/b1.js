@@ -96,7 +96,7 @@
       '  vec2 nn = (n1 * 0.9 + n2 * 0.6 + n3 * 0.34) * (0.3 + 0.7 * calm);',
       '  vec3 n = normalize(vec3(nn.x * 0.5, 1.0, nn.y * 0.5));',
       '  vec3 V = normalize(cameraPosition - vWp);',
-      '  float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);',
+      '  float fres = 0.03 + 0.97 * pow(clamp(1.0 - dot(n, V), 0.0, 1.0), 5.0);',
       '  float dk = 1.0 - exp(-max(depth, 0.0) * 4.2);',
       '  vec3 body = mix(cB, cA, dk);',
       '  vec3 R = reflect(-V, n); R.y = abs(R.y);',
@@ -312,10 +312,10 @@ const beacon = new THREE.Group(); beacon.visible = false; scene.add(beacon);
   const ru = { t: U.t, op: { value: 0.9 } }; beacon.userData.ops.push({ u: ru.op, base: 0.9 });
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShaderMaterial({ uniforms: ru, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
     vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: ['uniform float t; uniform float op; varying vec2 vU;', 'void main() {', '  float r = length(vU - 0.5) * 12.0;',
-      '  float a = exp(-pow((r - 2.5) / 0.32, 2.0)) * 0.75 + exp(-r * r * 0.22) * 0.35;',
-      '  for (int k = 0; k < 3; k++) { float f = fract(t * 0.28 + float(k) / 3.0); a += exp(-pow((r - (2.3 + f * 3.4)) / (0.2 + f * 0.35), 2.0)) * (1.0 - f) * (1.0 - f) * 0.55; }',
-      '  a *= op * smoothstep(6.0, 5.0, r); gl_FragColor = vec4(1.0, 0.86, 0.55, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
+    fragmentShader: ['uniform float t; uniform float op; varying vec2 vU;', 'float sq(float x) { return x * x; }', 'void main() {', '  float r = length(vU - 0.5) * 12.0;', // squares written out: pow() of a negative number is undefined and some GPUs return NaN
+      '  float a = exp(-sq((r - 2.5) / 0.32)) * 0.75 + exp(-r * r * 0.22) * 0.35;',
+      '  for (int k = 0; k < 3; k++) { float f = fract(t * 0.28 + float(k) / 3.0); a += exp(-sq((r - (2.3 + f * 3.4)) / (0.2 + f * 0.35))) * (1.0 - f) * (1.0 - f) * 0.55; }',
+      '  a *= op * (1.0 - smoothstep(5.0, 6.0, r)); gl_FragColor = vec4(1.0, 0.86, 0.55, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.32; beacon.add(ring); beacon.userData.ring = ring;
 }
 const beaconPos = (i) => { const a = (i * TAU) / 7; return { x: CFG.cx + Math.sin(a) * CFG.beaconR, z: CFG.cz + Math.cos(a) * CFG.beaconR }; };

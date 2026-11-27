@@ -1081,7 +1081,7 @@ function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groun
       '  vec2 nn = (n1 * 0.9 + n2 * 0.6 + n3 * 0.34) * (0.3 + 0.7 * calm);',
       '  vec3 n = normalize(vec3(nn.x * 0.5, 1.0, nn.y * 0.5));',
       '  vec3 V = normalize(cameraPosition - vWp);',
-      '  float fres = 0.03 + 0.97 * pow(1.0 - max(dot(n, V), 0.0), 5.0);',
+      '  float fres = 0.03 + 0.97 * pow(clamp(1.0 - dot(n, V), 0.0, 1.0), 5.0);',
       '  float dk = 1.0 - exp(-max(depth, 0.0) * 4.2);',
       '  vec3 body = mix(cB, cA, dk);',
       '  vec3 R = reflect(-V, n); R.y = abs(R.y);',
@@ -1297,10 +1297,10 @@ const beacon = new THREE.Group(); beacon.visible = false; scene.add(beacon);
   const ru = { t: U.t, op: { value: 0.9 } }; beacon.userData.ops.push({ u: ru.op, base: 0.9 });
   const ring = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShaderMaterial({ uniforms: ru, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
     vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: ['uniform float t; uniform float op; varying vec2 vU;', 'void main() {', '  float r = length(vU - 0.5) * 12.0;',
-      '  float a = exp(-pow((r - 2.5) / 0.32, 2.0)) * 0.75 + exp(-r * r * 0.22) * 0.35;',
-      '  for (int k = 0; k < 3; k++) { float f = fract(t * 0.28 + float(k) / 3.0); a += exp(-pow((r - (2.3 + f * 3.4)) / (0.2 + f * 0.35), 2.0)) * (1.0 - f) * (1.0 - f) * 0.55; }',
-      '  a *= op * smoothstep(6.0, 5.0, r); gl_FragColor = vec4(1.0, 0.86, 0.55, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
+    fragmentShader: ['uniform float t; uniform float op; varying vec2 vU;', 'float sq(float x) { return x * x; }', 'void main() {', '  float r = length(vU - 0.5) * 12.0;', // squares written out: pow() of a negative number is undefined and some GPUs return NaN
+      '  float a = exp(-sq((r - 2.5) / 0.32)) * 0.75 + exp(-r * r * 0.22) * 0.35;',
+      '  for (int k = 0; k < 3; k++) { float f = fract(t * 0.28 + float(k) / 3.0); a += exp(-sq((r - (2.3 + f * 3.4)) / (0.2 + f * 0.35))) * (1.0 - f) * (1.0 - f) * 0.55; }',
+      '  a *= op * (1.0 - smoothstep(5.0, 6.0, r)); gl_FragColor = vec4(1.0, 0.86, 0.55, a);', '  #include <colorspace_fragment>', '}'].join('\n') }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.32; beacon.add(ring); beacon.userData.ring = ring;
 }
 const beaconPos = (i) => { const a = (i * TAU) / 7; return { x: CFG.cx + Math.sin(a) * CFG.beaconR, z: CFG.cz + Math.cos(a) * CFG.beaconR }; };
@@ -1386,21 +1386,25 @@ const BD = new THREE.Object3D(); BD.rotation.order = 'YXZ';
 function placeBird(im, i, b, flap, roll, pitch) {
   BD.position.set(b.x, b.y, b.z); BD.rotation.set(pitch || 0, b.h, roll || 0); BD.scale.set(b.sz, b.sz * flap || 1e-4, b.sz); if (b.y < -10) BD.scale.setScalar(1e-4); BD.updateMatrix(); im.setMatrixAt(i, BD.matrix);
 }
+function clearLens(b, R) { // a bird never passes right in front of the lens: one that would come closer than R is drawn on the edge of that space instead
+  const c = camera.position, dx = b.x - c.x, dy = b.y - c.y, dz = b.z - c.z, d = Math.hypot(dx, dy, dz);
+  if (d >= R) return; if (d < 1e-3) { b.y = c.y + R; return; } const k = R / d; b.x = c.x + dx * k; b.y = c.y + dy * k; b.z = c.z + dz * k;
+}
 function updateFlocks(dt) {
   const t = G.now, hope = G.hope || 0, col = G.collapsed;
   // ravens: high, slow circles over the shut city while it stands; they leave when it falls
   { const F = FLOCK.raven, want = !col && G.stage <= 4 ? 1 : 0;
     F.s.forEach((b, i) => { if (!b.seen) { b.seen = 1; b.on = want; } b.on = damp(b.on, want, 1.6, dt); const r = 10 + b.k * 12 + (1 - b.on) * 120, a = t * (0.09 + b.k * 0.05) * (i % 2 ? 1 : -1) + b.ph, ox = CFG.cx, oz = CFG.cz; // high over the shut city, soaring more than flapping
       b.x = ox + Math.cos(a) * r; b.z = oz + Math.sin(a) * r; b.y = 30 + b.k * 12 + Math.sin(t * 0.3 + b.ph) * 1.5 + (1 - b.on) * 40; b.h = Math.atan2(-Math.sin(a), Math.cos(a)) * (i % 2 ? 1 : -1) + (i % 2 ? 0 : Math.PI);
-      const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
+      clearLens(b, 8); const flap = Math.sin(t * 0.45 + b.ph) > 0.7; placeBird(F.im, i, b, flap ? 0.55 + Math.sin(t * 14 + b.ph) * 0.45 : 0.85, (i % 2 ? -1 : 1) * 0.28); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // doves: a small flock over the camp; after the fall, all of them rise out of the ruins and wheel above
   { const F = FLOCK.dove, burst = col ? clamp((t - (G.tCol || -100) - 3) / 6, 0, 1) : 0;
-    F.s.forEach((b, i) => { const ruins = col && (i >= 5 || G.stage >= 5), cx = ruins ? lerp(CFG.cx, P.x, 0.45) : 0, cz = ruins ? lerp(CFG.cz, P.z, 0.45) : 92, r = ruins ? 6 + b.k * 8 : 5 + b.k * 5;
+    F.s.forEach((b, i) => { const ruins = col && (i >= 5 || G.stage >= 5), cx = ruins ? lerp(CFG.cx, P.x, 0.45) : -11, cz = ruins ? lerp(CFG.cz, P.z, 0.45) : 97, r = ruins ? 6 + b.k * 8 : 5 + b.k * 5;
       const vis = ruins ? burst : i < 5 && G.stage <= 2 ? 1 : 0; b.on = damp(b.on, vis, 1.2, dt);
       const a = t * (0.45 + b.k * 0.25) + b.ph, rise = ruins ? (1 - burst) * -14 : 0;
-      b.x = cx + Math.cos(a) * r; b.z = cz + Math.sin(a) * r; b.y = (ruins ? 6 : 7) + b.k * 5 + Math.sin(t * 0.9 + b.ph) * 1.2 + rise; b.h = Math.atan2(-Math.sin(a), Math.cos(a));
-      if (b.on < 0.02) b.y = -50; placeBird(F.im, i, b, 0.15 + Math.abs(Math.sin(t * 11 + b.ph)) * 0.95, -0.4); });
+      b.x = cx + Math.cos(a) * r; b.z = cz + Math.sin(a) * r; b.y = (ruins ? 6 : 10) + b.k * 5 + Math.sin(t * 0.9 + b.ph) * 1.2 + rise; b.h = Math.atan2(-Math.sin(a), Math.cos(a));
+      if (b.on < 0.02) b.y = -50; else clearLens(b, 5); placeBird(F.im, i, b, 0.15 + Math.abs(Math.sin(t * 11 + b.ph)) * 0.95, -0.4); });
     F.im.visible = F.s.some((b) => b.on > 0.02); F.im.instanceMatrix.needsUpdate = true; }
   // sparrows: flit from spot to spot around your feet, rest on the ground, fly on when you come close
   { const F = FLOCK.sparrow, live = G.phase !== 'intro' && (G.stage === 1 || G.stage >= 4);
@@ -1409,7 +1413,7 @@ function updateFlocks(dt) {
       const near = Math.hypot(b.x - P.x, b.z - P.z);
       if (b.y < -10 || near > 22) { const a = R2() * TAU, d = 6 + R2() * 9; b.x = P.x + Math.sin(a) * d; b.z = P.z + Math.cos(a) * d; b.y = groundY(b.x, b.z) + 0.05; b.rest = t + R2() * 3; b.fly = 0; }
       if (!b.fly && (t > b.rest || near < 2.4)) { const a = R2() * TAU, d = 2.5 + R2() * 5; b.sx = b.x; b.sz2 = b.z; b.sy = b.y; b.tx = P.x + Math.sin(a) * (4 + d); b.tz = P.z + Math.cos(a) * (4 + d); b.t0 = t; b.fly = 1; b.h = Math.atan2(b.tx - b.x, b.tz - b.z); }
-      if (b.fly) { const k = clamp((t - b.t0) / 1.1, 0, 1), gy = groundY(b.tx, b.tz) + 0.05; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz2, b.tz, k); b.y = lerp(b.sy, gy, k) + Math.sin(k * Math.PI) * 1.6;
+      if (b.fly) { const k = clamp((t - b.t0) / 1.1, 0, 1), gy = groundY(b.tx, b.tz) + 0.05; b.x = lerp(b.sx, b.tx, k); b.z = lerp(b.sz2, b.tz, k); b.y = lerp(b.sy, gy, k) + Math.sin(k * Math.PI) * 1.6; clearLens(b, 1.6);
         placeBird(F.im, i, b, 0.2 + Math.abs(Math.sin(t * 26 + b.ph)), 0, -0.15); if (k >= 1) { b.fly = 0; b.rest = t + 1 + R2() * 3.5; } }
       else { if (Math.sin(t * 3 + b.ph) > 0.92) b.h += (R2() - 0.5) * 1.2; placeBird(F.im, i, b, 0.12, 0, 0.1 + Math.max(0, Math.sin(t * 5 + b.ph)) * 0.35); } });
     F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; }
@@ -1420,7 +1424,7 @@ function updateFlocks(dt) {
       const ax = G.stage >= 5 && i % 2 ? CFG.cx : P.x, az = G.stage >= 5 && i % 2 ? CFG.cz : P.z;
       if (b.y < -10 || Math.hypot(b.ax - ax, b.az - az) > 30 || b.ax === undefined) { const a = R2() * TAU, d = 2 + R2() * 5; b.ax = ax + Math.sin(a) * d; b.az = az + Math.cos(a) * d; }
       b.x = b.ax + Math.sin(t * (0.7 + b.k * 0.5) + b.ph) * 1.8 + Math.sin(t * 2.3 + b.ph) * 0.3; b.z = b.az + Math.cos(t * (0.6 + b.k * 0.4) + b.ph * 1.3) * 1.8;
-      b.y = groundY(b.x, b.z) + 0.6 + Math.sin(t * 1.7 + b.ph) * 0.45 + Math.abs(Math.sin(t * 5 + b.ph)) * 0.15; b.h = t * 0.5 + b.ph;
+      b.y = groundY(b.x, b.z) + 0.6 + Math.sin(t * 1.7 + b.ph) * 0.45 + Math.abs(Math.sin(t * 5 + b.ph)) * 0.15; b.h = t * 0.5 + b.ph; clearLens(b, 0.9);
       placeBird(F.im, i, b, 0.1 + Math.abs(Math.sin(t * 24 + b.ph)) * 1.1, 0, -0.5); });
     F.im.visible = live; F.im.instanceMatrix.needsUpdate = true; if (F.im.instanceColor) F.im.instanceColor.needsUpdate = true; }
 }
@@ -2993,7 +2997,8 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
   POST.down = new THREE.ShaderMaterial({ ...flat,
     uniforms: { t: { value: null }, px: { value: new THREE.Vector2() }, pre: { value: 0 }, thr: { value: 1.05 }, knee: { value: 0.45 } },
     fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float pre, thr, knee; varying vec2 vUv;
-      vec3 s(vec2 o) { return texture2D(t, vUv + o * px).rgb; }
+      bool bad(vec3 v) { return any(equal(floatBitsToUint(v) & uvec3(0x7f800000u), uvec3(0x7f800000u))); } // NaN or Inf, read from the bits so no compiler can fold it away
+      vec3 s(vec2 o) { vec3 v = texture2D(t, vUv + o * px).rgb; return pre > 0.5 ? (bad(v) ? vec3(0.0) : clamp(v, 0.0, 64.0)) : v; } // one bad pixel must never spread through the glow
       void main() {
         vec3 c = (s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.125
                + (s(vec2(-2.0, -2.0)) + s(vec2(2.0, -2.0)) + s(vec2(-2.0, 2.0)) + s(vec2(2.0, 2.0))) * 0.03125
@@ -3016,6 +3021,7 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
   POST.fin = new THREE.ShaderMaterial({ ...flat,
     uniforms: { tS: { value: null }, tB: { value: null }, bloom: { value: POST.bloom }, expo: { value: 1 }, warm: { value: 0 }, vig: { value: POST.vig }, time: { value: 0 }, res: { value: new THREE.Vector2(1, 1) } },
     fragmentShader: `uniform sampler2D tS, tB; uniform float bloom, expo, warm, vig, time; uniform vec2 res; varying vec2 vUv;
+      bool bad(vec3 v) { return any(equal(floatBitsToUint(v) & uvec3(0x7f800000u), uvec3(0x7f800000u))); }
       vec3 neutral(vec3 c) { // Khronos PBR Neutral
         float x = min(c.r, min(c.g, c.b)), off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
         float p = max(c.r, max(c.g, c.b)); if (p < 0.76) return c;
@@ -3025,7 +3031,9 @@ const POST = { on: false, ok: false, w: 0, h: 0, rt: null, mips: [], bloom: 0.22
       vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
       float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() {
-        vec3 c = (texture2D(tS, vUv).rgb + texture2D(tB, vUv).rgb * bloom) * expo;
+        vec3 cs = texture2D(tS, vUv).rgb, cb = texture2D(tB, vUv).rgb;
+        if (bad(cs)) cs = vec3(0.0); if (bad(cb)) cb = vec3(0.0);
+        vec3 c = (cs + cb * bloom) * expo;
         c = neutral(max(c, 0.0));
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
         c = mix(vec3(l), c, 1.07);                                                      // a touch more colour
