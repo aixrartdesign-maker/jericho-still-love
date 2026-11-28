@@ -139,27 +139,27 @@ const DUST = { n: 460, on: false, t: 0 };
   DUST.pos = new Float32Array(DUST.n * 3); DUST.vel = new Float32Array(DUST.n * 3);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(DUST.pos, 3));
   const map = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
-  DUST.pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 10, map, transparent: true, opacity: 0, depthWrite: false, color: 0xd6c7a4, sizeAttenuation: true }));
+  DUST.pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 3.6, map, transparent: true, opacity: 0, depthWrite: false, color: 0xab8f68, sizeAttenuation: true }));
   DUST.pts.frustumCulled = false; DUST.pts.visible = false; DUST.pts.renderOrder = 6; scene.add(DUST.pts);
   DUST.wave = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 72), new THREE.MeshBasicMaterial({ color: 0xe8d9b4, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   DUST.wave.rotation.x = -Math.PI / 2; DUST.wave.position.set(CFG.cx, 1.25, CFG.cz); DUST.wave.visible = false; scene.add(DUST.wave);
 }
-const GD = { n: 110, on: false, t: 0, list: [] }; // dust that rolls out along the ground from the foot of the falling wall
+const GD = { n: 170, on: false, t: 0, list: [] }; // dust that rolls out along the ground from the foot of the falling wall
 {
   const map = canvasTex(128, 128, (c) => { for (let i = 0; i < 7; i++) { const x = 34 + Math.random() * 60, y = 40 + Math.random() * 50, r = 26 + Math.random() * 30, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.6, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } });
-  for (let i = 0; i < GD.n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xcdb892, transparent: true, opacity: 0, depthWrite: false, fog: true })); s.visible = false; s.renderOrder = 5; scene.add(s); GD.list.push({ s, a: 0, r: 0, v: 0, y: 0, k: 0, d: 0, rot: 0 }); }
+  for (let i = 0; i < GD.n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0x9d7f58, transparent: true, opacity: 0, depthWrite: false, fog: true })); s.visible = false; s.renderOrder = 5; scene.add(s); GD.list.push({ s, a: 0, r: 0, v: 0, y: 0, k: 0, d: 0, rot: 0 }); }
 }
 function startGroundDust() {
-  GD.list.forEach((q, i) => { q.a = (i / GD.n) * TAU + (R() - 0.5) * 0.12; q.r = CFG.wallR + (R() - 0.3) * 3; q.v = 3.5 + R() * 5.5; q.y = 0.3 + R() * 0.9; q.k = 2.6 + R() * 2.4; q.d = R() * 1.6; q.rot = (R() - 0.5) * 0.4; q.s.material.rotation = R() * TAU; q.s.visible = true; q.s.material.opacity = 0; });
+  GD.list.forEach((q, i) => { q.a = (i / GD.n) * TAU + (R() - 0.5) * 0.12; q.r = CFG.wallR + (R() - 0.3) * 3; q.v = 3 + R() * 5; q.y = 0.05 + R() * 0.35; q.k = 0.9 + R() * 1.1; q.d = R() * 1.6; q.rot = (R() - 0.5) * 0.4; q.s.material.rotation = R() * TAU; q.s.visible = true; q.s.material.opacity = 0; });
   GD.on = true; GD.t = 0;
 }
 function updateGroundDust(dt) {
   if (!GD.on) return; GD.t += dt; let live = false;
   for (const q of GD.list) {
     const t = GD.t - q.d; if (t < 0) { live = true; continue; }
-    q.v *= Math.exp(-0.55 * dt); q.r += q.v * dt; const x = CFG.cx + Math.sin(q.a) * q.r, z = CFG.cz + Math.cos(q.a) * q.r, size = q.k * (1 + t * 0.85);
-    q.s.position.set(x, groundY(x, z) + q.y + size * 0.28 + t * 0.12, z); q.s.scale.set(size * 1.5, size, 1); q.s.material.rotation += q.rot * dt;
-    const o = t < 0.6 ? t / 0.6 : Math.max(0, 1 - (t - 0.6) / 8.5); q.s.material.opacity = o * 0.62; if (o > 0) live = true; else q.s.visible = false;
+    q.v *= Math.exp(-0.55 * dt); q.r += q.v * dt; const x = CFG.cx + Math.sin(q.a) * q.r, z = CFG.cz + Math.cos(q.a) * q.r, size = q.k * (1 + t * 0.32);
+    q.s.position.set(x, groundY(x, z) + q.y + size * 0.32 + t * 0.04, z); q.s.scale.set(size * 1.6, size, 1); q.s.material.rotation += q.rot * dt;
+    const o = t < 0.6 ? t / 0.6 : Math.max(0, 1 - (t - 0.6) / 8.5); q.s.material.opacity = o * 0.5; if (o > 0) live = true; else q.s.visible = false;
   }
   if (!live || GD.t > 12) { GD.on = false; GD.list.forEach((q) => { q.s.visible = false; }); }
 }

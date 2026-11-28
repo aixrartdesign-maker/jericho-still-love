@@ -240,8 +240,19 @@ function tex(name, repeat, ext = 'jpg') {
 }
 const glb = (name) => new Promise((res) => gltfLoader.load(`/assets/models/${name}.glb`, res, undefined, () => res(null)));
 function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); draw(x, w, h); cleanFringe(x, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// Safari dithers canvas gradients, and in nearly transparent pixels the dithered colour, once un-premultiplied, turns into
+// loud coloured speckle (seen as rainbow grain over glows and dust). Re-derive the colour of see-through pixels from an
+// alpha-weighted blur of their neighbours; opaque pixels, and so text, are left exactly as drawn.
+function cleanFringe(x, w, h) {
+  if (w * h > 512 * 512) return; const im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, P = [new Float32Array(n), new Float32Array(n), new Float32Array(n)], A = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const a = d[i * 4 + 3] / 255; A[i] = a; for (let k = 0; k < 3; k++) P[k][i] = d[i * 4 + k] * a; }
+  const box = (src) => { const t = new Float32Array(n), o = new Float32Array(n), r = 2; for (let y = 0; y < h; y++) { let s = 0; for (let i = -r; i <= r; i++) s += src[y * w + Math.min(w - 1, Math.max(0, i))]; for (let X = 0; X < w; X++) { t[y * w + X] = s; s += src[y * w + Math.min(w - 1, X + r + 1)] - src[y * w + Math.max(0, X - r)]; } } for (let X = 0; X < w; X++) { let s = 0; for (let i = -r; i <= r; i++) s += t[Math.min(h - 1, Math.max(0, i)) * w + X]; for (let y = 0; y < h; y++) { o[y * w + X] = s; s += t[Math.min(h - 1, y + r + 1) * w + X] - t[Math.max(0, y - r) * w + X]; } } return o; };
+  const BA = box(A), BP = P.map(box);
+  for (let i = 0; i < n; i++) { if (d[i * 4 + 3] >= 230 || BA[i] < 1e-4) continue; for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.round(Math.min(255, BP[k][i] / BA[i])); }
+  x.putImageData(im, 0, 0);
 }
 function fixMat(m) { if (!m) return; m.metalness = 0; m.roughness = 0.95; m.side = THREE.DoubleSide; }
 const dummy = new THREE.Object3D();

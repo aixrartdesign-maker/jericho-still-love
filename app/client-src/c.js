@@ -279,6 +279,17 @@ function inTent(x, z) { // standing under one of the camp's tents? returns that 
   for (const t of WORLD.tents || []) { const dx = x - t.x, dz = z - t.z, c = Math.cos(t.a), s = Math.sin(t.a); if (Math.abs(dx * c - dz * s) < 3.3 && Math.abs(dx * s + dz * c) < 3.3) return t; }
   return null;
 }
+function houseOut(o, pad) { // keep a walker out of the houses (and their walled yards) of the fallen city: pushed to the nearest face, it slides along the wall
+  if (!G.collapsed) return; const spots = WORLD.houseSpots || [];
+  for (let k = 0; k < spots.length; k++) {
+    const p = spots[k], H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), dx = o.x - p[0], dz = o.z - p[1], lx = dx * c - dz * s, lz = dx * s + dz * c;
+    const hx = 0.645 * H + 0.3 + pad, back = -0.51 * H - pad, front = 0.51 * H + ([1, 3, 5].includes(k % 6) ? 3.55 : 0.1) + pad;
+    if (Math.abs(lx) >= hx || lz <= back || lz >= front) continue;
+    const e = [hx - lx, lx + hx, lz - back, front - lz], m = Math.min(...e); let nx = lx, nz = lz;
+    if (m === e[0]) nx = hx; else if (m === e[1]) nx = -hx; else if (m === e[2]) nz = back; else nz = front;
+    o.x = p[0] + nx * c + nz * s; o.z = p[1] - nx * s + nz * c;
+  }
+}
 function inHouse(x, z) {
   for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
   return false;
@@ -725,13 +736,14 @@ function updateCompanions(dt) {
     if (G.cheer && c.act.Cheer) want = 'Cheer';
     else if (c.talk > G.now) c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-6 * dt));
     else {
-      trailPoint(c.lag, c.side, WP); const dx = WP.x - c.x, dz = WP.z - c.z, d = Math.hypot(dx, dz);
-      if (d > 0.35) { const sp = Math.min(CFG.speed * (AX.run ? CFG.run * 1.1 : 1.2), d * 2.2 + 0.4); c.pace = sp / CFG.speed; const k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = c.pace > 1.6 && c.act.Run && c.runNat ? 'Run' : 'Walk'; if (want === 'Run') c.act.Run.timeScale = clamp(sp / c.runNat, 0.8, 2.3); }
+      trailPoint(c.lag + (G.stage >= 4 ? 1.6 : 0), c.side * (G.stage >= 4 ? 2 : 1), WP); const dx = WP.x - c.x, dz = WP.z - c.z, d = Math.hypot(dx, dz);
+      if (d > (c.going ? 0.35 : 0.9)) { const sp = Math.min(CFG.speed * (AX.run ? CFG.run * 1.1 : 1.2), d * 2.2 + 0.4); c.pace = sp / CFG.speed; const k = Math.min(1, (sp * dt) / d); c.x += dx * k; c.z += dz * k; c.heading = lerpAngle(c.heading, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); want = c.pace > 1.6 && c.act.Run && c.runNat ? 'Run' : 'Walk'; if (want === 'Run') c.act.Run.timeScale = clamp(sp / c.runNat, 0.8, 2.3); }
       else if (G.stage === 4 || G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
-    if ((want === 'Walk' || want === 'Run') && c.mv < 0.35) want = 'Idle'; // held back: stand rather than walk on the spot
+    houseOut(c, 0.35); c.going = want === 'Walk' || want === 'Run';
+    if ((want === 'Walk' || want === 'Run') && c.mv < 0.6) want = 'Idle'; // held back: stand rather than walk on the spot
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
     if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
     c.mixer.update(dt); c.y = damp(c.y || 0, groundY(c.x, c.z), 14, dt); c.holder.position.set(c.x, c.y, c.z); c.holder.rotation.y = c.heading;
@@ -903,6 +915,13 @@ function buildProcession(sol, lev, kin = {}) {
     for (const sx of [-1, 1]) part(wing, sx * 0.2, 1.13, e * 0.27, e * 0.44, pale, sx * e * -0.16);
   }
   ark.visible = false; scene.add(ark);
+  glb('ark').then((g) => { // the ark made with Higgsfield (Exodus 25:10–22): it replaces the block model once it arrives
+    if (!g) return; const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.material) { o.material.metalness = 0.55; o.material.roughness = 0.38; o.material.side = THREE.FrontSide; } } }); root.updateMatrixWorld(true);
+    let b = new THREE.Box3().setFromObject(root), sz = b.getSize(new THREE.Vector3()); if (sz.x > sz.z) { root.rotation.y = Math.PI / 2; root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); sz = b.getSize(new THREE.Vector3()); }
+    const k = 2.6 / sz.z; root.scale.multiplyScalar(k); root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); const c = b.getCenter(new THREE.Vector3());
+    root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b.min.y + 0.2 * (b.max.y - b.min.y) - 0.12; // the poles, a fifth of the way up, rest where the bearers' shoulders are
+    while (ark.children.length) ark.remove(ark.children[0]); ark.add(root);
+  });
   const cs = 0.61; let nSol = 0, nHorn = 0;
   for (const [role, s, l, gate, lane, wait, spot, lo] of PROC_PLAN) {
     const w = { role, s, l, gate, lane, wait, spot, lo, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
@@ -979,9 +998,13 @@ function updateProcession(dt) {
   for (const w of PROC.walkers) {
     if (!w.on) continue;
     const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
-    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), k = Math.min(1, (sp * dt) / dist); w.x += dx * k; w.z += dz * k; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
+    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4); let ux = dx / dist, uz = dz / dist;
+      { const R = w.role === 'ark' ? 1.9 : 0.95, hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // the pilgrim stands in the way: step to one side and walk on past
+        if (along > 0 && along < 3.2 + R && Math.abs(side) < R + 0.35) { const k2 = (1 - Math.abs(side) / (R + 0.35)) * 1.4, sg = side >= 0 ? 1 : -1, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } }
+      const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
+    houseOut(w, w.role === 'ark' ? 1.3 : 0.35);
     w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
     const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
     if (w.role === 'ark') { // the bearers keep their places at the poles
