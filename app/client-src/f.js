@@ -32,6 +32,7 @@ function updateCamera(dt) {
   const sx = Math.cos(CAM.yaw) * G.side, sz = -Math.sin(CAM.yaw) * G.side;
   let x = P.x + Math.sin(CAM.yaw) * cp * G.camDist, y = P.y + Math.max(0.5, 1.6 + Math.sin(CAM.pitch) * G.camDist), z = P.z + Math.cos(CAM.yaw) * cp * G.camDist;
   if (!G.collapsed) { const dx = x - CFG.cx, dz = z - CFG.cz, r = Math.hypot(dx, dz), min = CFG.keepOut - 0.5; if (r < min) { x = CFG.cx + (dx / (r || 1)) * min; z = CFG.cz + (dz / (r || 1)) * min; } }
+  if (inside) { const p = inside, H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), dx = x - p[0], dz = z - p[1], lx = clamp(dx * c - dz * s, -0.645 * H + 0.45, 0.645 * H - 0.45), lz = clamp(dx * s + dz * c, -0.51 * H + 0.45, 0.51 * H - 0.45); x = p[0] + lx * c + lz * s; z = p[1] - lx * s + lz * c; }
   if (tent) { const c = Math.cos(tent.a), s = Math.sin(tent.a), dx = x - tent.x, dz = z - tent.z, lx = clamp(dx * c - dz * s, -3.1, 3.1), lz = clamp(dx * s + dz * c, -3.1, 9); x = tent.x + lx * c + lz * s; z = tent.z - lx * s + lz * c; y = Math.min(y, P.y + 2.15); }
   y = Math.max(y, groundY(x, z) + 0.75);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt / 6);
@@ -64,7 +65,7 @@ function update(dt) {
       constrain(px, pz);
       { const got = Math.hypot(P.x - px, P.z - pz) / (sp * dt || 1); P.flow = damp(P.flow ?? 1, got, 10, dt); if (P.flow < 0.3) P.moving = false; } // held back by people or a wall: stand rather than walk on the spot
       P.step += Math.hypot(P.x - px, P.z - pz); if (P.step > (HERO.steps ? CFG.speed / (HERO.steps * HERO.stride) : 0.74) * (P.running ? (HERO.runSteps ? (CFG.run * CFG.speed) / (HERO.runSteps * HERO.act.Run.timeScale) / (CFG.speed / (HERO.steps * HERO.stride || 1)) : CFG.run / 1.72) : 1)) { P.step = 0; if (P.jh < 0.05) stampFoot(); } // one print per step of the clip
-      if (!G.movedOnce) { G.movedOnce = true; later(3, hideHint); }
+      if (!G.movedOnce) { G.movedOnce = true; later(5, hideHint); }
     }
     if (G.target) {
       const dx = G.target.x - P.x, dz = G.target.z - P.z, d = Math.hypot(dx, dz);
@@ -102,7 +103,7 @@ function update(dt) {
   }
   updateWall(dt); updateDust(dt); runDoors(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
-  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); }
+  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
   if (WORLD.fires) WORLD.fires.forEach((f, i) => { if (f.visible) f.scale.setScalar(f.userData.s * (0.88 + 0.16 * Math.sin(G.now * 12 + i * 2) + 0.08 * Math.sin(G.now * 29 + i))); });
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
   if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
@@ -111,7 +112,7 @@ function update(dt) {
   const pulse = 1 + Math.sin(G.now * 3) * 0.08; beacon.userData.ring.scale.set(pulse, pulse, 1);
   beacon.userData.U.t.value = G.now; beacon.userData.glow.scale.setScalar(7 * (1 + Math.sin(G.now * 1.7) * 0.06 + Math.sin(G.now * 4.3) * 0.03));
   if (G.target) { const k = clamp((Math.hypot(G.target.x - P.x, G.target.z - P.z) - 3) / 14, 0.14, 1); for (const o of beacon.userData.ops) { if (o.key) o.u[o.key] = o.base * (0.55 + 0.45 * k); else o.u.value = o.base * (o.base > 0.9 ? k : 0.5 + 0.5 * k); } }
-  if (G.frames % 10 === 0) { const jb = $('#jumpBtn'); if (jb) jb.hidden = !COARSE || $('#auto').hidden || G.phase !== 'play'; }
+  if (G.frames % 10 === 0) { const jb = $('#jumpBtn'); if (jb) jb.hidden = !COARSE || $('#auto').hidden || G.phase !== 'play' || G.stage === 3 || G.stage === 4; }
   updateCamera(dt);
   sun.target.position.set(P.x, 0, P.z - 4); sun.position.copy(sun.target.position).addScaledVector(SUNDIR, 130);
   if (SND.ctx) {
@@ -182,14 +183,14 @@ function buildOptions() {
   $('#endCard').addEventListener('click', () => { $('#card').hidden = false; });
   applyText(); buildOptions();
 }
-const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick', 'yardwall', 'tabun'];
+const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick', 'yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom'];
 Promise.all(MODELS.map(glb)).then((arr) => {
   const g = Object.fromEntries(MODELS.map((n, i) => [n, arr[i]]));
   if (LAB) { lab(g); return; }
   setupHero(g.hero); setupHorn(g.shofar); addCompanions([[g.priest, 1.76], [g.woman, 1.62], [g.elder, 1.7]]);
   M.flower = buildFlowers(CFG.n.flowers[0]); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
-  M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true); M.yardwall = instanced(g.yardwall, 24, 3, false); M.tabun = instanced(g.tabun, 6, 0.85, true);
+  M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true); M.yardwall = instanced(g.yardwall, 24, 3, false); M.tabun = instanced(g.tabun, 6, 0.85, true); M.hstair = instanced(g.hstair, 6, 3, false); M.hroof = instanced(g.hroof, 8, 5, false); M.hmat = instanced(g.hmat, 12, 2, false); M.hloom = instanced(g.hloom, 10, 1.75, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
   M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);

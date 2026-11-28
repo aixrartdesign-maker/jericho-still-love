@@ -233,12 +233,15 @@ const HOUSE_H = 6.2 / 1.342; // the house model's height once it is 6.2 m across
 function houseWalls(p) { // the four walls as a fence of small posts, open at the doorway (local +z, toward the city's heart)
   const H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), add = (lx, lz) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r: 0.12, house: true });
   const hx = 0.645 * H, hz = 0.51 * H, d0 = 0.1 * H - 0.25, d1 = 0.43 * H + 0.25;
-  for (let x = -hx; x <= hx + 0.01; x += 0.3) { add(x, -hz); if (x < d0 || x > d1) add(x, hz); }
-  for (let z = -hz; z <= hz + 0.01; z += 0.3) { add(-hx, z); add(hx, z); }
+  for (const t of [0, 0.5]) { // both faces of the thick mud-brick wall: from outside, and from inside the room, so no body passes into it
+    const ax = hx - t, az = hz - t;
+    for (let x = -ax; x <= ax + 0.01; x += 0.3) { add(x, -az); if (x < d0 || x > d1) add(x, az); }
+    for (let z = -az; z <= az + 0.01; z += 0.3) { add(-ax, z); add(ax, z); }
+  }
 }
 // each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
 // a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
-const HX = { group: null, col: [] }, YARD = { walls: [], ovens: [] };
+const HX = { group: null, col: [] }, YARD = { walls: [], ovens: [] }, HXP = { stair: [], roof: [], mat: [], loom: [] };
 function buildHouseExtras(spots) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
   const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
@@ -248,15 +251,19 @@ function buildHouseExtras(spots) {
     const block = (w, h, d, lx, y, lz, col, ry) => at(new THREE.BoxGeometry(w, h, d), lx, y + h / 2, lz, col, ry);
     const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
     const v = k % 6;
-    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
+    const place = (kind, lx, y, lz, ry, dims, uniform) => HXP[kind].push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, y: groundY(p[0] + lx * c + lz * s, p[1] - lx * s + lz * c) - 0.04 + y, ry: p[2] + ry, dims, uniform });
+    // inside every room: a mat with bedding, a lamp and a jug in one corner; a loom for flax in another (Joshua 2:6)
+    if (M.hmat) place('mat', -hx * 0.42, 0, -hz + 1.25, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
+    if (M.hloom && k % 3 !== 2) { place('loom', hx - 1.05, 0, -hz + 0.95, 0, [0, 1.75, 0], true); solid(hx - 1.05, -hz + 0.95, 0.5); }
+    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; if (M.hstair) place('stair', side * (hx + 0.48), 0, -hz + 1.56, 0, [0.95, top, 2.95]); else for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
     if (v === 1 || v === 5 || v === 3) { // a walled yard in front: mud brick on a stone footing, a wide gate in the middle, a clay bread oven (tabun)
       const d = 3.4, gate = 1.3, ox = -hx * 0.55, wall = (lx0, lz0, lx1, lz1) => { const len = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(2, Math.round(len / 0.45)); YARD.walls.push({ x: p[0] + ((lx0 + lx1) / 2) * c + ((lz0 + lz1) / 2) * s, z: p[1] - ((lx0 + lx1) / 2) * s + ((lz0 + lz1) / 2) * c, ry: p[2] + Math.atan2(lz1 - lz0, lx1 - lx0) * -1, len }); for (let i = 0; i <= n; i++) solid(lx0 + ((lx1 - lx0) * i) / n, lz0 + ((lz1 - lz0) * i) / n, 0.22); };
       for (const sx of [-1, 1]) { wall(sx * (hx + 0.25), hz + 0.1, sx * (hx + 0.25), hz + d); wall(sx * gate, hz + d, sx * (hx + 0.25), hz + d); }
       YARD.ovens.push([p[0] + ox * c + (hz + 1.3) * s, p[1] - ox * s + (hz + 1.3) * c, p[2] + k]); solid(ox, hz + 1.3, 0.5);
     }
     if (v === 2 || v === 4 || v === 5) { // the flat roof that was: beam ends through the wall top, and the back half still roofed with reeds and clay
-      for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD);
-      block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED);
+      if (M.hroof) place('roof', 0, top - 0.32, -hz * 0.47, 0, [2 * hx + 0.35, 0.55, hz * 1.08]);
+      else { for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD); block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED); }
     }
     if (v === 3) { block(hx * 1.0, H * 0.42, hz * 0.95, -hx * 0.48, top, -hz * 0.5, mud); block(0.5, 0.7, 0.06, -hx * 0.48, top + 0.6, -hz * 0.02, 0x2e2216); } // an upper room on the roof, its little window toward the city
     if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42) * (v ? 1 : -1); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42) * (v ? 1 : -1), -hz + 1.5, 1.05); } // storage jars along the wall
@@ -273,11 +280,30 @@ function buildHouseExtras(spots) {
     im.instanceMatrix.needsUpdate = true; im.visible = false;
   }
   if (M.tabun) { put(M.tabun, YARD.ovens.map(([x, z, ry]) => [x, z, ry, 1, -0.04])); M.tabun.visible = false; }
+  for (const [kind, im] of [['stair', M.hstair], ['roof', M.hroof], ['mat', M.hmat], ['loom', M.hloom]]) if (im) { placeFit(im, HXP[kind], kind === 'stair'); im.visible = false; }
   if (M.house) { const t = new THREE.Color(); spots.forEach((p, k) => M.house.setColorAt(k, t.setHex([0xffffff, 0xe8dccb, 0xf4e6d0, 0xdccfba, 0xfff4e4][k % 5]))); if (M.house.instanceColor) M.house.instanceColor.needsUpdate = true; }
+}
+function placeFit(im, list, rising) { // stretch a generated model to the measured place: dims are [across, height, along] in the house's frame (0 = keep proportion)
+  im.geometry.computeBoundingBox(); const bb = im.geometry.boundingBox, gx = bb.max.x - bb.min.x, gy = bb.max.y - bb.min.y, gz = bb.max.z - bb.min.z;
+  let flipRise = 0; if (rising) { const p = im.geometry.attributes.position, alongZ0 = gz >= gx; let a = 0, na = 0, b = 0, nb = 0; for (let i = 0; i < p.count; i++) { const t = alongZ0 ? p.getZ(i) : p.getX(i); if (t > 0) { a += p.getY(i); na++; } else { b += p.getY(i); nb++; } } flipRise = a / (na || 1) > b / (nb || 1) ? 0 : 1; im.userData.alongZ = alongZ0; }
+  list.forEach((w, i) => {
+    if (i >= im.count) return; const [tx, ty, tz] = w.dims; let rot = 0, sx, sy, sz;
+    if (w.uniform) { const k = ty ? ty / gy : Math.max(tx, tz) / Math.max(gx, gz); sx = sy = sz = k; }
+    else { const swap = (gx > gz) !== (tx > tz); rot = swap ? Math.PI / 2 : 0; sx = (swap ? tz : tx) / gx; sz = (swap ? tx : tz) / gz; sy = ty / gy; }
+    if (rising) { const alongZ = gz >= gx; let r = alongZ ? 0 : -Math.PI / 2; if (flipRise) r += Math.PI; rot = r; sx = (alongZ ? tx : tz) / gx; sz = (alongZ ? tz : tx) / gz; } // the high end toward the front, where the roof is reached
+    dummy.position.set(w.x, w.y, w.z); dummy.rotation.set(0, w.ry + rot, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+  });
+  for (let i = list.length; i < im.count; i++) { dummy.position.set(0, -50, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
+  im.instanceMatrix.needsUpdate = true;
 }
 function inTent(x, z) { // standing under one of the camp's tents? returns that tent
   for (const t of WORLD.tents || []) { const dx = x - t.x, dz = z - t.z, c = Math.cos(t.a), s = Math.sin(t.a); if (Math.abs(dx * c - dz * s) < 3.3 && Math.abs(dx * s + dz * c) < 3.3) return t; }
   return null;
+}
+const BIGCOL = { n: -1, list: [] };
+function rockOut(o, pad) { // nobody walks through a boulder, a palm or a jar: pushed to its rim, they slide round it
+  if (BIGCOL.n !== COL.length) { BIGCOL.n = COL.length; BIGCOL.list = COL.filter((c) => !c.house && c.r >= 0.5 && c.r < 3); }
+  for (const c of BIGCOL.list) { const ex = o.x - c.x, ez = o.z - c.z, d = Math.hypot(ex, ez), m = c.r + pad; if (d < m && d > 1e-4) { o.x = c.x + (ex / d) * m; o.z = c.z + (ez / d) * m; } }
 }
 function houseOut(o, pad) { // keep a walker out of the houses (and their walled yards) of the fallen city: pushed to the nearest face, it slides along the wall
   if (!G.collapsed) return; const spots = WORLD.houseSpots || [];
@@ -291,8 +317,8 @@ function houseOut(o, pad) { // keep a walker out of the houses (and their walled
   }
 }
 function inHouse(x, z) {
-  for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
-  return false;
+  for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return p; }
+  return null;
 }
 const ANIMALS = [];
 const WANDER = { sheep: [0.75, 0.16, 0.13, 3, 0.015], goat: [0.95, 0.22, 0.17, 3.4, 0.02], donkey: [0.55, 0.08, 0.09, 2.5, 0.012], ox: [0.5, 0.06, 0.07, 2.2, 0.01] }; // radius, speed, rhythm, bob per radian, bob height
@@ -378,7 +404,7 @@ function layoutScenery() {
   const ac = spots(CFG.n.acacia[0], 56, 114, 4, awayFromCamp).map(([x, z]) => [x, z, R() * TAU, 0.8 + R() * 0.5, -0.1]);
   put(M.acacia, ac); ac.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.8 }));
   const big = spots(24, 51, 116, 1.4).map(([x, z]) => { const ry = R() * TAU, s = 0.6 + R() * 1.1; return [x, z, ry, s, -0.2 * s, 1.0 * s]; });
-  big.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.15 * p[3] }));
+  big.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.3 * p[3] }));
   const bedStones = []; for (let i = 0; i < 16; i++) { const s = 0.1 + R() * 0.17, sd = i % 2 ? 1 : -1; bedStones.push([sd * (1.9 + R() * 1.9), CFG.riverZ0 + 0.6 + R() * (CFG.riverZ1 - CFG.riverZ0 - 1.2), R() * TAU, s, -0.5 * s]); }
   const rocks = []; for (let i = 0; i < 24; i++) { if (bedStones[i]) rocks.push(bedStones[i]); rocks.push(big[i] || bedStones[0]); }
   put(M.rock, rocks);
@@ -742,7 +768,7 @@ function updateCompanions(dt) {
       else c.heading = lerpAngle(c.heading, Math.atan2(P.x - c.x, P.z - c.z), 1 - Math.exp(-1.5 * dt));
     }
     if (G.cheer) c.heading = lerpAngle(c.heading, Math.atan2(CFG.cx - c.x, CFG.cz - c.z), 1 - Math.exp(-3 * dt));
-    houseOut(c, 0.35); c.going = want === 'Walk' || want === 'Run';
+    houseOut(c, 0.35); rockOut(c, 0.32); c.going = want === 'Walk' || want === 'Run';
     if ((want === 'Walk' || want === 'Run') && c.mv < 0.6) want = 'Idle'; // held back: stand rather than walk on the spot
     for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); }
     if (c.act.Walk) c.act.Walk.timeScale = c.stride * clamp(c.pace || 1, 1, c.act.Run ? 1.3 : 1.8);
@@ -1004,7 +1030,7 @@ function updateProcession(dt) {
       const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
-    houseOut(w, w.role === 'ark' ? 1.3 : 0.35);
+    houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
     w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
     const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
     if (w.role === 'ark') { // the bearers keep their places at the poles

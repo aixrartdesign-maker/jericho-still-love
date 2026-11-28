@@ -27,7 +27,11 @@ function terrainH(x, z) {
   const s = TER.n + 1; TER.h = new Float32Array(s * s);
   for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) TER.h[j * s + i] = terrainH(TER.x0 + i * TER.cell, TER.z0 + j * TER.cell);
 }
-function groundY(x, z) { // exactly the surface of the mesh below
+function groundY(x, z) { // the surface you stand on: the ground mesh, or the fallen gate lying on it
+  const b = groundY0(x, z), r = WORLD.gateDown && WORLD.gateRect; if (!r || x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) return b;
+  const e = Math.min(x - r.x0, r.x1 - x, z - r.z0, r.z1 - z), k = Math.min(1, e / 0.25); return Math.max(b, b + (r.top - b) * k);
+}
+function groundY0(x, z) { // exactly the surface of the mesh below
   const fx = (x - TER.x0) / TER.cell, fz = (z - TER.z0) / TER.cell, n = TER.n;
   if (!(fx >= 0 && fz >= 0 && fx < n && fz < n)) return -5;
   const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, s = n + 1, a = TER.h[j * s + i], b = TER.h[j * s + i + 1], c = TER.h[(j + 1) * s + i], d = TER.h[(j + 1) * s + i + 1];

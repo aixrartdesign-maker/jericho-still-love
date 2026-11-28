@@ -338,24 +338,23 @@
       @media (prefers-reduced-motion: reduce) { #act,#act img,#hint svg { animation:none; } }
       /* the survey as a leaf of old parchment, sealed with a red clay seal */
       #survey { background:rgba(30,22,14,.42); padding:calc(40px + var(--sat)) calc(26px + var(--sar)) calc(40px + var(--sab)) calc(26px + var(--sal)); }
-      #survey .panel { position:relative; width:min(86vw,430px); max-height:82dvh; overflow:auto; text-align:left; color:#3a2a1a; border-radius:6px !important;
-        padding:58px 34px 34px !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-        background:
-          radial-gradient(120% 90% at 50% 45%, rgba(255,250,236,0) 55%, rgba(140,98,48,.28) 100%),
-          radial-gradient(40% 30% at 18% 22%, rgba(170,126,70,.10), transparent 70%),
-          radial-gradient(35% 28% at 82% 76%, rgba(150,104,52,.12), transparent 70%),
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .16 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"),
-          linear-gradient(180deg,#f1e4c6,#e8d5ad) !important;
-        box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 0 40px rgba(120,80,30,.18) !important; }
-      #survey .seal { position:absolute; top:12px; left:50%; width:48px; height:48px; margin-left:-24px; border-radius:50%; background:radial-gradient(circle at 38% 34%, #c2453a, #8e2219 62%, #6d170f); box-shadow:0 2px 5px rgba(80,20,10,.35), inset 0 -2px 4px rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; color:#f0d3bf; }
-      #survey h2 { font:500 23px/1.35 var(--serif); color:#2e2013; text-align:center; margin:0 0 10px; }
-      #survey p { font:400 13px/1.7 var(--sans); color:#6b5438; opacity:1; text-align:center; margin:0 0 26px; }
-      #survey .svq { margin:0 0 22px; }
-      #survey .svq b { font:600 14.5px/1.5 var(--sans); color:#3a2a1a; margin-bottom:8px; }
-      #survey .svq .sc button { width:40px; height:40px; border-radius:50%; color:#6b5438; font:400 19px/1 var(--serif); transition:background .2s, color .2s; }
+      #survey .panel { position:relative; width:min(90vw,440px); max-height:92dvh; overflow:auto; text-align:left; color:#3a2a1a; border-radius:4px !important;
+        padding:80px 46px 38px !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+        background: url("/assets/ui/sheet.webp") center/100% 100% no-repeat !important; border:0 !important;
+        box-shadow:none !important; filter:drop-shadow(0 18px 30px rgba(0,0,0,.42)); }
+      #survey .seal { position:absolute; top:12px; left:50%; width:62px; height:62px; margin-left:-31px; background:url("/assets/ui/seal.png") center/contain no-repeat !important; border-radius:0; box-shadow:none !important; filter:drop-shadow(0 3px 4px rgba(70,20,10,.35)); }
+      #survey .seal svg { display:none; }
+      #survey .panel { scrollbar-width:none; } #survey .panel::-webkit-scrollbar { display:none; }
+      #survey h2 { font:500 22px/1.4 var(--serif); color:#2e2013; text-align:center; margin:0 0 10px; letter-spacing:-.01em; }
+      #survey p { font:400 12.5px/1.8 var(--sans); color:#6b5438; opacity:1; text-align:center; margin:0 0 20px; }
+      #survey .svq { margin:0 0 14px; }
+      #survey .svq b { font:600 14px/1.6 var(--sans); color:#3a2a1a; margin-bottom:4px; }
+      #survey .svq .sc { padding:0 2px; }
+      #survey .svq .sc button { width:36px; height:36px; border-radius:50%; color:#6b5438; font:400 18px/1 var(--serif); transition:background .2s, color .2s; }
       #survey .svq .sc button.on { background:radial-gradient(circle at 38% 34%, #c2453a, #8e2219 70%); color:#f6e6cf; text-shadow:none; font-weight:600; }
-      #survey .svq .ends { color:#7a6346; opacity:.9; font-size:11px; padding:0 4px; }
-      #survey #svC { background:rgba(120,86,44,.10); color:#3a2a1a; border-radius:6px; padding:12px 14px; margin:4px 0 22px; }
+      #survey .svq .ends { color:#7a6346; opacity:.9; font-size:11px; padding:0 4px; margin-top:0; }
+      #survey .svq:not(:first-child) .ends { display:none; }
+      #survey #svC { background:rgba(120,86,44,.10); color:#3a2a1a; border-radius:6px; padding:10px 14px; margin:6px 0 18px; min-height:0; height:64px; font:400 13.5px/1.6 var(--sans); }
       #survey #svC::placeholder { color:#8a7354; }
       #survey .row { gap:14px; }
       #survey #svSend { background:#8e2219 !important; color:#f6e6cf; box-shadow:0 6px 16px rgba(110,30,20,.3); }

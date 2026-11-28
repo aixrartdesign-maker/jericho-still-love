@@ -234,6 +234,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   WORLD.gatePivot = new THREE.Group(); WORLD.gatePivot.position.set(CFG.cx, 0.02, CFG.cz + CFG.wallR - 0.45);
   const gFace = new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0 }), gEdge = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.95, metalness: 0 });
   const gate = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, 0.75), [gEdge, gEdge, gEdge, gEdge, gFace, gFace]);
+  WORLD.gateRect = { x0: CFG.cx - gw / 2, x1: CFG.cx + gw / 2, z0: CFG.cz + CFG.wallR - 0.45, z1: CFG.cz + CFG.wallR - 0.45 + gh, top: 0.395 };
   gate.position.y = gh / 2; gate.castShadow = true; gate.receiveShadow = true; WORLD.gatePivot.add(gate); scene.add(WORLD.gatePivot);
   wordPlane = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 3.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   wordPlane.position.set(CFG.cx, gh + 5.2, CFG.cz + CFG.wallR + BD / 2 + 1.1); wordPlane.renderOrder = 3; wordPlane.visible = false; scene.add(wordPlane);
@@ -251,7 +252,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   }
 }
 function updateWall(dt) {
-  if (GATE.t >= 0 && GATE.t < 2) { GATE.t += dt; const k = clamp((GATE.t - 0.3) / 1.2, 0, 1); WORLD.gatePivot.rotation.x = k * k * (Math.PI / 2); if (k >= 1 && !GATE.thud) { GATE.thud = true; G.shake = Math.max(G.shake, 0.7); buzz(60); } }
+  if (GATE.t >= 0 && GATE.t < 2) { GATE.t += dt; const k = clamp((GATE.t - 0.3) / 1.2, 0, 1); WORLD.gatePivot.rotation.x = k * k * (Math.PI / 2); if (k >= 1 && !GATE.thud) { GATE.thud = true; WORLD.gateDown = true; G.shake = Math.max(G.shake, 0.7); buzz(60); } }
   if (!W.active) return; W.t += dt; let busy = 0;
   for (let i = 0; i < W.n; i++) {
     if (W.state[i] === 2) continue; busy++;

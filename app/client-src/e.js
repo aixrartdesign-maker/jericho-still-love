@@ -30,7 +30,7 @@ function begin(mode) {
 function skipIntro() { if (G.phase === 'intro' && G.intro > 0.7) G.intro = 99; }
 function endIntro() {
   cine(false); $('#skipHint').hidden = true; G.phase = 'play'; setStage(1); setTarget({ x: 0, z: CFG.riverZ0 - 6 });
-  if (AUTO.easy) later(1.4, () => { setAuto(true); say('gauto', 5); showHint(COARSE ? STR.hintEasyTouch : STR.hintEasyKeys); later(10, hideHint); });
+  if (AUTO.easy) later(1.4, () => { setAuto(true); say('gauto', 5); showHint(COARSE ? STR.hintEasyTouch : STR.hintEasyKeys); later(12, hideHint); });
   else { showHint(COARSE ? STR.hintTouch : STR.hintKeys); later(4.5, () => { if (!G.movedOnce && G.phase === 'play') say('guide', 5); }); }
   later(13, () => warpHint(1));
 }
@@ -98,7 +98,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } if (M.yardwall) M.yardwall.visible = true; if (M.tabun) M.tabun.visible = true;
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } for (const k of ['yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom']) if (M[k]) M[k].visible = true;
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -121,6 +121,7 @@ function startCollapse() {
 function fastCollapse() { // resume after the fall: settle everything at once
   G.collapsed = true; wordPlane.visible = false; W.active = true; W.t = 0; GATE.t = 0; let guard = 0;
   while ((W.active || GATE.t < 2) && guard++ < 4000) updateWall(1 / 30);
+  WORLD.gateDown = true;
   G.shake = 0; G.hope = 1; G.hopeStart = -100; WORLD.gateProps.visible = false; applyMood(1); openCity();
   for (let i = 0; i < RB.n; i++) RB.start[i] = -10; for (let i = 17; i < FL.n; i++) FL.start[i] = -10;
   if (WORLD.citadel) WORLD.citadel.visible = false;
@@ -157,6 +158,23 @@ function closeWrite(text) {
   for (let i = 7; i < 17; i++) FL.start[i] = G.now + 0.7 + (i - 7) * 0.13;
   later(1.6, () => { HERO.kneelGoal = HERO.act.Kneel ? HERO.act.Kneel.getClip().duration : 0; });
   later(3.8, () => { G.kneel = false; setStage(6); drop('jericho:save'); const shot = snapshot(1080, 640); (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 72px "JM"'), document.fonts.load('500 20px "Pretendard Variable"')]).catch(() => {}) : Promise.resolve()).then(() => { drawCard(shot); G.phase = 'modal'; $('#card').hidden = false; play('chime', 0.6); }); });
+}
+function hitStone(sx, sy) { // the stone you laid: tap it to hear it remembered
+  const st = WORLD.stone; if (!st || !st.visible || (G.phase !== 'play' && G.phase !== 'beat') || Math.hypot(st.position.x - P.x, st.position.z - P.z) > 30) return false;
+  V1.set(st.position.x, st.position.y + 0.2, st.position.z).project(camera); if (V1.z > 1) return false;
+  return Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy) < 60;
+}
+function tapStone() {
+  const st = WORLD.stone; st.userData.glow = G.now; play('chime', 0.8); buzz([20, 30, 20]); stat('놓은 돌 탭');
+  const ko = LANG === 'ko', verse = ko ? '“이 돌들이 영원한 기념이 되리라” — 여호수아 4:7' : '“These stones shall be for a memorial for ever” — Joshua 4:7';
+  say(G.note ? (ko ? `이 돌이 당신의 마음을 기억합니다\n“${G.note}”` : `This stone remembers your heart\n“${G.note}”`) : verse, 6); if (G.note) later(6.2, () => say(verse, 5));
+  for (let i = 7; i < 17; i++) FL.start[i] = Math.min(FL.start[i], G.now + (i - 7) * 0.08);
+}
+function stoneGlow(st) { // the light that rises from the stone when it is touched
+  const t = G.now - (st.userData.glow ?? -99); if (!st.userData.halo) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: alphaTex(128, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 2.2)), color: 0xffd98a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.visible = false; scene.add(h); st.userData.halo = h; }
+  const h = st.userData.halo, on = t >= 0 && t < 4.5; h.visible = on; if (!on) return;
+  const k = t < 0.4 ? t / 0.4 : Math.max(0, 1 - (t - 0.4) / 4.1); h.position.set(st.position.x, st.position.y + 0.5 + t * 0.25, st.position.z); h.scale.setScalar(1.6 + t * 0.8); h.material.opacity = k * 0.9;
+  st.material.emissiveIntensity = Math.max(st.material.emissiveIntensity, 0.35 + k * 1.8);
 }
 function goOn() {
   $('#card').hidden = true; if (G.ended) return;
