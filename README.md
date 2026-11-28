@@ -72,3 +72,13 @@ bun run test
 - three.js — MIT License. 나눔명조(부분 글꼴) — SIL Open Font License.
 - 성경 본문은 개역한글판으로 인용했습니다 (제목 화면 여호수아 6:2, 마지막 화면 여호수아 1:9).
 - 카드의 문구와 구절 선택은 초안입니다. 전시팀 확인 후 확정해 주세요.
+
+
+## 이 저장소에 있는 것
+- `app/` — 게임 코드와 배포 파일(3D 모델 `app/public/assets/models`, 소리 `app/public/assets/audio`, 포스터 `app/public/poster`)
+- `sources/higgsfield/` — 힉스필드로 만든 원본 이미지와 3D 모델(게임에는 용량을 줄인 사본이 들어감)
+- `sources/poster/`, `sources/pictograms/` — 포스터와 픽토그램 원본
+- `docs/UPDATES.md` — 날짜별 업데이트 내역과 요청·응답 로그
+- `docs/RUN_GAME_PLAN.md` — 미니게임 '믿음의 경주' 기획
+
+설문·방문 기록 데이터는 사이트 데이터베이스(D1)에 있고 이 저장소에는 없습니다. 코드의 `REPLACE_WITH_YOUR_OWN_KEY`는 데이터 내려받기 열쇠 자리입니다.

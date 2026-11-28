@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "JM"; src: url(jm-800.woff2) format("woff2"); font-weight: 800; }
+  @font-face { font-family: "JM"; src: url(jm-400.woff2) format("woff2"); font-weight: 400; }
+  @page { size: 297mm 420mm; margin: 0; }
+  :root { --ink:#15110d; --cream:#f3ead6; --gold:#e3b857; --soft:rgba(243,234,214,.7); --sans:"Pretendard","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif; --serif:"JM","Noto Serif CJK KR","Noto Serif KR",serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { width:1190px; height:1684px; background:#2a2119; color:var(--cream); font-family:var(--sans); word-break:keep-all; -webkit-font-smoothing:antialiased; }
+  .poster { position:relative; width:1190px; height:1684px; overflow:hidden; }
+  .bg { position:absolute; inset:-60px; background:url(kv.jpg) center 70%/cover no-repeat; filter:blur(36px) brightness(.72) saturate(1.05); }
+  .kv { position:absolute; left:0; top:0; width:100%; height:1180px; background:url(kv.jpg) center 60%/cover no-repeat; -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%); mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%); }
+  .shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(21,17,13,.8) 0%, rgba(21,17,13,.6) 20%, rgba(21,17,13,.56) 34%, rgba(21,17,13,.48) 46%, rgba(21,17,13,.1) 58%, rgba(21,17,13,0) 62%, rgba(21,17,13,.18) 70%, rgba(30,24,18,.42) 82%, rgba(30,24,18,.55) 100%); }
+  .head { position:absolute; left:0; right:0; top:136px; text-align:center; }
+  .caps { font:600 14px/1 var(--sans); letter-spacing:.62em; padding-left:.62em; color:var(--gold); }
+  h1 { margin-top:40px; font:800 98px/1.16 var(--serif); letter-spacing:-.01em; text-shadow:0 6px 40px rgba(0,0,0,.45); }
+  .lead { margin-top:38px; font:400 22px/1.6 var(--serif); letter-spacing:.01em; color:#fbf4e4; text-shadow:0 2px 18px rgba(0,0,0,.8), 0 0 4px rgba(0,0,0,.5); }
+
+  .body { position:absolute; left:96px; right:96px; bottom:178px; display:grid; grid-template-columns:214px 1fr; gap:24px; align-items:stretch; }
+  .qrcard { background:#f6efe0; color:#231b10; border-radius:22px; padding:22px 18px 20px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.4); display:flex; flex-direction:column; justify-content:center; }
+  .qrcard .qr { width:164px; height:164px; margin:0 auto; display:block; }
+  .qrcard .scan { display:flex; align-items:center; gap:9px; justify-content:center; margin-top:20px; }
+  .qrcard .scan svg { width:26px; height:26px; flex:none; }
+  .qrcard .scan b { font:700 15px/1.35 var(--sans); text-align:left; }
+  .qrcard p { margin-top:12px; font:500 11.5px/1.7 var(--sans); color:#6b5b44; }
+  .qrcard .u { margin-top:12px; font:600 10.5px/1 var(--sans); color:#8a6a2a; letter-spacing:.02em; }
+
+  .how { background:rgba(24,19,14,.5); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border-radius:22px; padding:30px 34px 28px; display:flex; flex-direction:column; justify-content:center; }
+  .how h2 { font:400 27px/1 var(--serif); letter-spacing:.02em; }
+  .how h2 small { position:relative; top:-2px; font:500 12.5px/1 var(--sans); color:var(--soft); margin-left:14px; letter-spacing:.04em; }
+  .table { margin-top:26px; display:grid; grid-template-columns:28px 104px 1fr 1fr; column-gap:22px; row-gap:19px; align-items:center; }
+  .th { padding-bottom:6px; font:600 11px/1 var(--sans); letter-spacing:.26em; color:var(--gold); }
+  .ic svg { width:26px; height:26px; display:block; }
+  .act { font:400 18px/1.2 var(--serif); color:var(--cream); }
+  .m, .p { font:500 14.5px/1.4 var(--sans); color:#eadfc8; }
+  .p { color:var(--soft); }
+  .tip { margin-top:30px; font:500 13.5px/1 var(--sans); white-space:nowrap; letter-spacing:.01em; color:var(--soft); }
+  .tip em { font-style:normal; color:var(--gold); font-weight:600; }
+
+  .foot { position:absolute; left:96px; right:96px; bottom:84px; display:flex; justify-content:space-between; align-items:flex-end; }
+  .foot .l1 { font:400 17px/1 var(--serif); color:var(--cream); opacity:.82; }
+  .foot .l2 { margin-top:14px; font:500 12.5px/1 var(--sans); color:var(--soft); letter-spacing:.04em; }
+  .foot .l2 em { font-style:normal; color:var(--gold); font-weight:600; letter-spacing:.14em; }
+  .foot .r { text-align:right; }
+  .foot .r .l1 { font:700 17px/1 var(--sans); opacity:1; }
+  .foot .r .l1 span { font-weight:500; color:var(--soft); margin-left:10px; font-size:13px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="g-walk" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="7.5" r="4.2" fill="currentColor" stroke="none"/><path d="M25.5 14 23 27"/><path d="M25 16 18.5 22.5"/><path d="M25 16 31 21.5"/><path d="M23 27 18 40"/><path d="M23 27 29 33.5 30 42"/></g>
+    <g id="g-run" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="33" cy="7.5" r="4.2" fill="currentColor" stroke="none"/><path d="M30.5 14 24 25.5"/><path d="M29.5 15.5 21 17.5 17 23"/><path d="M29.5 15.5 35 21 40.5 18"/><path d="M24 25.5 33 31 29.5 41"/><path d="M24 25.5 16.5 31.5 9 29.5"/></g>
+    <g id="g-jump" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="6.5" r="4.2" fill="currentColor" stroke="none"/><path d="M24 13 24 24"/><path d="M24 15 16 9"/><path d="M24 15 32 9"/><path d="M24 24 17 29.5 20.5 35"/><path d="M24 24 31 29.5 27.5 35"/><ellipse cx="24" cy="44" rx="9" ry="1.8" fill="currentColor" stroke="none" opacity=".45"/></g>
+    <g id="g-look" fill="currentColor"><path d="M4 24C10 14.5 17 10 24 10s14 4.5 20 14c-6 9.5-13 14-20 14S10 33.5 4 24Z"/><circle cx="24" cy="24" r="8" fill="#15110d"/><circle cx="24" cy="24" r="4.2"/></g>
+    <g id="g-talk" fill="currentColor"><circle cx="15" cy="20" r="5"/><path d="M5.5 40c0-7 4.2-11.5 9.5-11.5s9.5 4.5 9.5 11.5Z"/><path d="M24 5h17a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9l-6 5v-5h-2a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4Z"/><circle cx="28" cy="13.5" r="1.7" fill="#15110d"/><circle cx="33" cy="13.5" r="1.7" fill="#15110d"/><circle cx="38" cy="13.5" r="1.7" fill="#15110d"/></g>
+    <g id="g-horn" fill="currentColor"><path d="M6 33.5c9-1 17-4 23.5-10.5 3.2-3.2 5.3-7.2 6.3-12l6.2 1.3c-1 6.6-3.9 12-8.3 16.3C26.6 35.4 17.2 38.6 7 39.6Z"/><ellipse cx="38.9" cy="10.8" rx="4.4" ry="3" transform="rotate(12 38.9 10.8)"/><circle cx="43.5" cy="23" r="1.9" opacity=".75"/><circle cx="41" cy="30" r="1.6" opacity=".55"/><circle cx="36.5" cy="35.5" r="1.3" opacity=".4"/></g>
+    <g id="g-scan" fill="currentColor"><rect x="13" y="3" width="22" height="42" rx="5"/><rect x="16" y="9" width="16" height="28" rx="1.5" fill="#f6efe0"/><rect x="18.5" y="12" width="5" height="5" rx="1"/><rect x="24.5" y="12" width="5" height="5" rx="1"/><rect x="18.5" y="18" width="5" height="5" rx="1"/><rect x="25.5" y="19" width="3" height="3"/><rect x="21" y="25" width="3" height="3"/><rect x="25" y="26" width="4.5" height="4.5" rx="1"/><circle cx="24" cy="41" r="1.6" fill="#f6efe0"/></g>
+  </defs>
+</svg>
+<div class="poster">
+  <div class="bg"></div>
+  <div class="kv"></div>
+  <div class="shade"></div>
+  <div class="head">
+    <div class="caps">JERICHO · STILL, HIS LOVE</div>
+    <h1>그럼에도,<br />사랑하시기에</h1>
+    <p class="lead">여리고 앞에 선 순례자가 되어 여섯 장면을 걷는 인터랙티브 3D 작품</p>
+  </div>
+
+  <div class="body">
+    <div class="qrcard">
+      <img class="qr" src="qr.svg" alt="QR" />
+      <div class="scan"><svg viewBox="0 0 48 48" style="color:#8a6a2a"><use href="#g-scan"/></svg><b>휴대폰 카메라로<br />QR을 비추세요</b></div>
+      <p>앱 설치 없이 바로 시작합니다<br />소리를 켜고 감상해 주세요</p>
+      <div class="u">jericho-still-love.higgsfield.app</div>
+    </div>
+
+    <div class="how">
+      <h2>관람 방법<small>약 15–20분</small></h2>
+      <div class="table" style="color:var(--gold)">
+        <span></span><span></span><span class="th">모바일 · 태블릿</span><span class="th">PC</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-walk"/></svg></span><span class="act">걷기</span><span class="m">화면 왼쪽을 끌기</span><span class="p">W A S D · 방향키</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-run"/></svg></span><span class="act">달리기</span><span class="m">왼쪽을 끝까지 밀기</span><span class="p">Shift + 이동</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-jump"/></svg></span><span class="act">점프</span><span class="m">점프 버튼</span><span class="p">Space</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-look"/></svg></span><span class="act">둘러보기</span><span class="m">화면 오른쪽을 끌기</span><span class="p">마우스로 끌기</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-talk"/></svg></span><span class="act">대화</span><span class="m">함께 걷는 사람을 톡</span><span class="p">사람을 클릭</span>
+        <span class="ic"><svg viewBox="0 0 48 48"><use href="#g-horn"/></svg></span><span class="act">나팔</span><span class="m">나팔 버튼 누르기</span><span class="p">Space</span>
+      </div>
+      <p class="tip">길이 어렵다면 <em>자동 걷기</em>&nbsp;&nbsp;·&nbsp;&nbsp;멀리 있다면 <em>빛으로 바로 가기</em>&nbsp;&nbsp;·&nbsp;&nbsp;마지막엔 나의 여리고 <em>메시지 카드</em> 저장</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><div class="l1">보라 내가 여리고와 그 왕과 용사들을 네 손에 붙였으니</div><div class="l2"><em>여호수아 6:2</em>&nbsp;&nbsp;개역한글</div></div>
+    <div class="r"><div class="l1">안지아 Ji-A Ahn<span>2026</span></div><div class="l2">광림교회 청년선교국 달레트팀 × 미술인선교회</div></div>
+  </div>
+</div>
+</body>
+</html>
