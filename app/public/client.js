@@ -42,7 +42,7 @@ const STR = {
   tips: ['이어폰을 끼면 더 깊이 들립니다', '자동 걷기 버튼으로 한 손으로도 걸을 수 있어요', '멀리 있는 빛을 누르면 그 자리로 바로 갈 수 있어요', '끝까지 걷는 데 6분쯤 걸립니다'],
   easy: '편하게 걷기', easySub: '자동으로 길을 따라 걷습니다', manual: '직접 걷기', manualSub: '손가락으로 방향을 정합니다', resume: '이어서 걷기',
   skip: '화면을 누르면 건너뜁니다',
-  hintTouch: '왼쪽 끌기 걷기 · 오른쪽 끌기 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
+  hintTouch: '왼쪽 끌기 걷기 · 끝까지 밀면 달리기 · 두 번 톡 점프 · 오른쪽 끌기 둘러보기', hintKeys: 'WASD 걷기 · Shift 달리기 · Space 점프 · 드래그로 둘러보기',
   npcName: { priest: '제사장', woman: '함께 걷는 여인', elder: '노인', self: '나', soldier: '군사' }, npcHint: '함께 걷는 사람이나 나를 누르면, 이야기를 들을 수 있어요.', jump: '점프',
   npc: {"march_soldier_1": "앞길은 저희가 살피겠습니다. 걱정 말고 걸으세요.", "march_soldier_2": "창은 들었지만, 싸움은 그분께 속했습니다.", "gate_soldier_1": "명령이 떨어지면, 힘껏 외치겠습니다.", "fallen_soldier_1": "창 한 번 쓰지 않았는데… 성이 무너졌습니다.", "ruins_soldier_1": "이 돌무더기를 볼 때마다, 오늘을 기억하겠습니다.", "again_soldier_1": "다음 길도 앞서 걷겠습니다. 함께 가시지요.", "hello_soldier_1": "평안하십니까. 길은 저희가 지키겠습니다.", "hello_self_1": "여기가 여리고구나. 숨을 고르고, 한 걸음씩.", "hello_self_2": "두렵지만… 빛이 가리키는 쪽으로 가 보자.", "march_self_1": "오늘도 아무 말 없이 걷는다. 그래도 마음은 기도하고 있어.", "march_self_2": "저 벽이 정말 무너질까. 주님, 믿음을 더해 주세요.", "gate_self_1": "떨리는 손이지만, 이 나팔을 들어 봅니다.", "gate_self_2": "일곱 바퀴를 돌았어요. 이제 외칠 차례예요.", "fallen_self_1": "정말… 무너졌어. 내 힘이 아니었어.", "fallen_self_2": "그렇게 높던 두려움이, 먼지가 되었구나.", "ruins_self_1": "이 돌 위에 오늘을 새겨 두고 싶어.", "ruins_self_2": "돌아보니, 한 번도 혼자 걸은 적이 없었네.", "again_self_1": "내일의 여리고 앞에서도, 오늘처럼 걸을게요.", "again_self_2": "그럼에도, 사랑하시기에. 다시 걸어갑니다.", "march_priest_1": "말없이 걸어도 괜찮습니다. 언약궤가 앞서 가고 있으니까요.", "march_priest_2": "나팔은 아직입니다. 오늘은 그저, 함께 걷는 날이에요.", "march_woman_1": "저도 처음엔 무서웠어요. 그래도 같이 걸으니 발이 가벼워요.", "march_woman_2": "성벽만 보지 말고, 옆에서 걷는 사람들도 한번 보세요.", "march_elder_1": "광야 사십 년을 걸었다네. 일곱 날쯤이야, 금방이지.", "march_elder_2": "약속은 더디 오는 것 같아도, 늦는 법이 없다네.", "gate_priest_1": "이제 나팔을 들 시간입니다. 힘껏 불어 보세요.", "gate_woman_1": "숨을 크게 들이쉬어요. 우리도 함께 외칠게요.", "gate_elder_1": "칠 일 동안 걸어온 그 발이면, 충분하다네.", "fallen_priest_1": "보셨지요? 우리가 무너뜨린 것이 아닙니다.", "fallen_woman_1": "그렇게 높던 벽이, 정말 무너졌어요!", "fallen_elder_1": "오래 살다 보니, 이런 날도 오는구먼.", "ruins_priest_1": "돌 하나를 남겨 두세요. 오늘을 기억하도록.", "ruins_woman_1": "잔해 사이로 꽃이 피었어요. 꼭 우리 이야기 같아요.", "ruins_elder_1": "지나온 길을 돌아보게. 혼자가 아니었지?", "again_priest_1": "성 밖에서도, 그분은 함께 걸으십니다.", "again_woman_1": "내일도 무서울지 몰라요. 그래도 오늘처럼 걸으면 돼요.", "again_elder_1": "자, 가세. 해가 뜨는 쪽으로.", "hello_priest_1": "평안하십니까. 빛을 따라가면 됩니다.", "hello_woman_1": "반가워요. 천천히, 같이 가요.", "hello_elder_1": "허허, 젊은이. 걸음이 참 좋구먼."},
   hintEasyTouch: '화면을 끌어 둘러보기', hintEasyKeys: '자동으로 걷는 중 · 드래그로 둘러보기 · F 키로 끄기',
@@ -267,7 +267,7 @@ en: {
   verse1: 'Have not I commanded thee? Be strong and of a good courage;\nbe not afraid, neither be thou dismayed:\nfor the LORD thy God is with thee whithersoever thou goest.', ref1: 'Joshua 1:9 · KJV',
   tips: ['Earphones make it deeper', 'Auto walk lets you walk with one hand', 'Tap a distant light to go there at once', 'The whole walk takes about 6 minutes'],
   easy: 'Walk with ease', easySub: 'Follows the path for you', manual: 'Walk yourself', manualSub: 'Steer with your finger', resume: 'Continue walking',
-  skip: 'Tap to skip', hintTouch: 'Drag left to walk · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
+  skip: 'Tap to skip', hintTouch: 'Drag left to walk · push to the edge to run · double-tap to jump · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
   npcName: { priest: 'Priest', woman: 'Woman', elder: 'Elder', self: 'Me', soldier: 'Soldier' }, npcHint: 'Tap a fellow walker, or yourself, to hear them.', jump: 'Jump',
   hintEasyTouch: 'Drag to look around', hintEasyKeys: 'Walking by itself · drag to look · F to stop',
   turn: 'This way', close: 'Close', optView: 'View', v3: '3rd person', v1: '1st person', auto: 'Auto', warp: 'To light', hintWarp: 'Tap the light to go there',
@@ -1007,6 +1007,78 @@ function groundY0(x, z) { // exactly the surface of the mesh below
   return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
 }
 function lowY(x, z, r) { return Math.min(groundY(x, z), groundY(x + r, z), groundY(x - r, z), groundY(x, z + r), groundY(x, z - r)); }
+// fire: a living flame drawn by a shader (tongues that lick upward and sway), glowing coals and charred sticks in the bowl, sparks, a thread of smoke and a warm pool of light on the ground
+const FIRE = { t: { value: 0 }, px: { value: 300 }, list: [] };
+const FIRE_NOISE = `
+float fh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fh(i), fh(i + vec2(1., 0.)), f.x), mix(fh(i + vec2(0., 1.)), fh(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * fn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }`;
+const FLAME_VS = `uniform vec2 uSize; varying vec2 vUv;
+void main() {
+  vUv = uv; vec3 c = (modelMatrix * vec4(0., 0., 0., 1.)).xyz; float sc = length(modelMatrix[0].xyz);
+  vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), u = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  r = normalize(vec3(r.x, 0., r.z) + vec3(1e-5, 0., 0.)); vec3 up = normalize(mix(vec3(0., 1., 0.), u, .3));
+  gl_Position = projectionMatrix * viewMatrix * vec4(c + (r * position.x * uSize.x + up * position.y * uSize.y) * sc, 1.);
+}`;
+const FLAME_FS = `uniform float uT, uSeed; varying vec2 vUv;${FIRE_NOISE}
+void main() {
+  float y = vUv.y, x = (vUv.x - .5) * 2., t = uT + uSeed * 7.;
+  float n1 = fbm(vec2(x * 1.3 + uSeed * 3., y * 2.2 - t * 1.9)), n2 = fbm(vec2(x * 3.1 - uSeed, y * 4.4 - t * 3.3));
+  x += (n1 - .5) * 1.1 * y * y + sin(t * 2.3 + y * 3.) * .06 * y;
+  float w = .92 * pow(max(1. - y, 0.), .7) * (.72 + .28 * smoothstep(0., .25, y));
+  float I = 1. - abs(x) / max(w, .001); I += (n2 - .5) * 1.25 * (.25 + y) - y * .3; I *= smoothstep(0., .07, y);
+  if (I < -.3) discard;
+  float a = smoothstep(0., .22, I);
+  vec3 c = mix(vec3(.62, .1, .02), vec3(1., .45, .07), smoothstep(.05, .38, I));
+  c = mix(c, vec3(1., .78, .3), smoothstep(.38, .66, I)); c = mix(c, vec3(1., .96, .82), smoothstep(.68, .95, I) * (1. - y * .6));
+  float glow = smoothstep(-.3, .05, I) * (1. - a) * .5;
+  gl_FragColor = vec4(c * a + vec3(1., .42, .1) * glow, a * .94);
+}`;
+const COAL_FS = `uniform float uT, uSeed; varying vec2 vP;${FIRE_NOISE}
+void main() {
+  float n = fbm(vP * 7. + vec2(uSeed * 5., 0.)), f = fbm(vP * 3. + vec2(uT * .5, -uT * .35)), r = length(vP);
+  float hot = smoothstep(.42, .78, n * .7 + f * .6);
+  vec3 ember = mix(vec3(.5, .07, .01), vec3(1., .58, .14), hot) * (.65 + .6 * f);
+  gl_FragColor = vec4(mix(ember, vec3(.12, .095, .08), clamp(smoothstep(.55, 1., r) * .8 + (1. - hot) * .4, 0., 1.)), 1.);
+}`;
+const EMBER_VS = `uniform float uT, uH, uPx; attribute vec3 seed; varying float vA;
+void main() {
+  float life = fract(uT * (.32 + seed.x * .3) + seed.y);
+  vec3 p = vec3((seed.z - .5) * .5, 0., (seed.x - .5) * .5) * (1. - life * .3);
+  p.x += sin(uT * 2. + seed.y * 20.) * .3 * life; p.z += cos(uT * 1.7 + seed.z * 20.) * .3 * life; p.y = life * uH * (1.1 + seed.z);
+  vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+  gl_PointSize = uPx * (1. + seed.x) / -mv.z; vA = (1. - life) * smoothstep(0., .08, life);
+}`;
+const EMBER_FS = `varying float vA; void main() { float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vec3(1., .55, .16) * vA * (1. - d * 2.), 1.); }`;
+let FIRE_TEX = null;
+function fireTex() { if (!FIRE_TEX) FIRE_TEX = { soft: alphaTex(64, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 2)), puff: alphaTex(64, (u, v) => { const d = Math.hypot(u, v); return Math.max(0, 1 - d) * (0.75 + 0.25 * Math.sin(u * 7 + v * 5) * Math.cos(v * 6 - u * 3)) * Math.max(0, 1 - d * d); }) }; return FIRE_TEX; }
+function makeFire(x, y, z, o = {}) { // y: the floor of the fire (top of the coals). o: h flame height, w width, coal radius, pool radius on the ground (gy), embers, smoke, wall
+  const T = fireTex(), g = new THREE.Group(), seed = Math.random() * 10, h = o.h || 1.2, w = o.w || 0.9; g.position.set(x, y, z);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uSeed: { value: seed }, uSize: { value: new THREE.Vector2(w, h) } }, vertexShader: FLAME_VS, fragmentShader: FLAME_FS, transparent: true, depthWrite: false, premultipliedAlpha: true }));
+  fl.position.y = -0.06; fl.frustumCulled = false; fl.renderOrder = 4; g.add(fl);
+  const fl2 = new THREE.Mesh(fl.geometry, fl.material.clone()); fl2.material.uniforms.uT = FIRE.t; fl2.material.uniforms.uSeed = { value: seed + 3.7 }; fl2.material.uniforms.uSize = { value: new THREE.Vector2(w * 0.7, h * 0.78) }; fl2.position.set(w * 0.12, -0.06, 0.05); fl2.frustumCulled = false; fl2.renderOrder = 5; g.add(fl2); // a second, smaller tongue so the fire is never one flat shape
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.soft, color: 0xff8a3a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.32 })); halo.position.y = h * 0.42; halo.scale.setScalar(w * 3); halo.renderOrder = 3; g.add(halo);
+  if (o.coal) {
+    const cm = new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uSeed: { value: seed } }, vertexShader: 'varying vec2 vP; void main() { vP = position.xy / ' + o.coal.toFixed(3) + '; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: COAL_FS });
+    const coal = new THREE.Mesh(new THREE.CircleGeometry(o.coal, 22), cm); coal.rotation.x = -Math.PI / 2; coal.position.y = -0.05; g.add(coal);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x17100b, roughness: 1, emissive: 0x2a0800, emissiveIntensity: 0.5 }), len = o.coal * 1.05, up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(); // charred sticks leaning in toward the heart of the fire
+    for (let i = 0; i < (o.sticks ?? 5); i++) { const a = (i * TAU) / 5 + seed + Math.random() * 0.4, t = 0.32 + Math.random() * 0.2, r0 = o.coal * 0.82, st = new THREE.Mesh(new THREE.CylinderGeometry(0.022 + Math.random() * 0.012, 0.034, len, 5), wood);
+      d.set(-Math.cos(a) * Math.cos(t), Math.sin(t), -Math.sin(a) * Math.cos(t)); st.quaternion.setFromUnitVectors(up, d); st.position.set(Math.cos(a) * r0 + d.x * len * 0.5, -0.07 + d.y * len * 0.5, Math.sin(a) * r0 + d.z * len * 0.5); g.add(st); }
+  }
+  if (o.pool) { const pl = new THREE.Mesh(new THREE.CircleGeometry(o.pool, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.soft, color: 0xff7a2a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.2 })); pl.position.y = (o.gy ?? y) - y + 0.05; pl.renderOrder = 2; g.add(pl); g.userData.pool = pl; }
+  if (o.embers) { const n = o.embers, sd = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) sd[i] = Math.random(); const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); eg.setAttribute('seed', new THREE.Float32BufferAttribute(sd, 3));
+    const em = new THREE.Points(eg, new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uH: { value: h * 1.6 }, uPx: FIRE.px }, vertexShader: EMBER_VS, fragmentShader: EMBER_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); em.frustumCulled = false; em.position.y = h * 0.25; g.add(em); }
+  g.userData.smoke = []; for (let i = 0; i < (o.smoke || 0); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.puff, color: 0x5e5650, depthWrite: false, transparent: true, opacity: 0 })); s.userData.p = i / o.smoke; s.userData.r = Math.random() * TAU; g.add(s); g.userData.smoke.push(s); }
+  Object.assign(g.userData, { s: 1, h, w, halo, seed, wall: !!o.wall }); FIRE.list.push(g); return g;
+}
+function updateFires(dt) {
+  FIRE.t.value = G.now; FIRE.px.value = (renderer.domElement.height * 0.5) / Math.tan(((camera.fov || 50) * Math.PI) / 360) * 0.03;
+  for (const g of FIRE.list) {
+    if (!g.visible) continue; const u = g.userData, fk = 0.9 + 0.12 * Math.sin(G.now * 11 + u.seed) + 0.06 * Math.sin(G.now * 27 + u.seed * 2);
+    u.halo.material.opacity = 0.3 * fk; u.halo.scale.setScalar(u.w * 3 * (0.94 + 0.08 * fk)); if (u.pool) u.pool.material.opacity = 0.17 * fk;
+    for (const s of u.smoke) { const p = (s.userData.p = (s.userData.p + dt * 0.09) % 1); s.position.set(Math.sin(s.userData.r + p * 2.2) * 0.35 * p + p * 0.9, u.h * 0.8 + p * 3.6, Math.cos(s.userData.r + p * 1.7) * 0.3 * p); s.scale.setScalar(u.w * (0.55 + p * 2.4)); s.material.opacity = 0.2 * Math.sin(Math.PI * p) * Math.min(1, p * 5); s.material.rotation = s.userData.r + p; }
+  }
+}
 
 // ── ground, far dunes, sky ─────────────────────────────────────────────────
 {
@@ -1248,16 +1320,18 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   wordPlane = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 3.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   wordPlane.position.set(CFG.cx, gh + 5.2, CFG.cz + CFG.wallR + BD / 2 + 1.1); wordPlane.renderOrder = 3; wordPlane.visible = false; scene.add(wordPlane);
   // watch-fires: on the gatehouse towers, and two braziers before the gate
-  const flame = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 36, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.3, 'rgba(255,170,70,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
-  WORLD.flame = flame; WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
-  const fire = (x, y, z, s) => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); f.position.set(x, y, z); f.scale.setScalar(s); f.userData.s = s; f.userData.wall = true; scene.add(f); WORLD.fires.push(f); };
+  WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
   const standMat = new THREE.MeshStandardMaterial({ map: tex('stone', [1, 1]), roughness: 1, metalness: 0, color: 0x8f8678 });
+  const brazier = (bx, by, bz, k, wall) => { // a stone stand with a wide bowl; the fire sits in the bowl
+    const g = makeFire(bx, by + 1.79 * k, bz, { h: 1.3 * k, w: 0.95 * k, coal: 0.66 * k, pool: wall ? 0 : 3.4, gy: by, embers: wall ? 22 : 18, smoke: wall ? 4 : 5, wall });
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * k, 0.62 * k, 1.5 * k, 10), standMat); stand.position.y = -1.09 * k; stand.castShadow = true; g.add(stand);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.78 * k, 0.4 * k, 0.42 * k, 12, 1, true), standMat); bowl.material.side = THREE.DoubleSide; bowl.position.y = -0.17 * k; bowl.castShadow = true; g.add(bowl);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.42 * k, 12).rotateX(-Math.PI / 2), standMat); floor.position.y = -0.37 * k; g.add(floor);
+    scene.add(g); WORLD.fires.push(g); if (!wall) WORLD.gateProps.add(g); return g;
+  };
   for (const sd of [-1, 1]) {
-    fire(CFG.cx + sd * 2.75 * bw, GT * CFG.blockH + 2.7, CFG.cz + CFG.wallR + 0.6 * bw, 4.6);
-    const bx = CFG.cx + sd * 5.7, bz = CFG.cz + CFG.wallR + 6.9, by = groundY(bx, bz);
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 10), standMat); stand.position.set(bx, by + 0.7, bz); stand.castShadow = true; WORLD.gateProps.add(stand);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.4, 0.42, 12), standMat); bowl.position.set(bx, by + 1.62, bz); bowl.castShadow = true; WORLD.gateProps.add(bowl);
-    fire(bx, by + 2.25, bz, 2.3);
+    brazier(CFG.cx + sd * 2.75 * bw, GT * CFG.blockH, CFG.cz + CFG.wallR + 0.6 * bw, 1.25, true);
+    const bx = CFG.cx + sd * 5.7, bz = CFG.cz + CFG.wallR + 6.9; brazier(bx, groundY(bx, bz), bz, 1, false);
   }
 }
 function updateWall(dt) {
@@ -1912,9 +1986,15 @@ function layoutScenery() {
   }
   if (M.flower) assignFlowers();
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
-  const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.25 * s, 0.9]; });
-  for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.25 * s, 0.9]); }
-  put(M.palm, palms); palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
+  const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.62 * s, 0.9]; });
+  for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.62 * s, 0.9]); }
+  put(M.palm, palms); WORLD.palms = palms;
+  if (M.palm) { // the generated trunk ends in a ragged hollow shell: a solid foot of trunk and a little heap of blown sand close it at the ground
+    const n = M.palm.count, foot = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.3, 1.7, 9).translate(0, 0.62, 0), new THREE.MeshStandardMaterial({ map: tex('stone2', [1, 2]), color: 0x7a6a56, roughness: 1 }), n), heap = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 6, 0, TAU, 0, Math.PI / 2).scale(1, 0.32, 1), new THREE.MeshStandardMaterial({ map: tex('sand', [1, 1]), color: 0xe2cfa8, roughness: 1 }), n);
+    for (let i = 0; i < n; i++) { const p = palms[i]; if (p) { dummy.position.set(p[0], lowY(p[0], p[1], 0.6) - 0.15, p[1]); dummy.rotation.set(0, p[2], 0); dummy.scale.setScalar(p[3]); } else { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); } dummy.updateMatrix(); foot.setMatrixAt(i, dummy.matrix); heap.setMatrixAt(i, dummy.matrix); }
+    foot.castShadow = true; foot.receiveShadow = heap.receiveShadow = true; foot.frustumCulled = heap.frustumCulled = false; scene.add(foot, heap);
+    const d = DENS.find((e) => e.im === M.palm); if (d) DENS.push({ im: foot, hi: d.hi, lo: d.lo }, { im: heap, hi: d.hi, lo: d.lo }); // fewer palms on the lighter tier, fewer feet
+  } palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
   const ac = spots(CFG.n.acacia[0], 56, 114, 4, awayFromCamp).map(([x, z]) => [x, z, R() * TAU, 0.8 + R() * 0.5, -0.1]);
   put(M.acacia, ac); ac.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.8 }));
   const big = spots(24, 51, 116, 1.4).map(([x, z]) => { const ry = R() * TAU, s = 0.6 + R() * 1.1; return [x, z, ry, s, -0.2 * s, 1.0 * s]; });
@@ -1931,7 +2011,7 @@ function layoutScenery() {
   });
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
-  WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
+  WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1), ry: jars[0][2] };
   const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; const hx = CFG.cx + Math.sin(a) * r, hz = CFG.cz + Math.cos(a) * r; R(); return [hx, hz, Math.atan2(CFG.cx - hx, CFG.cz - hz) + (R() - 0.5) * 0.5, 0.9 + R() * 0.3, -0.1]; });
   put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false; buildHouseExtras(houses);
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
@@ -2085,7 +2165,7 @@ function tuneClip(clip, root, o) { // retouch a clip pose by pose: longer stride
   for (const L of legs) {
     let lo = Infinity, sum = 0, cnt = 0; for (const a of L.A) lo = Math.min(lo, a.y);
     for (let i = 0; i < n; i++) if (L.head.length && L.A[i].y < lo + 0.02) { sum += L.head[i]; cnt++; } // which way the foot points while it carries the weight
-    L.toeOut = cnt ? sum / cnt : 0; if (o.toe !== undefined && cnt) L.turn = clamp(L.toeOut - o.toe, 0, 0.62);
+    L.toeOut = cnt ? sum / cnt : 0; if (o.toe !== undefined && cnt) L.turn = clamp(L.toeOut - o.toe, 0, 0.9);
     if (o.shoulder !== undefined) L.lift = Math.asin(clamp((L.dx * (Math.tan(o.shoulder) - Math.tan(L.elev))) / (L.cl || 1), 0, 0.58));
   }
   let zmin = Infinity, zmax = -Infinity; for (const a of legs[0].A) { zmin = Math.min(zmin, a.z); zmax = Math.max(zmax, a.z); }
@@ -2155,7 +2235,7 @@ function walkPace(rig, root) { // what the Walk clip really covers: metres per s
 function fitWalk(rig, g, root, height, shoulder) { // fit this walker's clips to its body and to the pace of the walk; returns the playback rate
   const walk = rig.act.Walk && rig.act.Walk.getClip(), idle = rig.act.Idle && rig.act.Idle.getClip(); if (!walk) return 1;
   calmGait(walk, root, { sway: 0.045, roll: 8.5, yaw: 11 });
-  const raw = walkPace(rig, root); rig.tune = tuneClip(walk, root, { stride: raw.step ? clamp((0.49 * height) / raw.step, 1, 1.45) : 1, narrow: 0.86, toe: 0.14, shoulder });
+  const raw = walkPace(rig, root); rig.tune = tuneClip(walk, root, { stride: raw.step ? clamp((0.49 * height) / raw.step, 1, 1.45) : 1, narrow: 0.86, toe: -0.02, shoulder }); // feet straight ahead, not turned out
   if (idle && idle !== walk) tuneClip(idle, root, { shoulder });
   const pace = walkPace(rig, root); rig.natural = pace.natural; rig.steps = pace.steps;
   return clamp(CFG.speed / (pace.natural || CFG.speed) / 1.12, 0.8, 1.7); // a long, brisk stride — never a sped-up shuffle
@@ -2211,10 +2291,10 @@ function aimBone(b, child, dir, k) { // turn a bone so it points along dir (worl
 function seatPose(k) { // astride a donkey: thighs forward and apart, shins hanging, hands low on the neck
   const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
   for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
-    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.62).addScaledVector(l, sg * 0.46).addScaledVector(d, 0.52), k);
-    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.2).addScaledVector(f, -0.1), k);
-    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.45).addScaledVector(d, 0.85).addScaledVector(l, sg * 0.18), k * 0.85);
-    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.9).addScaledVector(d, 0.35).addScaledVector(l, -sg * 0.12), k * 0.85);
+    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.42).addScaledVector(l, sg * 0.86).addScaledVector(d, 0.34), k); // knees wide, over the saddlebags
+    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.24).addScaledVector(f, 0.02), k);
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.22).addScaledVector(d, 1).addScaledVector(l, sg * 0.14), k); // arms hang easy, hands resting on the thighs
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.78).addScaledVector(d, 0.62).addScaledVector(l, sg * 0.05), k);
   }
 }
 let horn = null;
@@ -2376,6 +2456,17 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['soldier', -25.2, -1.1, [-15.6, 52.2], -3.0, 19.4, [-10.6, 1.6], false],
   ['soldier', -25.7, 1.1, [17.4, 51.6], 3.2, 20, [-9.0, 5.6], false],
 ];
+function procExtra() { // the rest of the host, about three times the first company: more ranks of armed men ahead, the seven priests with their horns complete, and the people and the rear guard behind (Joshua 6:4–9)
+  let q = 7; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }, rows = [];
+  for (let i = 0; i < 7; i++) for (const l of [-1.2, 0, 1.2]) rows.push(['soldier', 26.6 + i * 1.25 + rnd() * 0.3, l + (rnd() - 0.5) * 0.25, i === 0]);
+  for (const [s, l, lo] of [[16.9, 0.85, true], [16.9, -0.85, false], [18.1, 0.05, true], [12.5, -0.3, false]]) rows.push(['horn', s, l, lo]); // seven priests, seven horns (6:4)
+  for (let i = 0; i < 14; i++) rows.push([i % 2 ? 'elder' : 'woman', -11.4 - i * 1.15 - rnd() * 0.4, [-1.35, 0.15, 1.45][i % 3] + (rnd() - 0.5) * 0.3, i % 4 === 0]);
+  for (let i = 0; i < 6; i++) rows.push(['soldier', -27.4 - Math.floor(i / 2) * 1.3, (i % 2 ? 1.1 : -1.1) + (rnd() - 0.5) * 0.2, i < 2]);
+  const spots = []; for (const r of [56.6, 58.4, 60.2, 62, 63.8]) for (let x = -25; x <= 25; x += 1.55) if (Math.abs(x) > 2.8) spots.push([x + (rnd() - 0.5) * 0.5, r + (rnd() - 0.5) * 0.5]);
+  spots.sort((a, b) => a[1] - b[1] + (Math.abs(a[0]) - Math.abs(b[0])) * 0.05);
+  return rows.map(([role, s, l, lo], i) => { const g = spots[i * 2 + (i % 2)], a = (i * 2.399) % TAU, rr = 9.5 + (i % 5) * 1.3 + rnd(); let ang = a; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.4) ang += 0.8; // in the city they gather round the stones, leaving the road to the cairn clear
+    return [role, s, l, g, clamp(g[0] * 0.14 + (rnd() - 0.5) * 1.4, -3.2, 3.2), 5 + i * 0.72, [Math.sin(ang) * rr, Math.cos(ang) * rr], lo, true]; });
+}
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
   const out = new THREE.BufferGeometry(), pos = [], nor = [], col = [], c = new THREE.Color();
@@ -2463,8 +2554,8 @@ function buildProcession(sol, lev, kin = {}) {
     while (ark.children.length) ark.remove(ark.children[0]); ark.add(root);
   });
   const cs = 0.61; let nSol = 0, nHorn = 0;
-  for (const [role, s, l, gate, lane, wait, spot, lo] of PROC_PLAN) {
-    const w = { role, s, l, gate, lane, wait, spot, lo, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
+  for (const [role, s, l, gate, lane, wait, spot, lo, extra] of PROC_PLAN.concat(procExtra())) {
+    const w = { role, s, l, gate, lane, wait, spot, lo, extra: !!extra, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
     if (role === 'ark') {
       w.mesh = ark; PROC.ark = w;
       w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
@@ -2490,7 +2581,11 @@ function procSlot(w, o) { // where this walker belongs right now; returns the wa
   const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, ga = w.gate[0] / w.gate[1]; o.through = false;
   if (G.collapsed && w.leg === 0 && G.now - (G.tCol === undefined ? -1e9 : G.tCol) > 9.5 + w.wait) w.leg = 1;
   if (w.leg > 0) { // in over the fallen wall: along the outside of the rubble to the road, down it through the gap, up the street, then to its place by the stones
-    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; }
+    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; if (Math.abs(x) < 3.4 && z > 3) x = (x < 0 ? -1 : 1) * (3.6 + Math.abs(x) * 0.4); for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; } // nobody stops on the street itself, so the ones behind can come up it
+    if (w.leg === 1) { // round the outside of the fallen stones on the path ring, not across them, until level with the road
+      const R1 = CFG.beaconR + 0.6, aT = Math.atan2(w.lane, CFG.beaconR + 0.3), aW = Math.atan2(w.x - cx, w.z - cz), da = Math.atan2(Math.sin(aT - aW), Math.cos(aT - aW));
+      if (Math.abs(da) > 0.07) { const a = aW + clamp(da, -0.09, 0.09); o.x = cx + Math.sin(a) * R1; o.z = cz + Math.cos(a) * R1; o.through = true; return Math.atan2(cx - w.x, cz - w.z); }
+    }
     const p = [[w.lane, CFG.beaconR + 0.3], [w.lane, CFG.keepOut + 0.3], [w.lane, CFG.wallR - 3.4], [w.lane, 6.5], w.spot][w.leg - 1]; o.x = cx + p[0]; o.z = cz + p[1];
     if (w.leg < 5) { o.through = true; if (Math.hypot(o.x - w.x, o.z - w.z) < 0.9) w.leg++; }
     return Math.atan2(cx - w.x, cz - w.z);
@@ -2517,17 +2612,25 @@ function hideProcession() {
   PROC.on = false; PROC.want = null;
   for (const w of PROC.walkers) { w.on = false; if (w.role === 'ark') { w.mesh.visible = false; for (const b of w.bearers) { b.on = false; b.holder.visible = false; } } else { w.holder.visible = false; if (w.spear) { w.spear.visible = false; w.shield.visible = false; } if (w.horn) w.horn.visible = false; } }
 }
+const PROC_FR = new THREE.Frustum(), PROC_M4 = new THREE.Matrix4(), V4 = new THREE.Vector3();
 function procAnim(m, want, dt, pace) {
   for (const k in m.act) { const to = k === want ? 1 : 0; let v = damp(m.wt[k] || 0, to, 7, dt); if (!to && v < 0.004) v = 0; m.wt[k] = v; m.act[k].setEffectiveWeight(v); }
   const ts = m.stride * clamp(pace || 1, 0.8, 2); if (m.act.Walk) m.act.Walk.timeScale = ts; if (m.act.HornWalk) m.act.HornWalk.timeScale = ts;
-  m.mixer.update(dt);
+  m.acc = (m.acc || 0) + dt; m.fc = (m.fc || 0) + 1; // far or out of sight, the pose is worked out less often
+  const hp = m.holder.position, d2 = (hp.x - camera.position.x) ** 2 + (hp.z - camera.position.z) ** 2, seen = PROC_FR.containsPoint(V4.set(hp.x, hp.y + 0.9, hp.z)) || d2 < 9, every = !seen ? 4 : d2 > 900 ? 3 : d2 > 324 ? 2 : 1;
+  if (m.fc % every) return; m.mixer.update(m.acc); m.acc = 0;
 }
 function hornCall(c) { // tap a priest and he answers with his horn
   c.blow = G.now + 3.4; buzz(8); if (!SND.ctx || !SET.sound) return; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const h = play('shofar', 0.5 / (1 + Math.hypot(c.x - P.x, c.z - P.z) / 16)); if (h) h.s.playbackRate.value = 1.1 + Math.random() * 0.14;
 }
+function arkOut(o, a) { // the ark with its four bearers fills a box about 1.9 m by 3.3 m: push a walker or companion out to its nearest side
+  const fx = Math.sin(a.heading), fz = Math.cos(a.heading), dx = o.x - a.x, dz = o.z - a.z, lf = dx * fx + dz * fz, ls = dx * fz - dz * fx, HF = 1.95, HS = 1.25;
+  if (Math.abs(lf) >= HF || Math.abs(ls) >= HS) return; if (HF - Math.abs(lf) < HS - Math.abs(ls)) { const t = Math.sign(lf || 1) * HF - lf; o.x += fx * t; o.z += fz * t; } else { const t = Math.sign(ls || 1) * HS - ls; o.x += fz * t; o.z -= fx * t; }
+}
 function updateProcession(dt) {
   if (!PROC.ready || !PROC.on) return;
+  PROC_FR.setFromProjectionMatrix(PROC_M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) { // the host walks at its own steady pace and stops short of the next light, so you can walk up among them and see their faces
     const R0 = CFG.beaconR, cap = ((G.day + 1) * TAU) / 7 - 22 / R0, lead = PROC.th - PROC.pa;
     if (P.moving && lead > -8 / R0 && lead < 6 / R0) PROC.th += (CFG.speed * 0.72 * dt) / R0; // they move on only while you walk behind or among them
@@ -2535,27 +2638,45 @@ function updateProcession(dt) {
   }
   const march = G.stage === 3 && !G.collapsed, vmax = CFG.speed * (march && AX.run && P.moving ? CFG.run * 1.08 : 1.25), now = G.now;
   if (march && P.moving && !subsOff && G.phase === 'play' && now > PROC.call) { PROC.call = now + 18 + Math.random() * 10; const h = play('shofar', 0.07); if (h) h.s.playbackRate.value = 1.12 + Math.random() * 0.1; } // the horns, faintly, now and then (Joshua 6:13)
+  const ark = PROC.ark;
   for (const w of PROC.walkers) {
     if (!w.on) continue;
     const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
-    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4); let ux = dx / dist, uz = dz / dist;
-      { const R = w.role === 'ark' ? 1.9 : 0.95, hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // the pilgrim stands in the way: step to one side and walk on past
-        if (along > 0 && along < 3.2 + R && Math.abs(side) < R + 0.35) { const k2 = (1 - Math.abs(side) / (R + 0.35)) * 1.4, sg = side >= 0 ? 1 : -1, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } }
-      const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
+    const x0 = w.x, z0 = w.z;
+    if (go) { let sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), ux = dx / dist, uz = dz / dist;
+      if (w.dodge && w.dodgeT > now) { ux += -uz * w.dodge * 0.9; uz += (dx / dist) * w.dodge * 0.9; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } // blocked a while: try a step to the side of the line
+      const steer = (ox0, oz0, R, look, k) => { const hx = ox0 - w.x, hz = oz0 - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // someone stands in the way: step to one side and walk on past, keeping to the side chosen (no dithering left and right)
+        if (along > 0 && along < look + R && Math.abs(side) < R + 0.35) { if (!w.sd) w.sd = {}; const m = w.sd[k]; const sg = m && m.t > now ? m.s : side >= 0 ? 1 : -1; w.sd[k] = { s: sg, t: now + 1.4 }; const k2 = Math.max(0.35, 1 - (sg * side) / (R + 0.35)) * 1.4, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } };
+      steer(P.x, P.z, w.role === 'ark' ? 1.9 : 0.95, 3.2, 'p');
+      if (BIGCOL.n === COL.length) for (let i = 0; i < BIGCOL.list.length; i++) { const c = BIGCOL.list[i]; if (Math.abs(c.x - w.x) < c.r + 3 && Math.abs(c.z - w.z) < c.r + 3) steer(c.x, c.z, c.r + (w.role === 'ark' ? 1.2 : 0.32) - 0.2, 1.6, i); } // a boulder or a palm in the line: go round it rather than lean on it
+      if (w.role !== 'ark' && ark && ark.on && ark !== w) steer(ark.x, ark.z, 1.75, 2.4, 'a'); // and round the ark and its bearers, never through them
+      if (w.role !== 'ark') { let slow = 1; for (const o of PROC.people) { if (o === w || !o.on) continue; const hx = o.x - w.x, hz = o.z - w.z, along = hx * ux + hz * uz; if (along <= 0 || along > 1.3) continue; const side = Math.abs(hx * uz - hz * ux); if (side < 0.5) slow = Math.min(slow, clamp((along - 0.62) / 0.6, 0, 1)); }
+        { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
+        if (ark && ark.on && ark !== w) { const hx = ark.x - w.x, hz = ark.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 2.6 && Math.abs(hx * uz - hz * ux) < 1.1) slow = Math.min(slow, clamp((along - 2.05) / 0.5, 0, 1)); }
+        sp *= slow; } // wait behind the one in front rather than push into him
+      const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = Math.max(sp, 0.5) / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
+    if (w.role !== 'ark' && ark && ark.on) arkOut(w, ark);
+    { const v = dt > 0 ? Math.hypot(w.x - x0, w.z - z0) / dt : 0; w.spd = damp(w.spd || 0, v, 8, dt); // a walker that is held up stands still instead of treading on the spot
+      if (go && WP.through && w.spd < 0.15) w.stuck = (w.stuck || 0) + dt; else w.stuck = Math.max(0, (w.stuck || 0) - dt * 2);
+      if (w.stuck > 2.2 && !(w.dodgeT > now)) { w.dodge = Math.random() < 0.5 ? -1 : 1; w.dodgeT = now + 1.6; w.stuck = 1.2; }
+      w.held = go && WP.through && w.spd < 0.2 ? (w.held || 0) + dt : Math.max(0, (w.held || 0) - dt * 0.5); // held up for long near a turning point: take the turn from where it stands
+      if (w.leg > 0 && w.leg < 5 && ((w.held > 3 && dist < 3) || w.held > 12)) { w.leg++; w.held = 0; w.stuck = 0; } }
+    const walk = go && w.spd > 0.22;
     w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
     const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
     if (w.role === 'ark') { // the bearers keep their places at the poles
       w.mesh.position.set(w.x, w.y + 1.36 + (go ? Math.abs(Math.sin(now * 5.2)) * 0.012 : 0), w.z); w.mesh.rotation.y = w.heading;
-      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, go ? 'Walk' : 'Idle', dt, w.pace); }
+      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, walk ? 'Walk' : 'Idle', dt, w.pace); }
       continue;
     }
-    w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
-    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace); continue; }
+    w.rx = w.rx === undefined ? w.x : damp(w.rx, w.x, 16, dt); w.rz = w.rz === undefined ? w.z : damp(w.rz, w.z, 16, dt); if (Math.hypot(w.rx - w.x, w.rz - w.z) > 1) { w.rx = w.x; w.rz = w.z; } // drawn a touch behind the solver, so a nudge never shows as a twitch
+    w.holder.position.set(w.rx, w.y, w.rz); w.holder.rotation.y = w.heading;
+    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : walk ? 'Walk' : 'Idle', dt, w.pace); continue; }
     if (w.role === 'soldier') {
-      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
+      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : walk ? 'Walk' : 'Idle', dt, w.pace);
       const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
       w.spear.quaternion.setFromUnitVectors(SHD_UP, V2); w.spear.position.set(hp.x - V2.x * 0.95, hp.y - V2.y * 0.95, hp.z - V2.z * 0.95);
       const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3), lx = a.x - b.x, lz = a.z - b.z, ll = Math.hypot(lx, lz) || 1; // the round shield rides on the left forearm, facing out, so the arm holds it instead of passing through it
@@ -2563,7 +2684,7 @@ function updateProcession(dt) {
       w.shield.position.set(sx, sy, sz); w.shield.lookAt(sx - lx / ll, sy, sz - lz / ll);
     } else {
       const blow = w.blow > now || (G.stage === 4 && (ACT.going || G.cheer)) || (march && go && Math.sin(now * 0.55 + w.ph) > -0.25);
-      procAnim(w, go ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
+      procAnim(w, walk ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
       const hd = w.head.getWorldPosition(V1), ff = w.face.getWorldPosition(V2), hand = w.hand.getWorldPosition(V3), k = w.hk;
       const mx = lerp(hd.x, ff.x, 0.75) + fx * 0.03, my = lerp(hd.y, ff.y, 0.45) - 0.03, mz = lerp(hd.z, ff.z, 0.75) + fz * 0.03; // the lips
       const ux = hand.x - mx, uy = hand.y - my, uz = hand.z - mz, ul = Math.hypot(ux, uy, uz) || 1;
@@ -2571,9 +2692,9 @@ function updateProcession(dt) {
       w.horn.position.set(px, py, pz); w.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k));
     }
   }
-  { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.5; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
-  const ark = PROC.ark, apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
-  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) apart(c, ark.x, ark.z, 1.5); } // those who walk with you make room for the host
+  { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.3; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
+  const apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
+  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) arkOut(c, ark); } // those who walk with you make room for the host
 }
 function procBlock() { // you cannot walk through them either
   if (!PROC.on) return;
@@ -2726,7 +2847,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; { const now = performance.now(), dbl = now - (TAP.lastUp || 0) < 320 && Math.hypot(e.clientX - (TAP.lx || 0), e.clientY - (TAP.ly || 0)) < 60; TAP.lastUp = dbl ? 0 : now; TAP.lx = e.clientX; TAP.ly = e.clientY; if (dbl && G.phase === 'play') { jump(); return; } } const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitHouseItem(e.clientX, e.clientY)) lookItem(hitHouseItem(e.clientX, e.clientY)); else if (hitPalm(e.clientX, e.clientY)) eatDate(hitPalm(e.clientX, e.clientY)); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -2801,7 +2922,7 @@ function rideStart(a) {
 function rideUpdate(dt) {
   if (!RIDE.on) { RIDE.k = 0; RIDE.lift = 0; return; }
   const a = RIDE.a, ax = a.px ?? a.x, az = a.pz ?? a.z, ry = a.ryNow ?? a.ry, T = (RIDE.t += dt), up = 0.9, stay = 5.2, down = 0.9;
-  const back = groundY(ax, az) + 1.04 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.1);
+  const back = groundY(ax, az) + 1.36 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.07); // the top of the pack saddle, not the donkey's spine: the rider sits on the load, legs down outside the saddlebags
   const lx = Math.cos(ry), lz = -Math.sin(ry), sx = ax + lx * 1.05, sz = az + lz * 1.05; let e;
   if (T < up) { e = smooth(T / up); P.x = lerp(RIDE.x0, ax, e); P.z = lerp(RIDE.z0, az, e); RIDE.k = e; RIDE.lift = L * Math.min(1, e * 1.3); P.heading = lerpAngle(P.heading, ry, e); }
   else if (T < up + stay) { P.x = ax; P.z = az; P.heading = ry; RIDE.k = 1; RIDE.lift = L + Math.sin((T - up) * 5.2) * 0.012; }
@@ -2894,6 +3015,8 @@ function updateAction(dt) {
 }
 function showHint(text) { $('#hintText').textContent = text; $('#hint').classList.remove('off'); }
 function hideHint() { $('#hint').classList.add('off'); }
+// what the phone shows while the sound plays (the Dynamic Island, the lock screen): the red seal, not the browser's guess
+if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') { try { navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artist: LANG === 'ko' ? '여호수아 6장' : 'Joshua 6', artwork: [192, 512].map((n) => ({ src: `/icons/icon-${n}.png?v=seal`, sizes: `${n}x${n}`, type: 'image/png' })) }); } catch (e) { /* not on this browser */ } }
 
 // ── quality tiers ──────────────────────────────────────────────────────────
 const QL = { tier: 'high', acc: 0, n: 0 };
@@ -2994,7 +3117,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } for (const k of ['yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom']) if (M[k]) M[k].visible = true;
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } for (const k of ['yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom']) if (M[k]) M[k].visible = true; houseItems();
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -3151,12 +3274,13 @@ function saveCard() {
 // cairns by the road (Joshua 4), you gather the produce of the land (Joshua 5:11–12, Deuteronomy 8:8), and the last stretch
 // runs into the sunrise faster, not slower (Isaiah 40:31).
 const RUNSTR = {
-  ko: { title: '믿음의 경주', verse: '“인내로써 우리 앞에 당한 경주를 경주하며\n믿음의 주요 또 온전하게 하시는 이인 예수를 바라보자”', ref: '히브리서 12:1–2', howT: '좌우로 밀어 길을 바꾸고, 눌러서 뛰어넘으세요', howK: '← → 길 바꾸기 · 스페이스 뛰기', start: '달리기 시작', back: '돌아가기', again: '다시 달리기', left: '남은 길', drop: '무거운 짐을 내려놓았습니다', fell: (n) => `${n}이 손을 내밀어 일으켜 줍니다`, line: { priest: '괜찮아요. 함께 갑시다.', woman: '넘어져도 괜찮아요. 일어나요.', elder: '천천히, 다시 가면 됩니다.' }, horn: '나팔 소리 — 길이 열립니다', done: '해가 떠오릅니다', burdens: '내려놓은 짐', ran: '함께 달린 사람', fruit: '거둔 열매', nobody: '홀로 끝까지', names: { priest: '제사장', woman: '여인', elder: '노인' }, door: '문 안에서 빛이 새어 나옵니다' },
-  en: { title: 'The Race of Faith', verse: '“Let us run with endurance the race that is set before us,\nlooking unto Jesus, the author and finisher of our faith”', ref: 'Hebrews 12:1–2', howT: 'Swipe to change path, tap to leap', howK: '← → change path · Space leap', start: 'Start running', back: 'Go back', again: 'Run again', left: 'To go', drop: 'You laid a burden down', fell: (n) => `The ${n} reaches out a hand and lifts you up`, line: { priest: 'It is all right. We go together.', woman: 'You fell — that is all right. Get up.', elder: 'Slowly now. Just go on again.' }, horn: 'The horn sounds — the way opens', done: 'The sun is rising', burdens: 'Burdens laid down', ran: 'Ran with you', fruit: 'Fruit gathered', nobody: 'Alone to the end', names: { priest: 'priest', woman: 'woman', elder: 'elder' }, door: 'Light spills from the doorway' },
+  ko: { title: '믿음의 경주', verse: '“인내로써 우리 앞에 당한 경주를 경주하며\n믿음의 주요 또 온전하게 하시는 이인 예수를 바라보자”', ref: '히브리서 12:1–2', howT: '좌우로 밀어 길을 바꾸고, 눌러서 뛰어넘으세요. 공중에서 한 번 더 누르면 더 높이 뜁니다', howK: '← → 길 바꾸기 · 스페이스 뛰기 · 공중에서 한 번 더 누르면 더 높이', start: '달리기 시작', back: '돌아가기', again: '다시 달리기', left: '남은 길', drop: '무거운 짐을 내려놓았습니다', fell: (n) => `${n}이 손을 내밀어 일으켜 줍니다`, line: { priest: '괜찮아요. 함께 갑시다.', woman: '넘어져도 괜찮아요. 일어나요.', elder: '천천히, 다시 가면 됩니다.' }, horn: '나팔 소리 — 길이 열립니다', done: '해가 떠오릅니다', burdens: '내려놓은 짐', ran: '함께 달린 사람', fruit: '거둔 열매', nobody: '홀로 끝까지', names: { priest: '제사장', woman: '여인', elder: '노인' }, door: '문 안에서 빛이 새어 나옵니다' },
+  en: { title: 'The Race of Faith', verse: '“Let us run with endurance the race that is set before us,\nlooking unto Jesus, the author and finisher of our faith”', ref: 'Hebrews 12:1–2', howT: 'Swipe to change path, tap to leap — tap again in the air to leap higher', howK: '← → change path · Space leap · press again in the air to leap higher', start: 'Start running', back: 'Go back', again: 'Run again', left: 'To go', drop: 'You laid a burden down', fell: (n) => `The ${n} reaches out a hand and lifts you up`, line: { priest: 'It is all right. We go together.', woman: 'You fell — that is all right. Get up.', elder: 'Slowly now. Just go on again.' }, horn: 'The horn sounds — the way opens', done: 'The sun is rising', burdens: 'Burdens laid down', ran: 'Ran with you', fruit: 'Fruit gathered', nobody: 'Alone to the end', names: { priest: 'priest', woman: 'woman', elder: 'elder' }, door: 'Light spills from the doorway' },
 };
 const RS = RUNSTR[LANG] || RUNSTR.en;
 const RUN = { on: false, scene: null, built: false, LEN: 520, lanes: [-1.9, 0, 1.9] };
-const RUN_FRUIT = ['barley', 'fig', 'pomegranate', 'date', 'grapes', 'olive', 'honey', 'bread']; // the produce of the land (Deuteronomy 8:8, Joshua 5:11–12, Numbers 13:23)
+const RUN_FRUIT = ['barley', 'fig', 'lamb', 'pomegranate', 'milk', 'date', 'rug', 'grapes', 'cheese', 'olive', 'lamp', 'honey', 'yogurt', 'bread']; // the produce of the land (Deuteronomy 8:8, Joshua 5:11–12, Numbers 13:23) and the good things of a home: lamb, milk, cheese, curds, a rug, a lamp with incense
+const RUN_SIZE = { barley: 0.78, fig: 0.58, pomegranate: 0.5, date: 0.55, grapes: 0.7, olive: 0.5, honey: 0.6, bread: 0.68, rug: 0.85, lamp: 0.62, lamb: 0.74, milk: 0.66, cheese: 0.55, yogurt: 0.52, horn: 1.1 };
 const RT = { // the road's line: it bends left and right and rises and falls, flat for the first few strides
   e: (z) => { const t = Math.min(1, Math.max(0, -z / 45)); return t * t * (3 - 2 * t); },
   x: (z) => RT.e(z) * (7.5 * Math.sin(-z * 0.0105) + 3.2 * Math.sin(-z * 0.028 + 0.9) * Math.sin(-z * 0.006)),
@@ -3182,12 +3306,12 @@ function runBuild() {
     for (let y = 0; y < H; y++) { const e = 0.36 + n1(y) * 0.06, e2 = 0.36 + n1(y + 997) * 0.06; for (let x = 0; x < W; x++) { const u = x / (W - 1), d = u < 0.5 ? (0.5 - u) / e : (u - 0.5) / e2, k = Math.max(0, Math.min(1, (1.25 - d) / 0.55)), v = Math.round(255 * k * k * (3 - 2 * k) * 0.78); const o = (y * W + x) * 4; a[o] = a[o + 1] = a[o + 2] = v; a[o + 3] = 255; } }
     const am = new THREE.DataTexture(a, W, H); am.wrapT = THREE.RepeatWrapping; am.repeat.set(1, 6); am.needsUpdate = true;
     const pos = [], uv = [], idx = [], COLS = 7, step = 1.5; let n = 0;
-    for (let z = Z0; z > -L + Z0; z -= step, n++) { const c = RT.x(z); for (let k = 0; k < COLS; k++) { const u = k / (COLS - 1), x = c + (u - 0.5) * 9.5; pos.push(x, RT.h(x, z) + 0.04, z); uv.push(u, (Z0 - z) / L); } if (n) for (let k = 0; k < COLS - 1; k++) { const a0 = (n - 1) * COLS + k, b0 = n * COLS + k; idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); } }
+    for (let z = Z0; z > -L + Z0; z -= step, n++) { const c = RT.x(z); for (let k = 0; k < COLS; k++) { const u = k / (COLS - 1), x = c + (u - 0.5) * 9.5; pos.push(x, RT.h(x, z) + 0.04, z); uv.push(u, (Z0 - z) / L); } if (n) for (let k = 0; k < COLS - 1; k++) { const a0 = (n - 1) * COLS + k, b0 = n * COLS + k; idx.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0); /* wound to face up */ } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    S.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex('path', [2, 150]), color: 0xe6cfa6, roughness: 1, alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
+    S.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex('sand', [1.4, 170]), color: 0xcdb08a, roughness: 1, alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
   }
   const side = (im, n, x0, x1, sc0, sc1, y = 0, z0 = Z0 - 20, z1 = -RUN.LEN - 120, mat) => { if (!im) return; const m = new THREE.InstancedMesh(im.geometry, mat || im.material, n), d = new THREE.Object3D(); for (let i = 0; i < n; i++) { const sg = rnd() < 0.5 ? -1 : 1, z = z0 + rnd() * (z1 - z0), x = RT.x(z) + sg * (x0 + rnd() * (x1 - x0)); d.position.set(x, RT.h(x, z) + y, z); d.rotation.set(0, rnd() * TAU, 0); d.scale.setScalar(sc0 + rnd() * (sc1 - sc0)); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.castShadow = false; S.add(m); return m; };
-  side(M.palm, 54, 7, 34, 0.8, 1.3, -1.1); side(M.acacia, 36, 8, 40, 0.7, 1.2); side(M.rock, 70, 5, 30, 0.4, 1.4, -0.15);
+  side(M.palm, 54, 7, 34, 0.8, 1.3, -1.6); side(M.acacia, 36, 8, 40, 0.7, 1.2); side(M.rock, 70, 5, 30, 0.4, 1.4, -0.15);
   if (M.grass) { const gm = M.grass.material.clone(); gm.color.setRGB(1.25, 1.02, 0.62); side(M.grass, 1400, 4.6, 26, 0.8, 1.3, 0, -150, -360, gm); side(M.grass, 500, 5, 30, 0.7, 1.1, 0, Z0 - 20, -RUN.LEN - 80); } // the ripe barley of Gilgal (Joshua 5:10–12), and dry grass elsewhere
   if (M.shrub) side(M.shrub, 160, 5, 34, 0.7, 1.2);
   { // the rising sun: a soft disc drawn without canvas gradients, so it neither bands nor speckles
@@ -3199,7 +3323,7 @@ function runBuild() {
   for (const k of RUN_FRUIT.concat('horn')) { const t = texLoader.load(`/assets/run/${k}.png`); t.colorSpace = THREE.SRGBColorSpace; RUN.icons[k] = t; } // the produce of the land and the horn, made with Higgsfield
   RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div>'; document.body.append(RUN.ui);
   RUN.panel = document.createElement('div'); RUN.panel.id = 'runPanel'; RUN.panel.className = 'modal'; RUN.panel.hidden = true; RUN.panel.innerHTML = '<div class="panel"></div>'; document.body.append(RUN.panel);
-  addEventListener('keydown', (e) => { if (!RUN.on) return; e.stopImmediatePropagation(); if (RUN.mode !== 'go') return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') runLane(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') runLane(1); else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { runJump(); e.preventDefault(); } }, true);
+  addEventListener('keydown', (e) => { if (!RUN.on) return; e.stopImmediatePropagation(); if (RUN.mode !== 'go') return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') runLane(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') runLane(1); else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (!e.repeat) runJump(); e.preventDefault(); } }, true);
   addEventListener('keyup', (e) => { if (RUN.on) e.stopImmediatePropagation(); }, true);
   addEventListener('pointerdown', (e) => { if (!RUN.on || e.target.closest('#runPanel')) return; e.stopImmediatePropagation(); RUN.px = e.clientX; RUN.py = e.clientY; RUN.pt = performance.now(); RUN.swiped = false; }, true);
   addEventListener('pointermove', (e) => { if (!RUN.on || RUN.px == null || RUN.mode !== 'go') return; e.stopImmediatePropagation(); const dx = e.clientX - RUN.px; if (!RUN.swiped && Math.abs(dx) > 34) { RUN.swiped = true; runLane(dx > 0 ? 1 : -1); } }, true);
@@ -3215,7 +3339,7 @@ function runCourse() { // the same road for everyone: stones and low walls to le
     else if (type === 'thorn') { m = mesh(M.acacia, new THREE.ConeGeometry(0.6, 1.4, 6)); m.scale.set(0.26, 0.26, 0.26); }
     else if (type === 'sheep' || type === 'goat') { m = mesh(M[type], new THREE.BoxGeometry(0.6, 0.7, 1)); m.scale.setScalar(1.05); }
     else if (type === 'cairn') { m = mesh(M.cairn, new THREE.ConeGeometry(0.8, 1.2, 7)); m.scale.setScalar(0.85); }
-    else { m = new THREE.Sprite(new THREE.SpriteMaterial({ map: RUN.icons[type], transparent: true, depthWrite: false })); m.scale.setScalar(type === 'horn' ? 1.25 : 0.95); }
+    else { m = new THREE.Sprite(new THREE.SpriteMaterial({ map: RUN.icons[type], transparent: true, depthWrite: false })); m.scale.setScalar(RUN_SIZE[type] || 0.6); }
     const lx = type === 'cairn' ? 4.3 * (lane < 1 ? -1 : 1) : RUN.lanes[lane], o = { type, lane, z, lx, h: m.isSprite ? h : 0, m, done: false, ph: (z * 3.1) % TAU };
     if (m.isMesh) m.rotation.y = type === 'wall' ? RT.yaw(z) : (z * 7.3) % TAU;
     RUN.scene.add(m); RUN.objs.push(o); runPlace(o);
@@ -3224,11 +3348,11 @@ function runCourse() { // the same road for everyone: stones and low walls to le
   while (z > -RUN.LEN + 20) {
     const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 15 : sec === 1 ? 12 : 13, k = i % 9, lane = (i * 5 + Math.floor(i / 3)) % 3, f0 = (i * 3) % RUN_FRUIT.length, other = (lane + 1 + (i % 2)) % 3;
     if (sec >= 1 && (k === 3 || k === 7)) { const kind = k === 3 ? 'sheep' : 'goat'; add(kind, lane, z); add(kind, (lane + 1) % 3, z - 1.4); }
-    else if (k === 1 || k === 6) { add('stone', lane, z); for (let f = 0; f < 3; f++) add(RUN_FRUIT[(f0 + f) % 8], lane, z - 1 + f, 1.7 + Math.sin((f / 2) * Math.PI) * 0.5); } // fruit in an arc over the stone: leap for it
+    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 && sec > 0; add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 2.9 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
     else if (k === 4 || k === 8) add('wall', lane, z);
     else if (k === 2 || k === 5) add('thorn', lane, z);
     else add('stone', lane, z);
-    const n = sec === 0 ? 4 : 5; for (let f = 0; f < n; f++) add(RUN_FRUIT[(f0 + 3 + f) % 8], f > 2 ? (other + 1 + (i % 2)) % 3 : other, z - 3.5 - f * 1.9);
+    if (i % 3 !== 2) { const n = sec === 0 ? 2 : 3; for (let f = 0; f < n; f++) add(RUN_FRUIT[(f0 + 3 + f) % RUN_FRUIT.length], other, z - 4 - f * 3.4); }
     z -= gap; i++;
   }
   for (const cz of [-120, -280, -430]) add('cairn', (cz / -10) % 2 ? 0 : 2, cz);
@@ -3256,9 +3380,11 @@ function runReset() {
   Object.assign(RUN, { z: 6, x: 0, lane: 1, jh: 0, jv: 0, sp: 0, burden: 3, fruit: 0, falls: 0, fallT: 0, safe: 0, helpers: [], t: 0, hornT: 0, endT: 0, cy: undefined });
   runCourse(); runHud(); P.jh = 0; P.jv = 0; HERO.kneelGoal = 0; hero.rotation.set(0, RT.yaw(RUN.z), 0); hero.position.set(RT.x(RUN.z), RT.y(RUN.z), RUN.z);
 }
-function runGo() { RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
+function runGo() { (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }).plays++; RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
 function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
-function runJump() { if (RUN.fallT > 0 || RUN.jh > 0.02) return; RUN.jv = 6.2; buzz(10); }
+function runJump() { // tap once to leap; tap again in the air to leap once more, higher
+  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.max(RUN.jv, 0) + 6.6; buzz([8, 20, 12]); stat('런게임 두 번 뛰기'); }
+}
 function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
 function runUpdate(dt) {
   G.now += dt; for (let i = timers.length - 1; i >= 0; i--) if (timers[i].t <= G.now) { const f = timers[i].fn; timers.splice(i, 1); f(); }
@@ -3268,13 +3394,13 @@ function runUpdate(dt) {
     const sec = -RUN.z < 170 ? 0 : -RUN.z < 350 ? 1 : 2, want = RUN.fallT > 0 ? 0 : 7.2 + (3 - RUN.burden) * 0.75 + (sec === 2 ? 1.3 : 0);
     RUN.sp = damp(RUN.sp, want, RUN.fallT > 0 ? 9 : 2.2, dt); RUN.z -= RUN.sp * dt;
     if (RUN.fallT > 0) { RUN.fallT -= dt; if (RUN.fallT < 0.9) HERO.kneelGoal = 0; }
-    if (RUN.jv || RUN.jh > 0) { RUN.jv -= 16 * dt; RUN.jh += RUN.jv * dt; if (RUN.jh <= 0) { RUN.jh = 0; RUN.jv = 0; } }
+    if (RUN.jv || RUN.jh > 0) { RUN.jv -= 16 * dt; RUN.jh += RUN.jv * dt; if (RUN.jh <= 0) { RUN.jh = 0; RUN.jv = 0; RUN.dbl = false; } }
     for (const o of RUN.objs) {
       if (o.done || o.z < RUN.z - 3) continue; if (o.z > RUN.z + 2) { o.done = true; continue; }
       const dz = Math.abs(o.z - RUN.z), same = Math.abs(o.lx - RUN.x) < 0.85;
       if (o.type === 'cairn') { if (o.z >= RUN.z) { o.done = true; if (RUN.burden > 0) { RUN.burden--; runToast(RS.drop); play('chime', 0.55); stat('런게임 짐 내려놓음'); } } continue; }
       if (dz > 0.8 || !same) continue;
-      if (RUN_FRUIT.includes(o.type)) { if (o.h > 1.45 && RUN.jh < 0.45) continue; o.done = true; o.m.visible = false; RUN.fruit++; play('chime', 0.12); continue; }
+      if (RUN_FRUIT.includes(o.type)) { if (RUN.jh < o.h - 1.3) continue; o.done = true; o.m.visible = false; RUN.fruit++; play('chime', 0.12); continue; }
       if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); play('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'wall', 'thorn', 'sheep', 'goat'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
       if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.6)) continue;
       if (RUN.safe > 0 || RUN.fallT > 0) continue;
@@ -3306,6 +3432,7 @@ function runCamera(dt) {
   { const cz = RUN.z + 6.4, lz = RUN.z - 7, cx = RT.x(cz) + RUN.x * 0.55, lx = RT.x(lz) + RUN.x * 0.8; RUN.cy = damp(RUN.cy ?? RT.y(cz), Math.max(RT.y(cz), RT.h(cx, cz)) + 3.0, 6, dt || 1); camera.position.set(cx, RUN.cy + RUN.jh * 0.3, cz); camera.lookAt(lx, RT.y(lz) + 1.2, lz); }
 }
 function runResult() {
+  { const R = (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }); R.done++; R.best = Math.max(R.best, RUN.fruit); R.fruit += RUN.fruit; R.burdens += 3 - RUN.burden; R.falls += RUN.falls; R.sec += Math.round(RUN.t); R.helpers = RUN.helpers.length; ST.dirty = true; }
   RUN.ui.hidden = true; const names = RUN.helpers.map((r) => RS.names[r]).join(' · ') || RS.nobody;
   runPanel(`<small class="rcap">${RS.ref}</small><h2>${RS.title}</h2><div class="rres"><span>${RS.burdens}</span><b>${3 - RUN.burden} / 3</b><span>${RS.ran}</span><b>${names}</b><span>${RS.fruit}</span><b>${RUN.fruit}</b></div><p class="rverse">${RS.verse.replace('\n', '<br>')}</p>`, [[RS.back, runExit, true], [RS.again, () => { runReset(); runGo(); }]]);
 }
@@ -3348,6 +3475,66 @@ function runDoors() { // after the fall: a round gate of light before two doorwa
     const dx = P.x - p[0], dz = P.z - p[1], lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx - d.lx) < 1.0 && lz > d.hz - 1.2 && lz < d.hz + 0.75) inZone = p;
   });
   if (!inZone) RUN.armed = true; else if (RUN.armed !== false) runEnter(inZone);
+}
+// the good things of a home, left where they were in the fallen houses: tap one to look at it (Joshua 6:18 — looked at, not taken)
+const HOUSE_ITEMS = { list: [], group: null };
+const ITEM_TXT = {
+  ko: { barley: ['보리', '유월절 무렵 익은 보리, 그 땅의 첫 소산 (수 5:11)'], fig: ['무화과', '그 땅의 일곱 소산 가운데 하나 (신 8:8)'], pomegranate: ['석류', '제사장 옷자락에도 수놓던 열매 (출 28:33)'], date: ['대추야자', '여리고는 종려나무 성읍 (신 34:3)'], grapes: ['포도', '두 사람이 메고 온 에스골의 포도송이 (민 13:23)'], olive: ['올리브', '등잔에 붓던 맑은 기름이 여기서 났습니다'], honey: ['꿀', '젖과 꿀이 흐르는 땅 (출 3:8)'], bread: ['무교병과 볶은 곡식', '만나가 그친 다음 날 먹은 그 땅의 소산 (수 5:11–12)'], rug: ['짠 깔개', '양털과 아마로 손수 짠 깔개'], lamp: ['등잔과 향', '저녁마다 불을 밝히던 작은 진흙 등잔'], lamb: ['양고기', '유월절 저녁에 함께 나누던 양 (수 5:10)'], milk: ['염소젖', '아침마다 짜던 염소의 젖'], cheese: ['치즈', '염소젖을 굳혀 만든 흰 치즈'], yogurt: ['엉긴 젖', '손님에게 내던 엉긴 젖 (창 18:8)'] },
+  en: { barley: ['Barley', 'ripe at Passover, the first produce of the land (Josh 5:11)'], fig: ['Figs', 'one of the seven fruits of the land (Deut 8:8)'], pomegranate: ['Pomegranate', 'sewn on the hem of the priest\'s robe (Ex 28:33)'], date: ['Dates', 'Jericho, the city of palm trees (Deut 34:3)'], grapes: ['Grapes', 'the cluster of Eshcol, carried by two (Num 13:23)'], olive: ['Olives', 'the clear oil for the lamps came from these'], honey: ['Honey', 'a land flowing with milk and honey (Ex 3:8)'], bread: ['Unleavened bread', 'eaten the day the manna stopped (Josh 5:11–12)'], rug: ['Woven rug', 'wool and flax, woven by hand'], lamp: ['Lamp and incense', 'the small clay lamp lit every evening'], lamb: ['Lamb', 'shared on the evening of Passover (Josh 5:10)'], milk: ['Goat milk', 'milked every morning'], cheese: ['Cheese', 'soft white cheese of goat milk'], yogurt: ['Curds', 'set before guests (Gen 18:8)'] },
+};
+function houseItems() {
+  if (HOUSE_ITEMS.group || !WORLD.houseSpots) return; const g = (HOUSE_ITEMS.group = new THREE.Group()); scene.add(g); const tex = {};
+  const spots = [[-0.82, 0.62], [0.78, 0.15], [0.1, -0.78], [-0.2, 0.66]]; // fractions of the room's half width and depth, clear of the bedding and the loom
+  WORLD.houseSpots.forEach((p, k) => {
+    const H = HOUSE_H * p[3], hx = 0.645 * H - 0.75, hz = 0.51 * H - 0.75, c = Math.cos(p[2]), s = Math.sin(p[2]);
+    for (let j = 0; j < 3 + (k % 2); j++) {
+      const type = RUN_FRUIT[(k * 5 + j * 3) % RUN_FRUIT.length], [fx, fz] = spots[j], lx = fx * hx, lz = fz * hz, x = p[0] + lx * c + lz * s, z = p[1] - lx * s + lz * c;
+      if (!tex[type]) { tex[type] = texLoader.load(`/assets/run/${type}.png`); tex[type].colorSpace = THREE.SRGBColorSpace; }
+      const sz = (RUN_SIZE[type] || 0.6) * 0.62, m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[type], transparent: true, alphaTest: 0.08 }));
+      m.scale.setScalar(sz); m.position.set(x, groundY(x, z) + sz * 0.46, z); g.add(m); HOUSE_ITEMS.list.push({ m, type });
+    }
+  });
+}
+function hitHouseItem(sx, sy) {
+  if (!HOUSE_ITEMS.group || (G.phase !== 'play' && G.phase !== 'beat')) return null; let best = null, bd = 50;
+  for (const it of HOUSE_ITEMS.list) { const p = it.m.position; if (Math.hypot(p.x - P.x, p.z - P.z) > 9) continue; V1.copy(p).project(camera); if (V1.z > 1) continue; const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = it; } }
+  return best;
+}
+function lookItem(it) {
+  const T = ITEM_TXT[LANG] || ITEM_TXT.en, [n, t] = T[it.type] || [it.type, '']; say(`${n}\n${t}`, 5); play('chime', 0.25); buzz(8); stat('살펴보기:' + it.type);
+  it.t0 = G.now; const m = it.m, s0 = m.scale.x; let k = 0; const up = () => { k += 1; m.scale.setScalar(s0 * (1 + 0.25 * Math.sin((k / 18) * Math.PI))); if (k < 18) requestAnimationFrame(up); else m.scale.setScalar(s0); }; up();
+}
+// date palms: tap one near you and a ripe date drops into your hand (Joshua 5:12: that year they ate of the fruit of the land of Canaan)
+const DATES = { t: 0, sp: null, a: null };
+function ripenDates(im) { // the clusters ripen from yellow to the deep red of the dates of the plain of Jericho
+  if (!im) return; const m = im.material, prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 c = diffuseColor.rgb; float r = max(c.r, 1e-3), y = smoothstep(.3, .16, c.b / r) * smoothstep(.4, .55, c.g / r) * smoothstep(1.04, .9, c.g / r) * smoothstep(.1, .22, c.r);
+    diffuseColor.rgb = mix(c, vec3(c.r * .66, c.g * .07, c.b * .4), y); }`); };
+  const key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; m.customProgramCacheKey = () => key() + '-dates'; m.needsUpdate = true;
+}
+function hitPalm(sx, sy) {
+  if (!WORLD.palms || !M.palm || (G.phase !== 'play' && G.phase !== 'beat') || RUN.on) return null; let best = null, bd = 1e9;
+  WORLD.palms.forEach((p, i) => {
+    if (i >= M.palm.count) return; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 12) return; const y0 = groundY(p[0], p[1]);
+    for (let k = 0; k <= 6; k++) { V1.set(p[0], y0 + 0.6 + k * 1.1 * p[3], p[1]).project(camera); if (V1.z > 1) continue; const e = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy) - (k >= 5 ? 45 : 0); if (e < 42 && e + d * 2 < bd) { bd = e + d * 2; best = p; } }
+  });
+  return best;
+}
+function eatDate(p) {
+  if (G.now < DATES.t) return; DATES.t = G.now + 1.8;
+  if (!DATES.sp) { const t = texLoader.load('/assets/run/date.png'); t.colorSpace = THREE.SRGBColorSpace; DATES.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); DATES.sp.renderOrder = 6; scene.add(DATES.sp); }
+  const s = p[3], y0 = groundY(p[0], p[1]), from = new THREE.Vector3(p[0] + Math.sin(P.heading) * 0.3, y0 + 5.6 * s, p[1] + Math.cos(P.heading) * 0.3), sp = DATES.sp, t0 = G.now;
+  if (!P.moving) P.heading = Math.atan2(p[0] - P.x, p[1] - P.z);
+  sp.visible = true; sp.scale.setScalar(0.17); buzz(8); stat('대추야자 먹기');
+  const T = LANG === 'ko' ? '대추야자 한 알, 달고 부드러워요.\n"그 해에 가나안 땅의 소출을 먹었더라" (수 5:12)' : 'A date, soft and sweet.\n"They did eat of the fruit of the land of Canaan that year." (Josh 5:12)';
+  const step = () => {
+    const k = (G.now - t0) / 0.85, hx = P.x + Math.sin(P.heading) * 0.32, hz = P.z + Math.cos(P.heading) * 0.32, hy = P.y + 1.15;
+    if (k < 1) { const e = k * k; sp.position.set(lerp(from.x, hx, k), lerp(from.y, hy, e) + Math.sin(k * Math.PI) * 0.3, lerp(from.z, hz, k)); sp.material.rotation = k * 6; requestAnimationFrame(step); return; }
+    const q = (G.now - t0 - 0.85) / 0.7; if (q < 1) { if (!DATES.said) { DATES.said = true; play('chime', 0.3); say(T, 5.5); } sp.position.set(hx - Math.sin(P.heading) * 0.15 * q, hy + 0.38 * Math.min(1, q * 1.6), hz - Math.cos(P.heading) * 0.15 * q); sp.scale.setScalar(0.17 * (1 - Math.max(0, q - 0.55) / 0.45)); requestAnimationFrame(step); return; }
+    sp.visible = false; DATES.said = false;
+  };
+  step();
 }
 
 // ── post: bloom, filmic tone curve, grade, vignette, grain (high tier only) ─
@@ -3457,7 +3644,15 @@ function renderFrame() {
 }
 
 // ── per-frame simulation ───────────────────────────────────────────────────
+const RUB = { ray: null, v: null, d: null, t: 0, x: 0, z: 0, y: null };
+function rubbleTop(x, z) { // the height of the fallen wall's blocks right under a point (or null)
+  if (typeof wall === 'undefined' || !wall || !G.collapsed) return null; if (Math.abs(x - RUB.x) < 0.05 && Math.abs(z - RUB.z) < 0.05 && G.now - RUB.t < 0.05) return RUB.y;
+  if (!RUB.ray) { RUB.ray = new THREE.Raycaster(); RUB.v = new THREE.Vector3(); RUB.d = new THREE.Vector3(0, -1, 0); }
+  RUB.ray.set(RUB.v.set(x, 40, z), RUB.d); RUB.ray.far = 60; const hit = RUB.ray.intersectObject(wall, false)[0];
+  RUB.x = x; RUB.z = z; RUB.t = G.now; RUB.y = hit ? hit.point.y : null; return RUB.y;
+}
 function constrain(px, pz) {
+  P.floor = null;
   const bx = P.x, bz = P.z - CFG.wz, bd = Math.hypot(bx, bz); if (bd > CFG.wr) { P.x = (bx / bd) * CFG.wr; P.z = CFG.wz + (bz / bd) * CFG.wr; }
   if (P.z > CFG.riverZ0 && P.z < CFG.riverZ1 && Math.abs(P.x) > CFG.pathHalf) { // the river: only the dry path crosses
     if (Math.abs(px) <= CFG.pathHalf + 0.001 && pz > CFG.riverZ0 && pz < CFG.riverZ1) P.x = clamp(P.x, -CFG.pathHalf, CFG.pathHalf);
@@ -3465,9 +3660,13 @@ function constrain(px, pz) {
   }
   const dx = P.x - CFG.cx, dz = P.z - CFG.cz, r = Math.hypot(dx, dz);
   if (!G.collapsed) { if (r < CFG.keepOut) { const k = CFG.keepOut / (r || 1); P.x = CFG.cx + dx * k; P.z = CFG.cz + dz * k; } }
-  else if (r > CFG.wallR - 2.4 && r < CFG.keepOut - 0.4 && Math.abs(dx) > 4.2) { // the ruined ring: only the two roads pass
-    if (Math.abs(px - CFG.cx) <= 4.2) P.x = CFG.cx + clamp(dx, -4.2, 4.2);
-    else { const to = r > (CFG.wallR + CFG.keepOut) / 2 - 1.4 ? CFG.keepOut - 0.4 : CFG.wallR - 2.4, k = to / r; P.x = CFG.cx + dx * k; P.z = CFG.cz + dz * k; }
+  else if (r > CFG.wallR - 4 && r < CFG.keepOut + 1) { // the ruined ring: climb the fallen blocks — step up a little, leap up more (it hops for you when you walk into a block you can reach)
+    const top = rubbleTop(P.x, P.z), feet = P.y + (P.jh || 0), floor = Math.max(groundY0(P.x, P.z), top ?? -99);
+    if (floor > feet + 0.55) {
+      const grounded = !(P.jh > 0.02) && !(P.jv > 0);
+      if (grounded && floor <= P.y + 2.4) { P.jv = Math.sqrt(2 * CFG.grav * (floor - P.y + 0.35)); P.jh = 0.001; P.climb = true; }
+      P.x = px; P.z = pz; // not yet high enough: wait here while the leap carries you up
+    } else P.floor = floor;
   }
   for (const c of COL) { const ex = P.x - c.x, ez = P.z - c.z, d = Math.hypot(ex, ez), min = c.r + 0.35; if (d < min && d > 1e-4) { const k = min / d; P.x = c.x + ex * k; P.z = c.z + ez * k; } }
   procBlock();
@@ -3545,7 +3744,7 @@ function update(dt) {
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
-  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
+  { const f = P.floor != null ? Math.max(groundY(P.x, P.z), P.floor) : groundY(P.x, P.z); if (P.jh > 0.001 && f > P.y) { const top = P.y + P.jh; P.y = Math.min(f, top); P.jh = Math.max(0, top - P.y); } else if (f < P.y - 0.35 && !(P.jh > 0.001)) { P.jh = P.y - f; P.y = f; P.jv = 0; } else P.y = damp(P.y, f, 16, dt); } // step off a block: fall hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
   updateCompanions(dt); updateProcession(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
@@ -3561,7 +3760,7 @@ function update(dt) {
   updateWall(dt); updateDust(dt); runDoors(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
   const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
-  if (WORLD.fires) WORLD.fires.forEach((f, i) => { if (f.visible) f.scale.setScalar(f.userData.s * (0.88 + 0.16 * Math.sin(G.now * 12 + i * 2) + 0.08 * Math.sin(G.now * 29 + i))); });
+  updateFires(dt);
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
   if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
   if (G.hope < 1 && G.now > G.hopeStart) { G.hope = Math.min(1, (G.now - G.hopeStart) / 8); applyMood(smooth(G.hope)); }
@@ -3646,7 +3845,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   if (LAB) { lab(g); return; }
   setupHero(g.hero); setupHorn(g.shofar); addCompanions([[g.priest, 1.76], [g.woman, 1.62], [g.elder, 1.7]]);
   M.flower = buildFlowers(CFG.n.flowers[0]); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
-  M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
+  M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); ripenDates(M.palm); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true); M.yardwall = instanced(g.yardwall, 24, 3, false); M.tabun = instanced(g.tabun, 6, 0.85, true); M.hstair = instanced(g.hstair, 6, 3, false); M.hroof = instanced(g.hroof, 8, 5, false); M.hmat = instanced(g.hmat, 12, 2, false); M.hloom = instanced(g.hloom, 10, 1.75, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
@@ -3662,15 +3861,15 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
   WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xd8cfbe, roughness: 0.82, metalness: 0, emissive: 0x6a4c12, emissiveIntensity: 0.25 })); WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08;
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
-  if (WORLD.campfire) {
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: WORLD.flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
-    f.position.set(WORLD.campfire.x + WORLD.fireOff[0], WORLD.campfire.y + 0.75, WORLD.campfire.z + WORLD.fireOff[1]); f.scale.setScalar(1.9); f.userData.s = 1.9; scene.add(f); WORLD.fires.push(f);
-    WORLD.fireLight = new THREE.PointLight(0xff9a4a, 15, 22, 2); WORLD.fireLight.position.set(f.position.x, WORLD.campfire.y + 1.3, f.position.z); scene.add(WORLD.fireLight);
+  if (WORLD.campfire) { // the cooking fire in the camp, set in the ring of hearth stones that the jars model carries beside the jars
+    const cf = WORLD.campfire, c = Math.cos(cf.ry || 0), sn = Math.sin(cf.ry || 0), lx = 0.4, lz = 0.75, cx = cf.x + lx * c + lz * sn + WORLD.fireOff[0], cz = cf.z - lx * sn + lz * c + WORLD.fireOff[1], cy = groundY(cx, cz);
+    const f = makeFire(cx, cy + 0.1, cz, { h: 0.95, w: 0.72, coal: 0.32, sticks: 0, pool: 2.8, gy: cy, embers: 14, smoke: 5 }); scene.add(f); WORLD.fires.push(f); WORLD.campfire.fx = cx; WORLD.campfire.fz = cz;
+    WORLD.fireLight = new THREE.PointLight(0xff9a4a, 15, 22, 2); WORLD.fireLight.position.set(cx, cy + 1.2, cz); scene.add(WORLD.fireLight);
   }
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  window.__g = { hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
@@ -3716,7 +3915,7 @@ document.addEventListener('click', (e) => {
 }, true);
 function statSend(force) {
   if (!force && !ST.dirty) return; ST.dirty = false; ST.sent = Date.now();
-  const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0 };
+  const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0, race: ST.race || null };
   const data = JSON.stringify(body);
   try { if (navigator.sendBeacon && navigator.sendBeacon('/api/stats', new Blob([data], { type: 'application/json' }))) return; } catch (_) {}
   fetch('/api/stats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: data, keepalive: true }).catch(() => {});

@@ -9,9 +9,9 @@
     <meta property="og:description" content="여리고 앞에 선 순례자가 되어 여섯 장면을 걷는 3D 체험. 일곱 날을 걷고 나팔을 불면 성벽이 무너지고, 잔해 사이로 꽃이 핍니다." />
     <meta property="og:image" content="https://jericho-still-love.higgsfield.app/assets/cover/og.jpg" />
     <meta name="theme-color" content="#14110e" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=seal" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=seal" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="그럼에도" />
@@ -256,14 +256,14 @@
       @keyframes lampNow { 0%,100% { opacity:.7; } 50% { opacity:1; } }
       #auto, #warp, #jumpBtn { width:58px; height:58px; border-radius:0; background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:0; color:#f6efdf; font:500 11px/1 var(--sans); letter-spacing:.02em; text-shadow:0 1px 6px rgba(0,0,0,.85); white-space:nowrap; }
       #auto svg, #warp svg, #jumpBtn svg { width:26px; height:26px; filter:drop-shadow(0 1px 5px rgba(0,0,0,.7)); }
-      #jumpBtn { right:calc(12px + var(--sar)); bottom:calc(20px + var(--sab)); }
-      #auto { right:calc(72px + var(--sar)); bottom:calc(20px + var(--sab)); }
-      #warp { right:calc(132px + var(--sar)); bottom:calc(20px + var(--sab)); }
+      #jumpBtn { display:none !important; }
+      #auto { right:calc(12px + var(--sar)); bottom:calc(20px + var(--sab)); }
+      #warp { right:calc(72px + var(--sar)); bottom:calc(20px + var(--sab)); }
       #auto.on { color:var(--gold); background:none !important; } #auto.on svg path, #auto.on svg g { fill:var(--gold); }
       #auto.nudge { animation:glow 1.4s ease-in-out infinite; }
       #jumpBtn:active, #warp:active, #auto:active { transform:scale(.92); background:none !important; }
       @keyframes glow { 0%,100% { filter:drop-shadow(0 0 0 rgba(227,184,87,0)); } 50% { filter:drop-shadow(0 0 10px rgba(227,184,87,.9)); } }
-      @media (max-height:520px) { #jumpBtn { right:calc(12px + var(--sar)); bottom:calc(14px + var(--sab)); } #warp { right:calc(132px + var(--sar)); bottom:calc(14px + var(--sab)); } #auto { bottom:calc(14px + var(--sab)); } }
+      @media (max-height:520px) { #warp { right:calc(72px + var(--sar)); bottom:calc(14px + var(--sab)); } #auto { right:calc(12px + var(--sar)); bottom:calc(14px + var(--sab)); } }
       #hint { left:calc(18px + var(--sal)); right:auto; bottom:calc(30px + var(--sab)); transform:none; background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; padding:0; gap:0; max-width:calc(100vw - 230px); white-space:normal; font:400 12.5px/1.5 var(--sans); color:rgba(246,239,223,.86); text-shadow:0 1px 8px rgba(0,0,0,.9); }
       #hint svg { display:none; }
       @media (max-width:720px) { #hint { bottom:calc(30px + var(--sab)); } }
