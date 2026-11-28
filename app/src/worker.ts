@@ -59,14 +59,16 @@ const word = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\
 
 async function survey(request: Request, env: Env, url: URL): Promise<Response> {
   await env.DB.prepare(SURVEY_SQL).run();
+  try { await env.DB.prepare("ALTER TABLE survey ADD COLUMN country TEXT").run(); } catch { /* already there */ }
   if (request.method === "POST") {
     let b: Record<string, unknown>;
     try { b = await request.json(); } catch { return new Response("bad json", { status: 400 }); }
     const q = [score(b.q1), score(b.q2), score(b.q3), score(b.q4)];
     if (q.every((x) => x === null)) return new Response("empty", { status: 400 });
     const min = Number(b.minutes);
-    await env.DB.prepare("INSERT INTO survey (at, lang, device, fear, minutes, q1, q2, q3, q4, comment) VALUES (?,?,?,?,?,?,?,?,?,?)")
-      .bind(new Date().toISOString(), word(b.lang, 8), word(b.device, 12), word(b.fear, 24), Number.isFinite(min) ? Math.round(Math.max(0, Math.min(600, min)) * 10) / 10 : null, q[0], q[1], q[2], q[3], word(b.comment, 300))
+    const country = word((request as unknown as { cf?: { country?: string } }).cf?.country, 4);
+    await env.DB.prepare("INSERT INTO survey (at, lang, device, fear, minutes, q1, q2, q3, q4, comment, country) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(new Date().toISOString(), word(b.lang, 8), word(b.device, 12), word(b.fear, 24), Number.isFinite(min) ? Math.round(Math.max(0, Math.min(600, min)) * 10) / 10 : null, q[0], q[1], q[2], q[3], word(b.comment, 300), country)
       .run();
     return new Response(JSON.stringify({ ok: true }), { headers: { "content-type": "application/json" } });
   }
@@ -74,7 +76,7 @@ async function survey(request: Request, env: Env, url: URL): Promise<Response> {
     if (url.searchParams.get("key") !== SURVEY_KEY) return new Response("forbidden", { status: 403 });
     const { results } = await env.DB.prepare("SELECT * FROM survey ORDER BY id").all();
     const head = ["번호", "응답 시각(UTC)", "언어", "기기", "선택한 여리고", "체험 시간(분)", "전체 만족", "위로·의미", "조작 쉬움", "추천 의향", "한 줄 소감"];
-    const cols = ["id", "at", "lang", "device", "fear", "minutes", "q1", "q2", "q3", "q4", "comment"];
+    const cols = ["id", "at", "lang", "country", "device", "fear", "minutes", "q1", "q2", "q3", "q4", "comment"];
     const body = [head.join(","), ...results.map((r) => cols.map((c) => csvCell((r as Record<string, unknown>)[c])).join(","))].join("\r\n");
     return new Response("\ufeff" + body, { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-store" } });
   }
@@ -134,6 +136,15 @@ async function stats(request: Request, env: Env, url: URL): Promise<Response> {
   const n = rows.length, ips = new Set(rows.map((r) => r.ip)), ended = rows.filter((r) => r.ended).length;
   const played = rows.filter((r) => r.stage >= 1), avg = played.length ? played.reduce((a, r) => a + r.sec, 0) / played.length / 60 : 0;
   const surveyN = await env.DB.prepare("SELECT COUNT(*) AS c FROM survey").first<{ c: number }>().catch(() => ({ c: 0 }));
+  const sv = ((await env.DB.prepare("SELECT * FROM survey").all().catch(() => ({ results: [] }))).results || []) as Record<string, any>[];
+  const group = (key: (r: Record<string, any>) => string, skey: (r: Record<string, any>) => string) => { // how each language (or country) moved through the game, and how its people answered the survey
+    const g: Record<string, { v: number; e: number; st: number; sec: number; n: number; q: number[]; qc: number[] }> = {}; const at = (k: string) => (g[k] ||= { v: 0, e: 0, st: 0, sec: 0, n: 0, q: [0, 0, 0, 0], qc: [0, 0, 0, 0] });
+    for (const r of rows) { const k = key(r) || "?"; const o = at(k); o.v++; if (r.ended) o.e++; o.st += r.stage || 0; o.sec += r.sec || 0; }
+    for (const r of sv) { const k = skey(r) || "?"; const o = at(k); o.n++; ["q1", "q2", "q3", "q4"].forEach((f, i) => { if (r[f]) { o.q[i] = (o.q[i] ?? 0) + r[f]; o.qc[i] = (o.qc[i] ?? 0) + 1; } }); }
+    const avg = (o: { q: number[]; qc: number[] }, i: number) => { const c = o.qc[i] ?? 0; return c ? ((o.q[i] ?? 0) / c).toFixed(1) : "–"; };
+    return Object.entries(g).sort((a, b) => b[1].v - a[1].v).map(([k, o]) => `<tr><td>${esc(k)}</td><td>${o.v}</td><td>${o.v ? Math.round((o.e / o.v) * 100) : 0}%</td><td>${o.v ? (o.st / o.v).toFixed(1) : "–"}</td><td>${o.v ? Math.round(o.sec / o.v / 60) : "–"}분</td><td>${o.n}</td><td>${avg(o, 0)}</td><td>${avg(o, 1)}</td><td>${avg(o, 2)}</td><td>${avg(o, 3)}</td></tr>`).join("") || `<tr><td colspan="10" class="none">아직 없음</td></tr>`;
+  };
+  const gHead = (first: string) => `<tr><th>${first}</th><th>방문</th><th>엔딩</th><th>평균 장면</th><th>평균 머문 시간</th><th>설문</th><th>만족</th><th>위로·의미</th><th>조작 쉬움</th><th>추천</th></tr>`;
   const sum = (field: string) => { const o: Record<string, number> = {}; for (const r of rows) for (const [k, c] of Object.entries(J(r[field]))) o[k] = (o[k] || 0) + c; return Object.entries(o).sort((a, b) => b[1] - a[1]); };
   const tally = (f: (r: Record<string, any>) => string) => { const o: Record<string, number> = {}; for (const r of rows) { const k = f(r); if (k) o[k] = (o[k] || 0) + 1; } return Object.entries(o).sort((a, b) => b[1] - a[1]); };
   const byDate: Record<string, { s: number; ip: Set<string>; e: number }> = {};
@@ -161,6 +172,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 <div class="g"><section><h2>어디까지 갔나 (장면)</h2>${list(funnel)}</section><section><h2>행진 며칠째까지</h2>${list(days)}</section>
 <section><h2>누른 메뉴·버튼</h2>${list(sum("clicks").slice(0, 30))}</section><section><h2>상호작용</h2>${list(sum("acts").slice(0, 30))}</section>
 <section><h2>선택한 여리고</h2>${list(tally((r) => r.fear))}</section><section><h2>언어 · 기기 · 국가</h2>${list(tally((r) => r.lang))}${list(tally((r) => r.device))}${list(tally((r) => r.country))}</section></div>
+<section><h2>언어별로 어떻게 느꼈나</h2><table>${gHead("언어")}${group((r) => r.lang, (r) => r.lang)}</table><small style="color:#8a7d6c">설문 점수는 5점 만점 평균</small></section>
+<section><h2>접속 국가별로 어떻게 느꼈나</h2><table>${gHead("국가")}${group((r) => r.country, (r) => r.country)}</table><small style="color:#8a7d6c">국가는 접속 위치 기준(오늘 이후 설문부터 국가가 함께 기록됨). 인종·국적은 묻거나 추정하지 않음</small></section>
 <section><h2>미니게임 믿음의 경주</h2>${raceBox}</section>
 <section><h2>작성한 글 · 설문 소감</h2>${texts.map((r) => `${r.note ? `<div class="t"><q>${esc(r.note)}</q><small>돌무더기 글 · ${esc(kst(r.last_at))}</small></div>` : ""}${r.comment ? `<div class="t"><q>${esc(r.comment)}</q><small>설문 소감 · ${esc(kst(r.last_at))}</small></div>` : ""}`).join("") || `<p class="none">아직 없음</p>`}</section>
 <section><h2>IP별 (해시, 원래 IP는 저장하지 않음)</h2><table><tr><th>IP</th><th>국가</th><th>방문</th><th>가장 멀리</th><th>마지막(KST)</th></tr>${Object.entries(perIp).sort((a, b) => (a[1].last < b[1].last ? 1 : -1)).slice(0, 200).map(([ip, p]) => `<tr><td>${esc(ip)}</td><td>${esc(p.c)}</td><td>${p.s}</td><td>${esc(STAGE_NAME[p.st] || p.st)}</td><td>${esc(kst(p.last))}</td></tr>`).join("")}</table></section>

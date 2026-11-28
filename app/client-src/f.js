@@ -10,10 +10,7 @@ function rubbleTop(x, z) { // the height of the fallen wall's blocks right under
 function constrain(px, pz) {
   P.floor = null;
   const bx = P.x, bz = P.z - CFG.wz, bd = Math.hypot(bx, bz); if (bd > CFG.wr) { P.x = (bx / bd) * CFG.wr; P.z = CFG.wz + (bz / bd) * CFG.wr; }
-  if (P.z > CFG.riverZ0 && P.z < CFG.riverZ1 && Math.abs(P.x) > CFG.pathHalf) { // the river: only the dry path crosses
-    if (Math.abs(px) <= CFG.pathHalf + 0.001 && pz > CFG.riverZ0 && pz < CFG.riverZ1) P.x = clamp(P.x, -CFG.pathHalf, CFG.pathHalf);
-    else P.z = pz >= CFG.riverZ1 ? CFG.riverZ1 : pz <= CFG.riverZ0 ? CFG.riverZ0 : P.z;
-  }
+  if (P.z > CFG.riverZ0 && P.z < CFG.riverZ1 && Math.abs(P.x) > 24) P.x = clamp(P.x, -24, 24); // the pools left either side of the dry way are shallow: wade in (only the far reaches stay out of bounds)
   const dx = P.x - CFG.cx, dz = P.z - CFG.cz, r = Math.hypot(dx, dz);
   if (!G.collapsed) { if (r < CFG.keepOut) { const k = CFG.keepOut / (r || 1); P.x = CFG.cx + dx * k; P.z = CFG.cz + dz * k; } }
   else if (r > CFG.wallR - 4 && r < CFG.keepOut + 1) { // the ruined ring: climb the fallen blocks — step up a little, leap up more (it hops for you when you walk into a block you can reach)
@@ -64,14 +61,16 @@ function update(dt) {
   readAxes();
   if (G.phase === 'intro') { G.intro += dt; if (G.intro >= 8.2) endIntro(); }
   const px = P.x, pz = P.z; P.moving = false; P.running = false;
-  rideUpdate(dt);
-  if (G.phase === 'play' && !RIDE.on) {
+  rideUpdate(dt); sitUpdate(dt); homeUpdate(dt);
+  if (G.phase === 'play' && !RIDE.on && !SIT.on) {
     const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
     let mx = fx * AX.y + rx * AX.x, mz = fz * AX.y + rz * AX.x, m = Math.hypot(mx, mz);
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
+    if (SIT.go) { if (m > 0.25 || G.now > SIT.go.until) SIT.go = null; else { const dx = SIT.go.x - P.x, dz = SIT.go.z - P.z, d = Math.hypot(dx, dz); if (d < 0.35) { sitBegin(); mx = mz = m = 0; } else { mx = dx / d; mz = dz / d; m = Math.min(1, 0.4 + d); } } } // walking over to the cushion that was tapped
+    if (DATES.go) { if (m > 0.25) DATES.go = null; else { const u = palmSteer(); if (u) { mx = u[0]; mz = u[1]; m = 1; } else { mx = mz = m = 0; } } } // walking over to a date palm that was tapped
     if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
     if (m > 0.08) {
-      P.running = AX.run && m > 0.5; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1); P.moving = true;
+      P.running = AX.run && m > 0.5 && WET.depth < 0.25; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1) * (1 - Math.min(0.45, WET.depth * 0.9)); P.moving = true;
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
       if (G.now - input.lastLook > 1.4 && input.lookId === null) { if (AUTO.on) CAM.yaw = lerpAngle(CAM.yaw, Math.atan2(-ux, -uz), 1 - Math.exp(-1.2 * dt)); else if (Math.abs(AX.x) > 0.15) CAM.yaw -= AX.x * 1.2 * dt; }
       constrain(px, pz);
@@ -84,7 +83,7 @@ function update(dt) {
       if (G.frames % 5 === 0) {
         const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz), off = !AUTO.on && Math.abs(ang) > 1.05, tn = $('#turn');
         $('#dist').textContent = Math.round(d) + ' m'; $('#needle svg').style.transform = `rotate(${ang}rad)`;
-        tn.hidden = !off; if (off) tn.className = ang > 0 ? 'right' : 'left'; $('#warp').hidden = d < (G.target.r || CFG.reach) + 6;
+        tn.hidden = !off; if (off) tn.className = ang > 0 ? 'right' : 'left'; $('#warp').hidden = d < (G.target.r || CFG.reach) + 0.5; // the 'to the light' button stays until you are there
       }
       if (d < (G.target.r || CFG.reach)) onReach();
       else if (!AUTO.on && !subsOff) { // gentle help when someone seems lost
@@ -100,8 +99,9 @@ function update(dt) {
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
-  { const f = P.floor != null ? Math.max(groundY(P.x, P.z), P.floor) : groundY(P.x, P.z); if (P.jh > 0.001 && f > P.y) { const top = P.y + P.jh; P.y = Math.min(f, top); P.jh = Math.max(0, top - P.y); } else if (f < P.y - 0.35 && !(P.jh > 0.001)) { P.jh = P.y - f; P.y = f; P.jv = 0; } else P.y = damp(P.y, f, 16, dt); } // step off a block: fall hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt); updateProcession(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
+  { const f = P.floor != null ? Math.max(groundY(P.x, P.z), P.floor) : groundY(P.x, P.z); if (P.jh > 0.001 && f > P.y) { const top = P.y + P.jh; P.y = Math.min(f, top); P.jh = Math.max(0, top - P.y); } else if (f < P.y - 0.35 && !(P.jh > 0.001)) { P.jh = P.y - f; P.y = f; P.jv = 0; } else P.y = damp(P.y, f, 16, dt); } // step off a block: fall
+  hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift + SIT.lift, P.z); wetUpdate(dt); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean + SIT.roll, P.heading, 0);
+  updateCompanions(dt); updateProcession(dt); updateHost(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -113,9 +113,9 @@ function update(dt) {
       horn.rotation.set(0.35, G.now * 1.1, 0);
     }
   }
-  updateWall(dt); updateDust(dt); runDoors(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
+  updateWall(dt); updateDust(dt); runDoors(); mgDoors(); housePlaques(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
-  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
+  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 1.0, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01) * 0.78); st.position.y = WORLD.stoneY + (1 - k) * (1 - k) * 1.4; st.rotation.y = (1 - k) * 2.2; st.material.emissiveIntensity = lerp(1.4, 0.02, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
   updateFires(dt);
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
   if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
@@ -128,7 +128,7 @@ function update(dt) {
   updateCamera(dt);
   sun.target.position.set(P.x, 0, P.z - 4); sun.position.copy(sun.target.position).addScaledVector(SUNDIR, 130);
   if (SND.ctx) {
-    if (LOOPS.steps) LOOPS.steps.gain.value = damp(LOOPS.steps.gain.value, P.moving ? 0.5 : 0, 12, dt);
+    if (LOOPS.steps) LOOPS.steps.gain.value = damp(LOOPS.steps.gain.value, P.moving && WET.depth < 0.05 ? 0.5 : 0, 12, dt);
     if (LOOPS.river) LOOPS.river.gain.value = clamp(1 - Math.abs(P.z - 58) / 34, 0, 1) * 0.65;
     if (LOOPS.fire && WORLD.campfire) LOOPS.fire.gain.value = clamp(1 - Math.hypot(P.x - WORLD.campfire.x, P.z - WORLD.campfire.z) / 24, 0, 1) * 0.6;
     if (LOOPS.wind) LOOPS.wind.gain.value = (0.05 + 0.03 * Math.sin(G.now * 0.23) + 0.02 * Math.sin(G.now * 0.71)) * lerp(1.5, 0.6, G.hope);
@@ -140,6 +140,7 @@ function frame(t) {
   const raw = Math.min(0.05, (t - last) / 1000); last = t;
   if (G.frozen || document.hidden) return;
   if (RUN.on) { if (!G.paused) runUpdate(raw); renderFrame(); return; }
+  if (MG.on) { if (!G.paused) mgUpdate(raw); if (MG.S && MG.S.scene) renderFrame(); return; } // a painted game covers the screen and the 3D world rests; a game with its own scene is drawn here
   if (!G.lab && !G.paused) for (let i = 0; i < TS; i++) update(raw * G.slow);
   renderFrame();
   if (SET.quality === 'auto' && QL.tier === 'high' && G.phase === 'play' && !G.paused) { QL.acc += raw; if (++QL.n >= 220) { if (QL.acc / QL.n > 1 / 26) applyQuality('low'); QL.acc = 0; QL.n = 0; } }
@@ -167,7 +168,7 @@ function buildOptions() {
   const box = $('#opts'); box.textContent = '';
   const row = (label, text, on, fn) => { const r = document.createElement('div'); r.className = 'opt'; const l = document.createElement('span'); l.textContent = label; const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.classList.toggle('on', on); b.addEventListener('click', () => { fn(); store('jericho:set', SET); buildOptions(); }); r.append(l, b); box.append(r); };
   const tog = (key, label, after) => row(STR[label], SET[key] ? STR.on : STR.off, !!SET[key], () => { SET[key] = !SET[key]; if (after) after(); });
-  tog('sound', 'optSound', () => { if (SND.master) SND.master.gain.value = SET.sound ? 0.9 : 0; });
+  tog('sound', 'optSound', () => { if (SND.master) SND.master.gain.value = SET.sound ? 0.9 : 0; }); /* heard at once in the menu, so the switch can be judged by ear */
   tog('voice', 'optVoice', () => { if (!SET.voice && SND.voNow) { try { SND.voNow.stop(); } catch { /* ended */ } } });
   tog('big', 'optBig', applyText);
   row(STR.optView, SET.fp ? STR.v1 : STR.v3, !!SET.fp, () => { SET.fp = !SET.fp; });
@@ -178,7 +179,8 @@ function buildOptions() {
 {
   const T = (id, s) => { $(id).textContent = s; };
   const V = (id, s) => { const e = $(id); e.textContent = ''; for (const ln of s.split('\n')) { const sp = document.createElement('span'); sp.textContent = ln; e.appendChild(sp); } };
-  T('#titleLead', (STR.lead.split(/(?<=[.。။۔])\s*/).filter((x) => x.trim()).pop() || STR.lead)); // one line on the cover: the invitation itself V('#titleVerse', STR.verse0); T('#titleRef', STR.ref0); T('#tip', STR.tips[Math.floor(Math.random() * STR.tips.length)]);
+  T('#titleLead', (STR.lead.split(/(?<=[.。။۔])\s*/).filter((x) => x.trim()).pop() || STR.lead)); /* one line on the cover: the invitation itself */ V('#titleVerse', STR.verse0); T('#titleRef', STR.ref0); T('#tip', STR.tips[Math.floor(Math.random() * STR.tips.length)]);
+  T('#sndFix', LANG === 'ko' ? '소리 다시 켜기' : LANG === 'ja' ? '音をもう一度オンにする' : LANG === 'zh' ? '重新打开声音' : 'Turn the sound back on');
   T('#easyT', STR.easy); T('#easyS', STR.easySub); T('#manualT', STR.manual); T('#manualS', STR.manualSub); T('#resume', STR.resume);
   T('#chooseH', STR.chooseH); T('#chooseP', STR.chooseP); T('#writeH', STR.writeH); T('#writeP', STR.writeP); $('#note').placeholder = STR.notePh;
   T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#jumpT', STR.jump); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
@@ -203,7 +205,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   M.flower = buildFlowers(CFG.n.flowers[0]); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); ripenDates(M.palm); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
   M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true); M.yardwall = instanced(g.yardwall, 24, 3, false); M.tabun = instanced(g.tabun, 6, 0.85, true); M.hstair = instanced(g.hstair, 6, 3, false); M.hroof = instanced(g.hroof, 8, 5, false); M.hmat = instanced(g.hmat, 12, 2, false); M.hloom = instanced(g.hloom, 10, 1.75, true);
-  M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
+  M.grass = billboards('grass', CFG.n.grass, 0.95, 1.18, 1.05); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.42, 1.0); M.shrub2 = billboards('shrub2', CFG.n.shrub2, 2.0, 1.65, 1.0); M.shrub3 = billboards('shrub3', CFG.n.shrub3, 1.6, 1.09, 1.0); M.shrub2.castShadow = true; M.shrub3.castShadow = true; M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
   M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
   for (const k in GAIT) gaitify(M[k], k);
@@ -215,7 +217,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
     c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); holder.add(c); holder.scale.setScalar(44 / Math.max(s.x, s.z)); holder.position.set(CFG.cx, 0, CFG.cz); holder.rotation.y = WORLD.citadelYaw; scene.add(holder); WORLD.citadel = holder;
   }
   const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
-  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xd8cfbe, roughness: 0.82, metalness: 0, emissive: 0x6a4c12, emissiveIntensity: 0.25 })); WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08;
+  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xa8a297, roughness: 0.86, metalness: 0, emissive: 0x9a6a14, emissiveIntensity: 0.02 })); // a river stone like the others in the pile: grey, flat, a little smaller WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08;
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
   if (WORLD.campfire) { // the cooking fire in the camp, set in the ring of hearth stones that the jars model carries beside the jars
     const cf = WORLD.campfire, c = Math.cos(cf.ry || 0), sn = Math.sin(cf.ry || 0), lx = 0.4, lz = 0.75, cx = cf.x + lx * c + lz * sn + WORLD.fireOff[0], cz = cf.z - lx * sn + lz * c + WORLD.fireOff[1], cy = groundY(cx, cz);
@@ -225,7 +227,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  window.__g = { HOME, hitHome, homeBuild, openCity, sitUpdate, SND, LOOPS, cue, audioOK, audioRebuild, hush, runJump, runUpdate, runCamera, PLAQ, housePlaques, SIT, WET, hitTentSit, hitPalm, sitBegin, ANIMALS: typeof ANIMALS !== 'undefined' ? ANIMALS : null, HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
@@ -251,18 +253,21 @@ function buildSurvey() {
     q.append(b, sc, ends); box.append(q);
   });
 }
-function openSurvey() { if (SV.sent) return; $('#survey').hidden = false; }
+function openSurvey() { // a fresh form every time: the same phone can answer again (one visitor after another at the exhibition)
+  SV.sent = false; SV.a = [0, 0, 0, 0]; $('#svQ').querySelectorAll('.sc button').forEach((x) => x.classList.remove('on')); $('#svC').value = '';
+  $('#svQ').hidden = $('#svC').hidden = false; const b = $('#svSend'); b.hidden = false; b.disabled = false; svT('#svSkip', STR.survey.skip); $('#svDone').hidden = true; $('#survey').hidden = false;
+}
 function sendSurvey() {
   if (SV.sent || SV.a.every((x) => !x)) return;
   const btn = $('#svSend'); btn.disabled = true;
   const body = { q1: SV.a[0] || null, q2: SV.a[1] || null, q3: SV.a[2] || null, q4: SV.a[3] || null, comment: $('#svC').value, lang: LANG, device: COARSE ? 'touch' : 'desktop', fear: G.fear ? G.fear.id : '', minutes: (Date.now() - SV.t0) / 60000 };
   fetch('/api/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; $('#endSurvey').hidden = true; })
+    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; })
     .catch(() => { btn.disabled = false; $('#svDone').textContent = STR.survey.fail; $('#svDone').hidden = false; });
 }
 buildSurvey();
 $('#endSurvey').addEventListener('click', openSurvey); $('#svSend').addEventListener('click', sendSurvey); $('#svSkip').addEventListener('click', () => { $('#survey').hidden = true; });
-new MutationObserver(() => { if (!$('#end').hidden && !SV.sent && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden) openSurvey(); }, 7000); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (!$('#end').hidden && !SV.auto) { SV.auto = true; setTimeout(() => { if (!$('#end').hidden && $('#card').hidden && $('#survey').hidden) openSurvey(); }, 3500); } }).observe($('#end'), { attributes: true, attributeFilter: ['hidden'] });
 
 // Anonymous visit counts: furthest scene and day, buttons pressed, taps, and what was written. One row per visit, updated as it goes.
 document.addEventListener('click', (e) => {

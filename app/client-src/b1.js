@@ -235,7 +235,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   const wallMat = new THREE.MeshStandardMaterial({ map: stone, normalMap: stoneN, normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.93, metalness: 0 });
   const HS = `vec3(${((bw + 0.05) / 2).toFixed(3)}, ${(CFG.blockH / 2).toFixed(3)}, ${(BD / 2).toFixed(3)})`;
   wallMat.onBeforeCompile = (sh) => { // each block its own patch of stone, chiselled edges, dark joints, dust toward the foot
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;\n' + GLSL_NOISE)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;\nvarying vec2 vWxz;\n' + GLSL_NOISE)
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvFace = uv;\n#ifdef USE_INSTANCING\nfloat hI = fract(sin(float(gl_InstanceID) * 12.9898) * 43758.5453);\nvec2 oI = vec2(hI, fract(hI * 31.7));\nvMapUv += oI; vNormalMapUv += oI;\n#endif')
       .replace('#include <begin_vertex>', '#include <begin_vertex>' + `
 #ifdef USE_INSTANCING
@@ -250,8 +250,8 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   transformed += nz * vec3(0.32, 0.24, 0.22) * (0.25 + 0.75 * face);
   transformed.x *= 1.0 + (fract(hI * 3.1) - 0.5) * 0.14 * c.y * face;
 }
-#endif`.replace('HSV', HS) + '\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;')
+#endif`.replace('HSV', HS) + '\nvec4 wq = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvWy = (modelMatrix * wq).y;\nvWxz = (modelMatrix * wq).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nvarying vec2 vFace;\nvarying vec2 vWxz;\nfloat gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat gn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(gh(i), gh(i + vec2(1.0, 0.0)), f.x), mix(gh(i + vec2(0.0, 1.0)), gh(i + vec2(1.0, 1.0)), f.x), f.y); }')
       .replace('#include <map_fragment>', [
         '#include <map_fragment>',
         // Bronze Age build: dressed stone for the lowest courses, sun-dried mud brick above. No drawn joints or edge lines.
@@ -262,13 +262,26 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
         'vec3 mud = vec3(0.74, 0.58, 0.42) * (0.88 + 0.16 * bn) * mix(0.93, 1.0, bed);',
         'diffuseColor.rgb = mix(diffuseColor.rgb, mud * (0.78 + 0.3 * diffuseColor.g), mudW * 0.82);',
         'diffuseColor.rgb *= mix(0.62, 1.04, smoothstep(0.0, 9.0, vWy));',
+        // centuries of weather: rain runoff streaks under every course, grime and soot in patches, salt bloom from the salty ground at the foot, pitting and wind-scoured mud brick
+        '{ float u = atan(vWxz.x - ' + CFG.cx.toFixed(1) + ', vWxz.y - (' + CFG.cz.toFixed(1) + ')) * ' + CFG.wallR.toFixed(1) + ';',
+        '  float streak = pow(gn(vec2(u * 2.6, vWy * 0.22)), 3.0) * smoothstep(0.15, 0.9, gn(vec2(u * 0.45, 3.1))) * (0.55 + 0.45 * fract(vWy / ' + CFG.blockH.toFixed(2) + '));',
+        '  float grime = smoothstep(0.45, 0.85, gn(vec2(u * 0.35, vWy * 0.35) + 7.7)) * 0.6 + smoothstep(0.55, 0.9, gn(vec2(u * 1.3, vWy * 1.1) + 2.3)) * 0.4;',
+        '  float salt = smoothstep(0.5, 0.85, gn(vec2(u * 0.9, vWy * 1.6) + 11.0)) * smoothstep(2.6, 0.3, vWy);',
+        '  float pits = smoothstep(0.62, 0.9, gn(vec2(u, vWy) * 9.0)) * 0.5 + smoothstep(0.7, 0.95, gn(vec2(u, vWy) * 23.0)) * 0.5;',
+        '  vec3 c = diffuseColor.rgb;',
+        '  c = mix(c, c * vec3(0.62, 0.58, 0.54), streak * 0.55);',
+        '  c = mix(c, c * vec3(0.7, 0.64, 0.56), grime * 0.42);',
+        '  c = mix(c, vec3(0.86, 0.84, 0.78), salt * 0.38);',
+        '  c *= 1.0 - pits * 0.16;',
+        '  c = mix(c, c * vec3(1.06, 1.03, 0.98), mudW * smoothstep(0.4, 0.8, gn(vec2(u * 0.7, vWy * 0.5) + 5.0)) * 0.6);',
+        '  diffuseColor.rgb = c; }',
       ].join('\n'))
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale;\nmapN.xy *= 1.0 - 0.6 * smoothstep(5.4, 6.6, vWy);'));
   };
   wall = new THREE.InstancedMesh(new THREE.BoxGeometry(bw + 0.05, CFG.blockH, BD, 5, 3, 3), wallMat, n);
   wall.frustumCulled = false; wall.castShadow = true; wall.receiveShadow = true;
-  for (const k of ['px', 'py', 'pz', 'vx', 'vy', 'vz', 'rx', 'ry', 'rz', 'ax', 'ay', 'az', 'sx', 'sy', 'sz', 'delay', 'rest', 'lx', 'lz']) W[k] = new Float32Array(n);
-  W.state = new Uint8Array(n);
+  for (const k of ['px', 'py', 'pz', 'vx', 'vy', 'vz', 'rx', 'ry', 'rz', 'ax', 'ay', 'az', 'sx', 'sy', 'sz', 'delay', 'rest', 'lx', 'lz', 'rx0', 'rz0', 'rxT', 'rzT', 'py0', 'pyT', 'st']) W[k] = new Float32Array(n);
+  W.state = new Uint8Array(n); W.bw = bw + 0.05; W.bd = BD;
   const col = new THREE.Color(), MUD = new THREE.Color();
   const STONES = [[0.9, 0.84, 0.72], [0.84, 0.76, 0.62], [0.93, 0.88, 0.78], [0.76, 0.72, 0.66], [0.86, 0.72, 0.55], [0.66, 0.6, 0.52], [0.74, 0.62, 0.5]]; // limestone, honey, chalk, grey, ochre, weathered, iron-stained
   specs.forEach(([x, z, ry, r, sx, sy, sz, ox, oz, spd], i) => {
@@ -292,12 +305,17 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     const steps = Math.round((a1 - a0) / 0.045);
     for (let s = 0; s <= steps; s++) {
       const a = a0 + ((a1 - a0) * s) / steps, loc = ((((a + Math.PI / 8) % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4)) - Math.PI / 8, k = 1 / Math.cos(loc);
-      const rt = (CFG.wallR + 1.36) * k, rb = (CFG.wallR + 5.0) * k;
+      const e = 1, rb = (CFG.wallR + 5.0) * k, rt = (CFG.wallR + 1.36) * k;
       gp.push(CFG.cx + Math.sin(a) * rt, 5.2, CFG.cz + Math.cos(a) * rt, CFG.cx + Math.sin(a) * rb, -0.05, CFG.cz + Math.cos(a) * rb); gu.push(a * 8.8, 1.6, a * 8.8, 0);
       if (s < steps) gi.push(vi, vi + 1, vi + 2, vi + 2, vi + 1, vi + 3); vi += 2;
     }
   };
   arc(0.36, Math.PI - 0.2); arc(Math.PI + 0.2, TAU - 0.36);
+  for (const a of [0.36, Math.PI - 0.2, Math.PI + 0.2, TAU - 0.36]) { // close each open end with a solid face of stone, so it has depth instead of showing a thin sheet
+    const loc = ((((a + Math.PI / 8) % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4)) - Math.PI / 8, k = 1 / Math.cos(loc), rt = (CFG.wallR + 1.36) * k, rb = (CFG.wallR + 5.0) * k, sx = Math.sin(a), sz = Math.cos(a);
+    gp.push(CFG.cx + sx * (rt - 0.6), 5.2, CFG.cz + sz * (rt - 0.6), CFG.cx + sx * rb, -0.05, CFG.cz + sz * rb, CFG.cx + sx * (rt - 0.6), -0.05, CFG.cz + sz * (rt - 0.6)); gu.push(0, 1.6, 1.6, 0, 0, 0);
+    gi.push(vi, vi + 1, vi + 2); vi += 3;
+  }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.setIndex(gi); gg.computeVertexNormals();
   const glN = texLoader.load('/assets/tex/stone_n.jpg'); glN.wrapS = glN.wrapT = THREE.RepeatWrapping;
   const glacis = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: tex('stone', [1, 1]), normalMap: glN, roughness: 1, metalness: 0, color: 0xa39a8c, side: THREE.DoubleSide }));
@@ -333,7 +351,16 @@ function updateWall(dt) {
     if (W.t < W.delay[i]) continue;
     W.vy[i] += CFG.gravity * dt; W.px[i] += W.vx[i] * dt; W.py[i] += W.vy[i] * dt; W.pz[i] += W.vz[i] * dt;
     W.rx[i] += W.ax[i] * dt; W.ry[i] += W.ay[i] * dt; W.rz[i] += W.az[i] * dt;
-    if (W.py[i] <= W.rest[i]) { W.py[i] = W.rest[i]; W.px[i] = W.lx[i]; W.pz[i] = W.lz[i]; W.state[i] = 2; }
+    if (W.state[i] === 3) { // settling: tip over onto the nearest face and sit on it
+      W.st[i] += dt; const k = Math.min(1, W.st[i] / 0.45), e = k * k * (3 - 2 * k);
+      W.rx[i] = W.rx0[i] + (W.rxT[i] - W.rx0[i]) * e; W.rz[i] = W.rz0[i] + (W.rzT[i] - W.rz0[i]) * e; W.py[i] = W.py0[i] + (W.pyT[i] - W.py0[i]) * e; W.vy[i] = 0; W.vx[i] = 0; W.vz[i] = 0;
+      if (k >= 1) W.state[i] = 2; setBlock(i); continue;
+    }
+    if (W.py[i] <= W.rest[i]) {
+      W.px[i] = W.lx[i]; W.pz[i] = W.lz[i]; const q = Math.PI / 2, rxT = Math.round(W.rx[i] / q) * q, rzT = Math.round(W.rz[i] / q) * q, ox = Math.abs(Math.round(W.rx[i] / q)) % 2, oz = Math.abs(Math.round(W.rz[i] / q)) % 2;
+      const up = oz ? W.bw * W.sx[i] / 2 : ox ? W.bd * W.sz[i] / 2 : CFG.blockH * W.sy[i] / 2, ground = groundY(W.px[i], W.pz[i]), pile = Math.max(0, W.rest[i] - ground - 0.45 * W.sy[i]);
+      W.rx0[i] = W.rx[i]; W.rz0[i] = W.rz[i]; W.rxT[i] = rxT + (R2() - 0.5) * 0.12; W.rzT[i] = rzT + (R2() - 0.5) * 0.12; W.py0[i] = W.rest[i]; W.pyT[i] = ground + pile * 0.6 + up * 0.92; W.st[i] = 0; W.state[i] = 3; W.py[i] = W.rest[i];
+    }
     setBlock(i);
   }
   wall.instanceMatrix.needsUpdate = true;
