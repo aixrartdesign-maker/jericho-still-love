@@ -1986,9 +1986,15 @@ function layoutScenery() {
   }
   if (M.flower) assignFlowers();
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
-  const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.25 * s, 0.9]; });
-  for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.25 * s, 0.9]); }
-  put(M.palm, palms); WORLD.palms = palms; palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
+  const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.62 * s, 0.9]; });
+  for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.62 * s, 0.9]); }
+  put(M.palm, palms); WORLD.palms = palms;
+  if (M.palm) { // the generated trunk ends in a ragged hollow shell: a solid foot of trunk and a little heap of blown sand close it at the ground
+    const n = M.palm.count, foot = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.3, 1.7, 9).translate(0, 0.62, 0), new THREE.MeshStandardMaterial({ map: tex('stone2', [1, 2]), color: 0x7a6a56, roughness: 1 }), n), heap = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 6, 0, TAU, 0, Math.PI / 2).scale(1, 0.32, 1), new THREE.MeshStandardMaterial({ map: tex('sand', [1, 1]), color: 0xe2cfa8, roughness: 1 }), n);
+    for (let i = 0; i < n; i++) { const p = palms[i]; if (p) { dummy.position.set(p[0], lowY(p[0], p[1], 0.6) - 0.15, p[1]); dummy.rotation.set(0, p[2], 0); dummy.scale.setScalar(p[3]); } else { dummy.position.set(0, -60, 0); dummy.scale.setScalar(1e-4); } dummy.updateMatrix(); foot.setMatrixAt(i, dummy.matrix); heap.setMatrixAt(i, dummy.matrix); }
+    foot.castShadow = true; foot.receiveShadow = heap.receiveShadow = true; foot.frustumCulled = heap.frustumCulled = false; scene.add(foot, heap);
+    const d = DENS.find((e) => e.im === M.palm); if (d) DENS.push({ im: foot, hi: d.hi, lo: d.lo }, { im: heap, hi: d.hi, lo: d.lo }); // fewer palms on the lighter tier, fewer feet
+  } palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
   const ac = spots(CFG.n.acacia[0], 56, 114, 4, awayFromCamp).map(([x, z]) => [x, z, R() * TAU, 0.8 + R() * 0.5, -0.1]);
   put(M.acacia, ac); ac.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.8 }));
   const big = spots(24, 51, 116, 1.4).map(([x, z]) => { const ry = R() * TAU, s = 0.6 + R() * 1.1; return [x, z, ry, s, -0.2 * s, 1.0 * s]; });
@@ -2159,7 +2165,7 @@ function tuneClip(clip, root, o) { // retouch a clip pose by pose: longer stride
   for (const L of legs) {
     let lo = Infinity, sum = 0, cnt = 0; for (const a of L.A) lo = Math.min(lo, a.y);
     for (let i = 0; i < n; i++) if (L.head.length && L.A[i].y < lo + 0.02) { sum += L.head[i]; cnt++; } // which way the foot points while it carries the weight
-    L.toeOut = cnt ? sum / cnt : 0; if (o.toe !== undefined && cnt) L.turn = clamp(L.toeOut - o.toe, 0, 0.62);
+    L.toeOut = cnt ? sum / cnt : 0; if (o.toe !== undefined && cnt) L.turn = clamp(L.toeOut - o.toe, 0, 0.9);
     if (o.shoulder !== undefined) L.lift = Math.asin(clamp((L.dx * (Math.tan(o.shoulder) - Math.tan(L.elev))) / (L.cl || 1), 0, 0.58));
   }
   let zmin = Infinity, zmax = -Infinity; for (const a of legs[0].A) { zmin = Math.min(zmin, a.z); zmax = Math.max(zmax, a.z); }
@@ -2229,7 +2235,7 @@ function walkPace(rig, root) { // what the Walk clip really covers: metres per s
 function fitWalk(rig, g, root, height, shoulder) { // fit this walker's clips to its body and to the pace of the walk; returns the playback rate
   const walk = rig.act.Walk && rig.act.Walk.getClip(), idle = rig.act.Idle && rig.act.Idle.getClip(); if (!walk) return 1;
   calmGait(walk, root, { sway: 0.045, roll: 8.5, yaw: 11 });
-  const raw = walkPace(rig, root); rig.tune = tuneClip(walk, root, { stride: raw.step ? clamp((0.49 * height) / raw.step, 1, 1.45) : 1, narrow: 0.86, toe: 0.14, shoulder });
+  const raw = walkPace(rig, root); rig.tune = tuneClip(walk, root, { stride: raw.step ? clamp((0.49 * height) / raw.step, 1, 1.45) : 1, narrow: 0.86, toe: -0.02, shoulder }); // feet straight ahead, not turned out
   if (idle && idle !== walk) tuneClip(idle, root, { shoulder });
   const pace = walkPace(rig, root); rig.natural = pace.natural; rig.steps = pace.steps;
   return clamp(CFG.speed / (pace.natural || CFG.speed) / 1.12, 0.8, 1.7); // a long, brisk stride — never a sped-up shuffle
@@ -3305,7 +3311,7 @@ function runBuild() {
     S.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex('sand', [1.4, 170]), color: 0xcdb08a, roughness: 1, alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })));
   }
   const side = (im, n, x0, x1, sc0, sc1, y = 0, z0 = Z0 - 20, z1 = -RUN.LEN - 120, mat) => { if (!im) return; const m = new THREE.InstancedMesh(im.geometry, mat || im.material, n), d = new THREE.Object3D(); for (let i = 0; i < n; i++) { const sg = rnd() < 0.5 ? -1 : 1, z = z0 + rnd() * (z1 - z0), x = RT.x(z) + sg * (x0 + rnd() * (x1 - x0)); d.position.set(x, RT.h(x, z) + y, z); d.rotation.set(0, rnd() * TAU, 0); d.scale.setScalar(sc0 + rnd() * (sc1 - sc0)); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.castShadow = false; S.add(m); return m; };
-  side(M.palm, 54, 7, 34, 0.8, 1.3, -1.1); side(M.acacia, 36, 8, 40, 0.7, 1.2); side(M.rock, 70, 5, 30, 0.4, 1.4, -0.15);
+  side(M.palm, 54, 7, 34, 0.8, 1.3, -1.6); side(M.acacia, 36, 8, 40, 0.7, 1.2); side(M.rock, 70, 5, 30, 0.4, 1.4, -0.15);
   if (M.grass) { const gm = M.grass.material.clone(); gm.color.setRGB(1.25, 1.02, 0.62); side(M.grass, 1400, 4.6, 26, 0.8, 1.3, 0, -150, -360, gm); side(M.grass, 500, 5, 30, 0.7, 1.1, 0, Z0 - 20, -RUN.LEN - 80); } // the ripe barley of Gilgal (Joshua 5:10–12), and dry grass elsewhere
   if (M.shrub) side(M.shrub, 160, 5, 34, 0.7, 1.2);
   { // the rising sun: a soft disc drawn without canvas gradients, so it neither bands nor speckles
