@@ -2427,7 +2427,7 @@ function buildProcession(sol, lev, kin = {}) {
   glb('ark').then((g) => { // the ark made with Higgsfield (Exodus 25:10–22): it replaces the block model once it arrives
     if (!g) return; const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (o.material) { o.material.metalness = 0.55; o.material.roughness = 0.38; o.material.side = THREE.FrontSide; } } }); root.updateMatrixWorld(true);
     let b = new THREE.Box3().setFromObject(root), sz = b.getSize(new THREE.Vector3()); if (sz.x > sz.z) { root.rotation.y = Math.PI / 2; root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); sz = b.getSize(new THREE.Vector3()); }
-    const k = 2.6 / sz.z; root.scale.multiplyScalar(k); root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); const c = b.getCenter(new THREE.Vector3());
+    const k = 2.35 / sz.z; root.scale.multiplyScalar(k); root.updateMatrixWorld(true); b = new THREE.Box3().setFromObject(root); const c = b.getCenter(new THREE.Vector3());
     root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b.min.y + 0.2 * (b.max.y - b.min.y) - 0.12; // the poles, a fifth of the way up, rest where the bearers' shoulders are
     while (ark.children.length) ark.remove(ark.children[0]); ark.add(root);
   });
