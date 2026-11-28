@@ -23,7 +23,7 @@ function begin(mode) {
   AUTO.easy = save ? !!save.easy : mode === 'easy'; AUTO.want = AUTO.easy;
   $('#title').style.opacity = 0; setTimeout(() => { $('#title').hidden = true; }, 1100);
   $('#hud').hidden = false; $('#auto').hidden = false;
-  LOOPS.fear = mkLoop('m_fear', 0.8, SND.music); LOOPS.steps = mkLoop('steps', 0, null, HERO.steps ? clamp((HERO.steps * HERO.stride * 60) / 165, 0.75, 1.15) : 1); // the recording steps about 165 times a minute LOOPS.river = mkLoop('river', 0); LOOPS.fire = mkLoop('fire', 0);
+  LOOPS.fear = mkLoop('m_fear', 0.8, SND.music); LOOPS.steps = mkLoop('steps', 0, null, HERO.steps ? clamp((HERO.steps * HERO.stride * 60) / 165, 0.75, 1.15) : 1); /* the recording steps about 165 times a minute */ LOOPS.river = mkLoop('river', 0); LOOPS.fire = mkLoop('fire', 0);
   if (save) resumeAt(save); else { drop('jericho:save'); G.phase = 'intro'; G.intro = 0; cine(true); $('#skipHint').hidden = false; later(1.3, () => { if (G.phase === 'intro') say('intro', 6); }); }
   netConnect();
 }
@@ -98,7 +98,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } for (const k of ['yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom']) if (M[k]) M[k].visible = true; houseItems();
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } for (const k of ['yardwall', 'tabun', 'hstair', 'hroof', 'hmat', 'hloom']) if (M[k]) M[k].visible = true; houseItems(); homeBuild();
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -106,7 +106,7 @@ function startCollapse() {
   W.active = true; W.t = 0; GATE.t = 0; wordPlane.visible = false; G.shake = 1; startDust(); later(1.6, () => { WORLD.gateProps.visible = false; }); buzz([80, 40, 300, 60, 500]);
   if (!CALM) { G.slow = 0.4; later(0.55, () => { G.slow = 1; }); }
   const fl = $('#flash'); fl.style.transition = 'none'; fl.style.opacity = 0.7; requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity 2.4s'; fl.style.opacity = 0; }));
-  hostShout(); play('collapse', 1); later(1.5, () => play('collapse', 0.9)); later(3.2, () => play('collapse', 0.55));
+  soundAlive(); cue('shofar', 0.9, 0.94); later(0.45, hostShout); cue('collapse', 1); /* the long blast of the seven horns, then the shout (Joshua 6:20) */ later(1.5, () => play('collapse', 0.9)); later(3.2, () => play('collapse', 0.55));
   G.hopeStart = G.now + 2; fade(LOOPS.fear, 0, 4); LOOPS.hope = mkLoop('m_hope', 0, SND.music); later(2.6, () => fade(LOOPS.hope, 0.85, 6));
   LOOPS.birds = mkLoop('birds', 0); later(7, () => fade(LOOPS.birds, 0.45, 5));
   for (let i = 0; i < RB.n; i++) RB.start[i] = G.now + 1.4 + R() * 2.8;
@@ -154,7 +154,7 @@ function atCairn() {
 }
 function closeWrite(text) {
   G.note = (text || '').trim().slice(0, 60); if (G.note) netSend({ type: 'note' });
-  $('#write').hidden = true; G.phase = 'cine'; WORLD.stone.visible = true; WORLD.stone.userData.t = G.now; play('chime', 0.7); drum(0.5); buzz(30);
+  $('#write').hidden = true; G.phase = 'cine'; WORLD.stone.visible = true; WORLD.stone.userData.t = G.now; WORLD.stone.userData.glow = G.now + 0.6; play('chime', 0.7); drum(0.5); buzz(30);
   for (let i = 7; i < 17; i++) FL.start[i] = G.now + 0.7 + (i - 7) * 0.13;
   later(1.6, () => { HERO.kneelGoal = HERO.act.Kneel ? HERO.act.Kneel.getClip().duration : 0; });
   later(3.8, () => { G.kneel = false; setStage(6); drop('jericho:save'); const shot = snapshot(1080, 640); (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 72px "JM"'), document.fonts.load('500 20px "Pretendard Variable"')]).catch(() => {}) : Promise.resolve()).then(() => { drawCard(shot); G.phase = 'modal'; $('#card').hidden = false; play('chime', 0.6); }); });
@@ -183,11 +183,11 @@ function goOn() {
 function ending() {
   if (G.ended) return; G.ended = true; setTarget(null); G.phase = 'end'; dropInput(); AUTO.want = false; setAuto(false);
   $('#fade').classList.add('on'); $('#roam').textContent = STR.close;
-  later(2.9, () => { $('#end').hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => $('#end').classList.add('on'))); $('#hud').hidden = true; speak('ending'); fade(LOOPS.steps, 0, 0.5); G.frozen = true; });
+  later(2.9, () => { $('#endCredit').textContent = LANG === 'ko' ? '기획·디자인·개발 안지아 (Jia Ahn)' : 'Concept, design & development by Jia Ahn'; $('#end').hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => $('#end').classList.add('on'))); $('#hud').hidden = true; speak('ending'); fade(LOOPS.steps, 0, 0.5); G.frozen = true; });
 }
 function togglePause() {
   if (G.phase === 'title' || G.phase === 'end' || G.phase === 'modal') return;
-  G.paused = !G.paused; $('#pause').hidden = !G.paused; dropInput(); if (SND.ctx) { if (G.paused) SND.ctx.suspend(); else SND.ctx.resume(); }
+  G.paused = !G.paused; $('#pause').hidden = !G.paused; dropInput(); hush(G.paused); if (!G.paused) soundAlive();
 }
 
 // ── message card ───────────────────────────────────────────────────────────
@@ -224,24 +224,15 @@ function drawCard(shot) {
   else { const g0 = c.createLinearGradient(0, 0, 0, PH); g0.addColorStop(0, TH.b); g0.addColorStop(1, TH.a); c.fillStyle = g0; c.fillRect(0, 0, w, PH); }
   const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); { const k = new THREE.Color(TH.a), rgb = `${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)}`; fade.addColorStop(0, `rgba(${rgb},0)`); fade.addColorStop(0.7, `rgba(${rgb},.85)`); fade.addColorStop(1, TH.a); } c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = TH.acc; c.font = `500 20px ${sans}`; spaced(STR.cardTop.toUpperCase(), w / 2, 668, 9);
-  c.fillStyle = '#3a3126'; c.font = `400 40px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 728);
-  const flower = (x, y, r) => { c.fillStyle = '#e8c36a'; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, r * 0.5, a, 0, TAU); c.fill(); } c.fillStyle = '#b9812a'; c.beginPath(); c.arc(x, y, r * 0.42, 0, TAU); c.fill(); };
-  const x0 = w / 2, y0 = 786;
-  c.save(); c.translate(x0, y0); c.scale(1.5, 1.5); c.translate(-x0, -y0);
-  if (TH.sign === 'olive') { c.fillStyle = TH.acc; for (let k = 0; k < 7; k++) { const t = k / 6, x = x0 - 30 + t * 60, y = y0 + Math.sin(t * 3) * 2, a = (k % 2 ? -1 : 1) * 0.7; c.beginPath(); c.ellipse(x, y + (k % 2 ? -6 : 6), 9, 3.6, a, 0, TAU); c.fill(); } c.fillStyle = '#4e5a2e'; c.beginPath(); c.arc(x0 + 34, y0 - 2, 4.2, 0, TAU); c.fill(); }
-  else if (TH.sign === 'lamp') { c.fillStyle = TH.acc; c.beginPath(); c.ellipse(x0, y0 + 4, 22, 9, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x0 + 22, y0 + 1, 8, 4, -0.3, 0, TAU); c.fill(); c.fillStyle = '#e8a83c'; c.beginPath(); c.ellipse(x0 + 30, y0 - 10, 4.5, 10, 0.2, 0, TAU); c.fill(); } // a clay oil lamp, lit
-  else if (TH.sign === 'stones') { c.fillStyle = '#9b8d7e'; for (const [dx, dy, r] of [[-14, 8, 8], [0, 9, 9], [14, 8, 7], [-6, 0, 6.5], [7, 0, 6]]) { c.beginPath(); c.ellipse(x0 + dx, y0 + dy, r * 1.2, r * 0.75, 0, 0, TAU); c.fill(); } c.fillStyle = TH.acc; for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU - Math.PI / 2; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 6, y0 - 12 + Math.sin(a) * 6, 5, 3.4, a, 0, TAU); c.fill(); } c.fillStyle = '#e3b857'; c.beginPath(); c.arc(x0, y0 - 12, 2.6, 0, TAU); c.fill(); } // a bloom from the fallen stones
-  else if (TH.sign === 'sun') { c.fillStyle = TH.acc; c.beginPath(); c.arc(x0, y0 + 8, 15, Math.PI, TAU); c.fill(); for (let k = 0; k < 7; k++) { const a = Math.PI + ((k + 0.5) / 7) * Math.PI; c.beginPath(); c.ellipse(x0 + Math.cos(a) * 25, y0 + 8 + Math.sin(a) * 25, 4.2, 1.8, a, 0, TAU); c.fill(); } } // the sun coming up over the hills
-  else flower(x0, y0, 9);
-  c.restore();
-  c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 852, 3);
-  c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 980);
-  c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1062; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
+  c.fillStyle = '#3a3126'; c.font = `400 44px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 712); // the title alone: no small sign, no second line in English
+  c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 790, 3);
+  c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 920);
+  c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1004; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
   c.fillStyle = TH.acc; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
   if (G.note) { c.fillStyle = '#5a5045'; c.font = `400 27px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 260).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 40; } }
-  c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 104);
-  c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 66, 1.5);
+  c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 122);
+  c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 84, 1.5);
+  c.fillStyle = '#9a8f80'; c.font = `400 18px ${sans}`; spaced(LANG === 'ko' ? '기획·디자인·개발  안지아 (Jia Ahn)' : 'Concept, design & development  Jia Ahn', w / 2, h - 48, 1.5);
 }
 function saveCard() {
   $('#cardCanvas').toBlob(async (blob) => {

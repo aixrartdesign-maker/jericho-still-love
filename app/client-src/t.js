@@ -20,7 +20,7 @@ function terrainH(x, z) {
   const dune = vnoise(x * 0.018 - 4.2, z * 0.018 + 1.1) * 0.7 + vnoise(x * 0.041 + 8.8, z * 0.041 - 6.3) * 0.3;
   const far = smooth((dC - (CFG.beaconR + 10)) / 45) * smooth((dR - 11) / 16);
   let h = ((micro * 0.52 + meso * 1.15 * road * (0.45 + 0.55 * smooth((dR - 10) / 10))) + dune * far * road * 6.4) * camp * flat;
-  const rm = riverMask(z, x); if (rm > 0) h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.5) / 6) + micro * 0.2, rm);
+  const rm = riverMask(z, x); if (rm > 0) { const wob = (vnoise(z * 0.21 + (x > 0 ? 3.1 : 8.7), 1.7) - 0.5) * 3.2 + (vnoise(z * 0.63 + (x > 0 ? 5.3 : 1.9), 4.2) - 0.5) * 1.1; h = lerp(h, -RIV.bar - (RIV.deep - RIV.bar) * smooth((Math.abs(x) - 4.6 - Math.max(-0.9, wob)) / 6) + micro * 0.2, rm); } // the edge of the dry way wanders, so the water's line is never ruled straight
   return lerp(h, -5, smooth((dW - 134) / 22));                          // slips under the far dunes
 }
 {

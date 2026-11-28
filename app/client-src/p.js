@@ -86,7 +86,7 @@ function setPost(on) {
   postSize();
 }
 function renderFrame() {
-  const sc = RUN.on ? RUN.scene : scene;
+  const sc = RUN.on ? RUN.scene : MG.on && MG.S && MG.S.scene ? MG.S.scene : scene;
   if (!POST.on) { renderer.render(sc, camera); return; }
   renderer.setRenderTarget(POST.rt); renderer.render(sc, camera);
   const q = POST.quad, ac = renderer.autoClear;

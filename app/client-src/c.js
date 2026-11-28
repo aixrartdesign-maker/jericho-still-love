@@ -28,12 +28,15 @@ function instanced(g, counts, size, byHeight, shadow = true, trim = null) {
 }
 function billboards(name, counts, w, h, tint = 1) {
   const hw = w / 2, g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([-hw, 0, 0, hw, 0, 0, hw, h, 0, -hw, h, 0, 0, 0, -hw, 0, 0, hw, 0, h, hw, 0, h, -hw], 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
-  const mat = new THREE.MeshStandardMaterial({ map: tex(name, null, 'png'), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1, metalness: 0 }); mat.color.setRGB(tint, tint, tint * 0.94);
-  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); }; // both faces take the light from above
+  { // three leaning cards at 60° to each other (not a plain cross), each offset a little from the centre, so the clump reads round from every side
+    const pos = [], uv = [], nor = [], idx = [];
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI + 0.25, ca = Math.cos(a) * hw, sa = Math.sin(a) * hw, ox = Math.cos(a + 1.7) * hw * 0.12, oz = Math.sin(a + 1.7) * hw * 0.12, lean = (k - 1) * 0.08 * h, b = k * 4;
+      pos.push(-ca + ox, 0, -sa + oz, ca + ox, 0, sa + oz, ca + ox + lean, h, sa + oz, -ca + ox + lean, h, -sa + oz); uv.push(0, 0, 1, 0, 1, 1, 0, 1); for (let q = 0; q < 4; q++) nor.push(0, 1, 0); idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
+  }
+  const mat = new THREE.MeshStandardMaterial({ map: tex(name, null, 'png?v=3'), alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 1, metalness: 0 }); /* soft-edged blades rather than a stair-stepped cut-out */ mat.color.setRGB(tint, tint, tint * 0.94);
+  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);')
+    .replace('#include <alphatest_fragment>', '{ float vd = length(vViewPosition); float near = smoothstep(0.9, 2.4, vd); float dz = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); if (dz > near) discard; }\n#include <alphatest_fragment>'); }; // both faces take the light from above; right in front of the camera a clump thins away rather than filling the screen
   const im = new THREE.InstancedMesh(g, mat, counts[0]);
   im.frustumCulled = false; scene.add(im); DENS.push({ im, hi: counts[0], lo: counts[1] }); return im;
 }
@@ -158,7 +161,7 @@ function assignFlowers() { // which kind grows where: a different flower for eac
   }
   FLOWERS.meshes.forEach((im, k) => { im.count = cnt[k]; if (im.instanceColor) im.instanceColor.needsUpdate = true; DENS.push({ im, hi: cnt[k], lo: cntLo[k] }); });
 }
-const BUSH_TINT = [[1, 1, 1], [0.86, 0.93, 0.74], [0.9, 0.9, 0.86], [1.06, 0.9, 0.76], [1.1, 1.06, 0.94], [0.78, 0.8, 0.66]]; // straw, olive, sage, rust, bleached, shade
+const BUSH_TINT = [[1, 1, 1], [0.93, 0.95, 0.84], [0.96, 0.94, 0.9], [1.05, 0.95, 0.84], [1.1, 1.06, 0.97], [0.84, 0.84, 0.77], [1.08, 1.0, 0.86]]; // straw, olive, sage, rust, bleached, shade
 function putBushes(im, list, kind) { // grow each spot into a clump: one plant of its own height and spread, smaller ones leaning in around it
   if (!im) return; const rows = [];
   for (const [x, z, ry, s0] of list) {
@@ -242,6 +245,11 @@ function houseWalls(p) { // the four walls as a fence of small posts, open at th
 // each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
 // a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
 const HX = { group: null, col: [] }, YARD = { walls: [], ovens: [] }, HXP = { stair: [], roof: [], mat: [], loom: [] };
+const HFLOOR = { rc: new THREE.Raycaster(), o: new THREE.Vector3(), d: new THREE.Vector3(0, -1, 0) };
+function houseFloorY(x, z) { // the top of the house's own floor, not the sand under it, so nothing sits half sunk in it
+  const g = groundY(x, z); if (!M.house) return g; M.house.updateMatrixWorld(true); HFLOOR.rc.set(HFLOOR.o.set(x, g + 1.2, z), HFLOOR.d); HFLOOR.rc.far = 2.4;
+  let best = g; for (const h of HFLOOR.rc.intersectObject(M.house, false)) if (h.point.y < g + 0.9 && h.point.y > best) best = h.point.y; return best;
+}
 function buildHouseExtras(spots) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
   const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
@@ -251,7 +259,7 @@ function buildHouseExtras(spots) {
     const block = (w, h, d, lx, y, lz, col, ry) => at(new THREE.BoxGeometry(w, h, d), lx, y + h / 2, lz, col, ry);
     const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
     const v = k % 6;
-    const place = (kind, lx, y, lz, ry, dims, uniform) => HXP[kind].push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, y: groundY(p[0] + lx * c + lz * s, p[1] - lx * s + lz * c) - 0.04 + y, ry: p[2] + ry, dims, uniform });
+    const place = (kind, lx, y, lz, ry, dims, uniform) => HXP[kind].push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, y: houseFloorY(p[0] + lx * c + lz * s, p[1] - lx * s + lz * c) + 0.01 + y, ry: p[2] + ry, dims, uniform });
     // inside every room: a mat with bedding, a lamp and a jug in one corner; a loom for flax in another (Joshua 2:6)
     if (M.hmat) place('mat', -hx * 0.42, 0, -hz + 1.25, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
     if (M.hloom && k % 3 !== 2) { place('loom', hx - 1.05, 0, -hz + 0.95, 0, [0, 1.75, 0], true); solid(hx - 1.05, -hz + 0.95, 0.5); }
@@ -360,13 +368,13 @@ function updateAnimals(dt, all) { // grazing life: slow turns and breathing
       x += Math.sin(u) * w; z += Math.cos(v) * w; a.ry = Math.atan2(Math.cos(u), -Math.sin(v) * 0.8);
       y = groundY(x, z) - 0.01 + (ch ? Math.abs(Math.sin(t * 9 + a.ph)) * 0.025 : 0); if (!ch && Math.sin(t * 2.1 + a.ph) > 0.55) sq = 0.88;
     } else if (WANDER[a.kind]) { // drift about home: dogs trot in bursts, flocks shuffle while grazing, cattle take a step now and then
-      const w = WANDER[a.kind], sp = w[1] * Math.max(0, Math.sin(t * w[2] + a.ph) * 1.3 - 0.3); a.u = (a.u || 0) + dt * sp;
+      const w = WANDER[a.kind], sp = a.riding ? 0 : w[1] * Math.max(0, Math.sin(t * w[2] + a.ph) * 1.3 - 0.3); a.u = (a.u || 0) + dt * sp; if (a.rox) { x += a.rox; z += a.roz; }
       const u = a.u + a.ph, r = w[0]; x += Math.sin(u) * r; z += Math.cos(u * 0.77 + 1.3) * r * 0.8;
       if (sp > 0.004) a.ry = lerpAngle(a.ry, Math.atan2(Math.cos(u) * r, -0.616 * Math.sin(u * 0.77 + 1.3) * r), 1 - Math.exp(-4 * dt));
       const v = a.px === undefined || dt <= 0 ? 0 : Math.hypot(x - a.px, z - a.pz) / dt, leg = GAIT[a.kind][0] * a.s * (a.kind === 'sheep' ? 0.7 : a.kind === 'goat' ? 0.9 : 1.6);
       a.amp = damp(a.amp || 0, clamp(v / 0.18, 0, 1), 5, dt); a.gp = (a.gp || 0) + dt * (v / Math.max(leg * 1.5, 0.05)) * TAU * 0.5 + dt * a.amp * 0.5;
       y = groundY(x, z) - 0.03 + Math.abs(Math.sin(a.gp)) * w[4] * a.amp;
-      if (a.look > t) a.ry = lerpAngle(a.ry, Math.atan2(P.x - x, P.z - z), 1 - Math.exp(-3 * dt));
+      if (a.look > t && !a.riding) a.ry = lerpAngle(a.ry, Math.atan2(P.x - x, P.z - z), 1 - Math.exp(-3 * dt));
       a.wag = damp(a.wag, a.look > t ? 0.9 : 0.2 + 0.25 * Math.max(0, Math.sin(t * 0.7 + a.ph)), 4, dt); setGait(a);
     } else if (a.kind === 'dog') { // a sitting dog: it watches you come, wags, and barks back when you tap it
       const d = Math.hypot(P.x - x, P.z - z), near = d < 11 && G.phase !== 'title';
@@ -413,6 +421,7 @@ function layoutScenery() {
   const big = spots(24, 51, 116, 1.4).map(([x, z]) => { const ry = R() * TAU, s = 0.6 + R() * 1.1; return [x, z, ry, s, -0.2 * s, 1.0 * s]; });
   big.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.3 * p[3] }));
   const bedStones = []; for (let i = 0; i < 16; i++) { const s = 0.1 + R() * 0.17, sd = i % 2 ? 1 : -1; bedStones.push([sd * (1.9 + R() * 1.9), CFG.riverZ0 + 0.6 + R() * (CFG.riverZ1 - CFG.riverZ0 - 1.2), R() * TAU, s, -0.5 * s]); }
+  bedStones.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.25 + 1.35 * p[3] })); // the stones in the dry bed are solid too: you go round them
   const rocks = []; for (let i = 0; i < 24; i++) { if (bedStones[i]) rocks.push(bedStones[i]); rocks.push(big[i] || bedStones[0]); }
   put(M.rock, rocks);
   const tents = [[-13.5, 90, 0], [14.5, 95, 0], [-11.5, 103, 0], [17, 81.5, 0]].map(([x, z]) => [x, z, Math.atan2(-x, 84 - z) + (WORLD.tentYaw || 0), 1, -0.04, 3.2]);
@@ -421,6 +430,7 @@ function layoutScenery() {
     const c = Math.cos(p[2]), s = Math.sin(p[2]), add = (lx, lz) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r: 0.42 });
     for (let v = -3.5; v <= 3.51; v += 0.6) { add(v, -3.45); add(-3.6, v); add(3.6, v); }
     for (const v of [2.5, 3.1]) { add(v, 3.5); add(-v, 3.5); }
+    const pole = (lx, lz, r) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r }); pole(3.55, 3.5, 0.62); pole(-3.55, 3.5, 0.62); pole(3.55, -3.4, 0.6); pole(-3.55, -3.4, 0.6); // the poles: room for a swinging arm, so no hand passes through them
   });
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
@@ -432,8 +442,12 @@ function layoutScenery() {
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
   putBushes(M.grass, grass.filter(([x, z]) => !(z < 52 && z > 6 && Math.abs(x) < 46)), 0);
   const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; const rx = s * (4.9 + R() * R() * 80), rb = riverBend(rx); reeds.push([rx, north ? CFG.riverZ0 - 0.2 - R() * 1.2 + rb[0] : CFG.riverZ1 + 0.2 + R() * 1.2 + rb[1], R() * TAU, 0.8 + R() * 0.7, 0]); }
-  put(M.reeds, reeds.filter(([x, z]) => !(z < CFG.riverZ0 + 1 && Math.abs(x) < 46))); // the far bank, facing the city, left bare
-  putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]).filter(([x, z]) => !(z < 52 && Math.abs(x) < 46)), 1); // nor green shrubs there: dry ground up to the wall
+  putBushes(M.reeds, reeds.filter(([x, z]) => !(z < CFG.riverZ0 + 1 && Math.abs(x) < 46)), 1); // the far bank, facing the city, left bare; each clump its own height and shade (green at the water, straw and grey-green among them)
+  { // three shrubs of the Jordan valley in spring, each its own size and shade: silver-grey saltbush, feathery tamarisk by the water, low thorn (nothing round and bright green)
+    const all = spots(CFG.n.shrub[0] + CFG.n.shrub2[0] + CFG.n.shrub3[0], 46, 116, 0.8).filter(([x, z]) => !(z < 52 && Math.abs(x) < 46)), sb = [], tm = [], th = []; // nor shrubs there: dry ground up to the wall
+    for (const [x, z] of all) { const wet = Math.abs(z - (CFG.riverZ0 + CFG.riverZ1) / 2) < 22, r = R2(); (wet ? (r < 0.5 ? tm : r < 0.8 ? sb : th) : (r < 0.5 ? sb : r < 0.75 ? th : tm)).push([x, z, R2() * TAU, 0.45 + R2() * R2() * 1.5, 0]); }
+    putBushes(M.shrub, sb, 1); putBushes(M.shrub2, tm, 1); putBushes(M.shrub3, th, 1);
+  }
   makePebbles();
 }
 
@@ -460,6 +474,10 @@ function guidePoint(s, rg, out) { // the spot `s` metres ahead along the suggest
 function waypoint() { // where to walk next on the way to the target (roads first)
   const t = G.target; WP.x = t.x; WP.z = t.z;
   const rg = ringGuide(); if (rg) return guidePoint(3.4, rg, WP);
+  if (!G.collapsed) { // the straight line would run into the wall: follow the ring round instead, the short way
+    const ax = P.x - CFG.cx, az = P.z - CFG.cz, bx = t.x - CFG.cx, bz = t.z - CFG.cz, ex = bx - ax, ez = bz - az, L2 = ex * ex + ez * ez || 1, u = clamp(-(ax * ex + az * ez) / L2, 0, 1), dmin = Math.hypot(ax + ex * u, az + ez * u);
+    if (dmin < CFG.keepOut + 1.2 && u > 0.02 && u < 0.98) { const aP = Math.atan2(ax, az), aT = Math.atan2(bx, bz); let d = aT - aP; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return guidePoint(3.4, { aP, d, rP: Math.hypot(ax, az) }, WP); }
+  }
   if (t.z < CFG.riverZ0 && P.z > CFG.riverZ0 - 0.5) { WP.x = 0; WP.z = Math.abs(P.x) > 1.2 && P.z > CFG.riverZ1 ? CFG.riverZ1 + 1.2 : CFG.riverZ0 - 2; return WP; }
   if (G.collapsed) {
     const rP = Math.hypot(P.x - CFG.cx, P.z - CFG.cz), rT = Math.hypot(t.x - CFG.cx, t.z - CFG.cz), off = Math.abs(P.x - CFG.cx) > 1.6;
@@ -692,7 +710,7 @@ function heroAnim(dt) {
   if (A.Horn) { HERO.hornK = damp(HERO.hornK, want === 'Horn' ? 1 : 0, 7, dt); A.Horn.time = HERO.hornT * HERO.hornK; }
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
-  if (RIDE.k > 0.001) seatPose(RIDE.k);
+  if (RIDE.k > 0.001) seatPose(RIDE.k); if (SIT.k > 0.001) { if (SIT.mode === 'stool') stoolPose(SIT.k); else if (SIT.mode !== 'lie') sitPose(SIT.k); if (SIT.mode === 'eat') eatPose(SIT.k); }
   HERO.armK = damp(HERO.armK || 0, P.jh > 0.05 && !RIDE.on ? 1 : 0, 12, 1 / 60); if (HERO.armK > 0.01) jumpArms(HERO.armK * 0.8); // the jump clip flings the right arm back: hold both arms low and a little out for balance
 }
 const SQ = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], SV3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -716,6 +734,15 @@ function seatPose(k) { // astride a donkey: thighs forward and apart, shins hang
     aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.24).addScaledVector(f, 0.02), k);
     aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.22).addScaledVector(d, 1).addScaledVector(l, sg * 0.14), k); // arms hang easy, hands resting on the thighs
     aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.78).addScaledVector(d, 0.62).addScaledVector(l, sg * 0.05), k);
+  }
+}
+function sitPose(k) { // cross-legged on a cushion: thighs out and forward, shins folded in, hands resting on the knees
+  const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.8).addScaledVector(l, sg * 0.62).addScaledVector(d, 0.12), k);
+    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(l, -sg * 0.9).addScaledVector(f, 0.25).addScaledVector(d, 0.12), k);
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.3).addScaledVector(d, 1).addScaledVector(l, sg * 0.18), k);
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.85).addScaledVector(d, 0.45).addScaledVector(l, sg * 0.12), k);
   }
 }
 let horn = null;
@@ -996,6 +1023,7 @@ function buildProcession(sol, lev, kin = {}) {
     }
     PROC.walkers.push(w);
   }
+  HOST.src = { sol: S, sc: solClips, lev: L, bear: bearClips, arkMesh: ark, hornC: hornClips, hornSide: dr.side, sw: solClips.Walk, woman: procKin(kin.woman), elder: procKin(kin.elder), spearG, shieldG, kit }; // for the wider host, baked when it is first needed
   PROC.ready = true; if (PROC.want) showProcession(true);
 }
 function procSlot(w, o) { // where this walker belongs right now; returns the way it faces once it stands there (null: as it is)
@@ -1062,7 +1090,10 @@ function updateProcession(dt) {
   const ark = PROC.ark;
   for (const w of PROC.walkers) {
     if (!w.on) continue;
-    const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
+    const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz);
+    if (w.bestD === undefined || dist < w.bestD - 0.12 || dist > w.bestD + 2.5) { w.bestD = dist; w.bestT = now; } // getting no nearer for a while (a wall, a house, a crowd): stop and stand instead of treading on the spot
+    const parked = !WP.through && dist < 6 && now - w.bestT > 2.5, hold = G.stage === 4 && !G.collapsed && (ACT.on || ACT.going) && dist < 4; // when the horns are about to sound, everyone stands still and faces the wall
+    let go = (w.moving ? dist > 0.18 : dist > 0.5) && !parked && !hold;
     const x0 = w.x, z0 = w.z;
     if (go) { let sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), ux = dx / dist, uz = dz / dist;
       if (w.dodge && w.dodgeT > now) { ux += -uz * w.dodge * 0.9; uz += (dx / dist) * w.dodge * 0.9; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } // blocked a while: try a step to the side of the line
@@ -1157,39 +1188,60 @@ function updateWallHouses(force) {
   WH.im.instanceMatrix.needsUpdate = true; WH.dirty = col;
 }
 
-// ── the wider host (Joshua 6:3, 9, 13): from the fourth day on, more of Israel walks with you, ranks of plain figures beyond the near walkers;
-// cheap instanced bodies so a phone keeps up. Day 4: about 100, day 5: 250, days 6–7: 400, and on the seventh they stand massed before the gate.
-const HOST = { mesh: null, spear: null, n: 0, list: [], beat: 0, loop: null, loop2: null };
-function hostSetup() {
-  if (HOST.mesh) return; const MAX = 420, P5 = [-3, -1.8, -0.6, 0.6, 1.8, 3.0];
-  const body = new THREE.CylinderGeometry(0.16, 0.25, 1.18, 6, 1); body.translate(0, 0.59, 0); const head = new THREE.SphereGeometry(0.13, 6, 4); head.translate(0, 1.32, 0); const cloak = new THREE.ConeGeometry(0.3, 0.7, 6, 1, true); cloak.translate(0, 1.0, 0);
-  const g = mergeGeos([body, head, cloak], [0xffffff, 0xc49a74, 0xe8dcc8]);
-  HOST.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, vertexColors: true }), MAX); HOST.mesh.castShadow = false; HOST.mesh.frustumCulled = false; HOST.mesh.count = 0; HOST.mesh.visible = false;
-  const sp = new THREE.CylinderGeometry(0.02, 0.02, 2.3, 4, 1); sp.translate(0.28, 1.15, 0.05); HOST.spear = new THREE.InstancedMesh(sp, new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.9 }), MAX); HOST.spear.frustumCulled = false; HOST.spear.count = 0; HOST.spear.visible = false;
-  scene.add(HOST.mesh, HOST.spear); let q = 11; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; };
-  const tones = [0xa8875f, 0x8c6d4c, 0xb89c74, 0x7a6248, 0xc2ab88, 0x6f5a44, 0x9a8466, 0xd4c3a2]; const col = new THREE.Color();
-  for (let i = 0; i < MAX; i++) { // alternate: a rank ahead of the armed men, a rank behind the rear guard, so the host grows at both ends
-    const ahead = i % 5 < 2, k = Math.floor(i / 5) * (ahead ? 2 : 3) + (ahead ? i % 5 : (i % 5) - 2), row = Math.floor(k / 6), lane = P5[k % 6];
-    const s = ahead ? 50 + row * 1.6 + rnd() * 0.4 : -46 - row * 1.55 - rnd() * 0.4, armed = ahead || rnd() < 0.45;
-    HOST.list.push({ s, l: lane + (rnd() - 0.5) * 0.3, ph: rnd() * 6.3, sc: 0.92 + rnd() * 0.16, armed, gx: (rnd() - 0.5) * 92, gz: 75 + rnd() * 6.5 });
-    col.setHex(tones[Math.floor(rnd() * tones.length)]).multiplyScalar(0.85 + rnd() * 0.2); HOST.mesh.setColorAt(i, col); }
-  HOST.mesh.instanceColor.needsUpdate = true;
+// ── the wider host (Joshua 6:3, 9, 13): from the fourth day on, more of Israel walks with you beyond the near walkers.
+// The same soldiers, women and elders as the near procession, each baked once into two walking poses and drawn as instances, so a phone keeps up.
+const HOST = { kinds: null, list: [], beat: 0, loop: null, loop2: null, src: null };
+function bakeBody(M, clip, t) { // one walker frozen at time t of its walk: plain geometry in the walker's own frame, plus where its right hand is
+  const b = procBody(M, { W: clip }); const a = b.act.W; a.setEffectiveWeight(1); a.time = t * clip.duration; b.mixer.update(0);
+  b.holder.position.set(0, 0, 0); b.holder.rotation.set(0, 0, 0); b.holder.scale.set(1, 1, 1); b.holder.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(b.holder.matrixWorld).invert(), parts = [], v = new THREE.Vector3(), m = new THREE.Matrix4();
+  b.root.traverse((o) => {
+    if (!o.isSkinnedMesh) return; o.skeleton.update(); m.multiplyMatrices(inv, o.matrixWorld);
+    const g0 = o.geometry, pos = g0.attributes.position, out = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); o.applyBoneTransform(i, v); v.applyMatrix4(m); out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(out, 3)); for (const k of ['uv', 'color']) if (g0.attributes[k]) g.setAttribute(k, g0.attributes[k]); if (g0.index) g.setIndex(g0.index); g.computeVertexNormals();
+    parts.push({ g, mat: o.material });
+  });
+  const hand = procBone(b.root, 'RightHand'), hp = hand ? hand.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv) : new THREE.Vector3(0.3, 0.95, 0.1);
+  scene.remove(b.holder); return { parts, hp };
 }
-const HOST_M = new THREE.Matrix4(), HOST_R = new THREE.Matrix4(), HOST_Q = new THREE.Quaternion(), HOST_V = new THREE.Vector3(), HOST_S = new THREE.Vector3(), HOST_UP = new THREE.Vector3(0, 1, 0);
-function hostCount() { if (G.stage === 4 && !G.collapsed) return 420; if (G.stage !== 3 || !PROC.on) return 0; return G.day >= 5 ? 400 : G.day === 4 ? 250 : G.day === 3 ? 100 : 0; }
+function hostSetup() {
+  if (HOST.kinds || !HOST.src) return; const S = HOST.src, kinds = [];
+  const add = (name, M, clip) => { if (!M || !clip) return; const poses = [0.12, 0.62].map((t) => bakeBody(M, clip, t)), meshes = poses.map((p) => p.parts.map((pt) => { const im = new THREE.InstancedMesh(pt.g, pt.mat, 300); im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; scene.add(im); return im; })); kinds.push({ name, poses, meshes }); };
+  add('soldier', S.sol, S.sw); if (S.woman) add('woman', S.woman.M, S.woman.clips.Walk); if (S.elder) add('elder', S.elder.M, S.elder.clips.Walk);
+  HOST.kinds = kinds; const k = (n) => Math.max(0, kinds.findIndex((x) => x.name === n));
+  HOST.spear = new THREE.InstancedMesh(S.spearG, S.kit, 300); HOST.shield = new THREE.InstancedMesh(S.shieldG, S.kit, 300); for (const im of [HOST.spear, HOST.shield]) { im.count = 0; im.frustumCulled = false; scene.add(im); }
+  let q = 11; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }, P6 = [-3, -1.8, -0.6, 0.6, 1.8, 3.0];
+  for (let i = 0; i < 300; i++) { // alternate ranks: armed men ahead of the vanguard (6:9), the people and a rear guard behind
+    const ahead = i % 5 < 2, n = Math.floor(i / 5) * (ahead ? 2 : 3) + (ahead ? i % 5 : (i % 5) - 2), row = Math.floor(n / 6), lane = P6[n % 6], r = rnd();
+    const kind = ahead || r < 0.55 ? k('soldier') : r < 0.78 ? k('woman') : k('elder');
+    HOST.list.push({ s: ahead ? 50 + row * 1.7 + rnd() * 0.4 : -46 - row * 1.65 - rnd() * 0.4, l: lane + (rnd() - 0.5) * 0.3, ph: rnd() * 6.3, sc: 0.94 + rnd() * 0.1, kind, tint: 0.86 + rnd() * 0.2, gx: (rnd() - 0.5) * 88, gz: 75 + rnd() * 6.5 });
+  }
+}
+const HOST_M = new THREE.Matrix4(), HOST_M2 = new THREE.Matrix4(), HOST_Q = new THREE.Quaternion(), HOST_V = new THREE.Vector3(), HOST_S = new THREE.Vector3(), HOST_UP = new THREE.Vector3(0, 1, 0), HOST_C = new THREE.Color(), HOST_SPH = new THREE.Sphere(new THREE.Vector3(), 1.4);
+function hostCount() { const k = QL.tier === 'high' ? 1 : 0.6; if (G.stage === 4 && !G.collapsed) return Math.round(160 * k); /* lighter at the gate, where the horns, the fall and the shout all play at once */ if (G.stage !== 3 || !PROC.on) return 0; return Math.round((G.day >= 5 ? 220 : G.day === 4 ? 160 : G.day === 3 ? 80 : 0) * k); }
 function updateHost(dt) {
-  const want = hostCount(); if (want && !HOST.mesh) hostSetup(); if (!HOST.mesh) return;
-  const on = want > 0; HOST.mesh.visible = HOST.spear.visible = on; hostSound(on && G.stage === 3, dt); if (!on) return;
+  const want = hostCount(); if (want && !HOST.kinds) hostSetup(); if (!HOST.kinds) return;
+  hostSound(want > 0 && G.stage === 3, dt);
+  const all = HOST.kinds.flatMap((k) => k.meshes.flat()).concat([HOST.spear, HOST.shield]);
+  if (!want) { for (const im of all) im.count = 0; return; }
   if (QL.tier !== 'high' && (G.frames & 1)) return; // half rate on the lighter tier
-  const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, t = G.now, moving = G.stage === 3 && P.moving; let ns = 0;
-  for (let i = 0; i < want; i++) { const h = HOST.list[i]; let x, z, yaw;
-    if (G.stage === 4) { x = cx + h.gx; z = cz + h.gz; yaw = Math.atan2(cx - x, cz - z); }
-    else { const a = PROC.th + h.s / R0, r = R0 + h.l; x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; yaw = a + Math.PI / 2; }
-    const bob = moving ? Math.abs(Math.sin(t * 5.6 + h.ph)) * 0.06 : 0, sway = moving ? Math.sin(t * 2.8 + h.ph) * 0.05 : 0;
-    HOST_Q.setFromAxisAngle(HOST_UP, yaw); HOST_V.set(x, groundY(x, z) + bob, z); HOST_S.set(h.sc, h.sc, h.sc); HOST_M.compose(HOST_V, HOST_Q, HOST_S);
-    if (sway) HOST_M.multiply(HOST_R.makeRotationZ(sway));
-    HOST.mesh.setMatrixAt(i, HOST_M); if (h.armed) HOST.spear.setMatrixAt(ns++, HOST_M); }
-  HOST.mesh.count = want; HOST.spear.count = ns; HOST.mesh.instanceMatrix.needsUpdate = true; HOST.spear.instanceMatrix.needsUpdate = true;
+  const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, t = G.now, moving = G.stage === 3 && P.moving, cnt = HOST.kinds.map(() => [0, 0]); let ns = 0, nh = 0;
+  for (let i = 0; i < want; i++) {
+    const h = HOST.list[i]; let x, z, yaw;
+    if (G.stage === 4) { x = cx + h.gx; z = cz + h.gz; yaw = Math.atan2(cx - x, cz - z); } else { const a = PROC.th + h.s / R0, r = R0 + h.l; x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; yaw = a + Math.PI / 2; }
+    if (Math.abs(x - P.x) + Math.abs(z - P.z) > 150) continue;
+    const y = groundY(x, z); HOST_SPH.center.set(x, y + 0.9, z); if (!PROC_FR.intersectsSphere(HOST_SPH)) continue; // only those in view are drawn
+    const pose = moving ? (Math.sin(t * 2.9 + h.ph) > 0 ? 1 : 0) : 0, K = HOST.kinds[h.kind], slot = cnt[h.kind][pose]++;
+    HOST_Q.setFromAxisAngle(HOST_UP, yaw); HOST_V.set(x, y, z); HOST_S.setScalar(h.sc); HOST_M.compose(HOST_V, HOST_Q, HOST_S); HOST_C.setScalar(h.tint);
+    for (const im of K.meshes[pose]) { if (slot < im.instanceMatrix.count) { im.setMatrixAt(slot, HOST_M); im.setColorAt(slot, HOST_C); } }
+    if (K.name === 'soldier') {
+      const hp = K.poses[pose].hp; HOST_M2.makeTranslation(hp.x, hp.y - 1.05, hp.z + 0.04).premultiply(HOST_M); HOST.spear.setMatrixAt(ns++, HOST_M2); // the spear upright in the right hand
+      if (h.s > 0) { HOST_M2.makeRotationY(Math.PI / 2).setPosition(-0.3, 1.02, 0.02).premultiply(HOST_M); HOST.shield.setMatrixAt(nh++, HOST_M2); } // and the shield on the left arm of the armed men ahead
+    }
+  }
+  HOST.kinds.forEach((K, ki) => K.meshes.forEach((ms, p) => ms.forEach((im) => { im.count = Math.min(cnt[ki][p], 300); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; })));
+  HOST.spear.count = ns; HOST.shield.count = nh; HOST.spear.instanceMatrix.needsUpdate = true; HOST.shield.instanceMatrix.needsUpdate = true;
 }
 function hostSound(on, dt) { // the tramp of the host grows day by day: more feet, heavier, and on the fifth day a low thud under every step (still no shout: 6:10)
   if (!SND.ctx) return; if (!HOST.loop) { HOST.loop = mkLoop('steps', 0, null, 0.86); HOST.loop2 = mkLoop('steps', 0, null, 0.71); }
@@ -1198,5 +1250,5 @@ function hostSound(on, dt) { // the tramp of the host grows day by day: more fee
   if (walk && d >= 4) { HOST.beat += dt; const period = 60 / 104; if (HOST.beat > period) { HOST.beat -= period; drum(d >= 5 ? 0.22 : 0.12); } } else HOST.beat = 0;
 }
 function hostShout() { // the great shout of the seventh day (6:20): thousands of voices, so the one recording laid over itself, lower and higher, a breath apart
-  play('shout', 0.95); const a = play('shout', 0.7); if (a) a.s.playbackRate.value = 0.84; setTimeout(() => { const b = play('shout', 0.55); if (b) b.s.playbackRate.value = 1.12; }, 90); setTimeout(() => { const c = play('shout', 0.5); if (c) c.s.playbackRate.value = 0.93; }, 220);
+  cue('shout', 0.95); const a = play('shout', 0.7); if (a) a.s.playbackRate.value = 0.84; setTimeout(() => { const b = play('shout', 0.55); if (b) b.s.playbackRate.value = 1.12; }, 90); setTimeout(() => { const c = play('shout', 0.5); if (c) c.s.playbackRate.value = 0.93; }, 220);
 }

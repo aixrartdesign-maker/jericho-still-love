@@ -4,21 +4,21 @@
 // 일곱 번의 나팔 (Joshua 6:4–16): blow with the priests in time, keep the silence you were told to keep, and on the seventh day the long blast and the shout.
 // 라합의 붉은 줄 (Joshua 2:15–21): let the two men down the wall by the scarlet cord while the watchmen's torches pass, then tie the cord in the window.
 const MG = { on: false, game: null, armed: true, door: null, cv: null, cx: null, w: 0, h: 0, dpr: 1, t: 0, down: false, S: null, glow: [] };
-const MG_DOORS = [[3, 'stones'], [8, 'horn'], [4, 'cord'], [6, 'order']]; // which fallen house leads to which game
+const MG_DOORS = [[3, 'stones'], [0, 'horn'], [4, 'cord'], [5, 'order']]; // all among the first six houses, the ones every phone draws (the lighter tier has only six) // which fallen house leads to which game
 const MGT = {
   ko: {
     back: '돌아가기', start: '시작', again: '다시 하기',
     stones: { title: '기억의 돌', ref: '여호수아 4:3–7', verse: '“이 돌들은 이스라엘 자손에게\n영원한 기념이 되리라”', how: '요단을 건너게 하신 하나님을 기억하며 돌을 쌓습니다. 흔들리는 돌을 눌러 떨어뜨리세요. 놓기 전에 마이크를 누르고 감사한 일이나 건너온 일을 말하면, 그 말이 돌에 새겨집니다.', mic: '말하기', listening: '듣고 있어요…', type: '글로 쓰기', placeholder: '기억하고 싶은 은혜', ok: '새기기', nomic: '이 브라우저는 음성 입력을 지원하지 않아요. 글로 써 주세요', fell: '돌이 미끄러졌어요. 다시 놓아 보세요', perfect: '꼭 맞았어요', done: '열두 돌이 섰습니다', res: ['쌓은 돌', '꼭 맞은 돌', '새긴 기억'], note: '말한 내용은 이 화면에만 새겨지고 저장되지 않아요.', ask: '훗날 아이가 묻습니다.\n“이 돌들은 무슨 뜻이에요?”', askRef: '여호수아 4:6–7', answers: [['요단 물이 끊어져, 우리가 마른 땅으로 건넜단다', true], ['소원을 빌면 이루어지는 돌이란다', false], ['우리가 힘이 세서 쌓은 탑이란다', false]], right: '맞아요. 돌은 소원을 비는 것이 아니라, 하나님이 하신 일을 기억하고 다음 세대에 말해 주기 위한 것입니다.', wrong: '여호수아는 이렇게 답하라고 했어요. “요단 물이 언약궤 앞에서 끊어졌다.” 돌은 소원이 아니라 기억입니다.', tribes: ['르우벤', '시므온', '유다', '잇사갈', '스불론', '에브라임', '므낫세', '베냐민', '단', '아셀', '갓', '납달리'] },
     horn: { title: '일곱 번의 나팔', ref: '여호수아 6:4–16', verse: '“너희는 외치지 말며 …\n내가 너희에게 외치라 하는 날에 외칠지니라”', how: '원이 나팔에 닿을 때 누르세요. 긴 띠는 끝날 때까지 누르고 있으세요. 회색 ‘침묵’ 구간에서는 아무것도 누르지 마세요.', day: (n) => `${['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째'][n]} 날`, silence: '침묵', shout: '외치라!', shoutBtn: '외치기', res: ['맞춘 나팔', '지킨 침묵', '정확도'], done: '성벽이 무너져 내렸습니다', great: '좋아요', good: '맞아요', miss: '놓쳤어요', broke: '쉿 — 아직 외칠 때가 아니에요' },
     cord: { title: '라합의 붉은 줄', ref: '여호수아 2:15–21', verse: '“붉은 줄을 창문에 매고 …\n라합이 붉은 줄을 창문에 매니라”', how: '누르고 있는 동안 줄을 내려요. 파수꾼의 횃불이 다가오면 손을 떼고 기다리세요. 빛 속에서 움직이면 들킵니다.', caught: '들켰어요! 조금 끌어올려요', safe: '내려섰어요 — 산으로, 사흘 동안 숨으세요', tie: '창문을 눌러 붉은 줄을 매세요', res: ['내려보낸 사람', '들킨 횟수', '걸린 시간'], done: '붉은 줄이 창문에 매였습니다' },
-    order: { title: '행렬을 세우라', ref: '여호수아 6:6–9', verse: '“무장한 자들은 나팔 부는 제사장들 앞에서 행진하며\n후군은 궤 뒤를 따르며”', how: '첫째, 성을 도는 행렬의 순서를 말씀대로 세우세요. 카드를 누르면 맨 앞자리부터 채워지고, 놓인 카드를 누르면 빠집니다. 둘째, 길 조각을 눌러 돌려 진영에서 성까지 길을 이으세요.', cards: ['무장한 선봉', '나팔 부는 제사장 일곱', '언약궤', '후군'], front: '앞', rear: '뒤', p1: '1. 행렬 순서', p2: '2. 길 잇기', wrong: '순서가 아직 달라요. 위의 말씀을 다시 읽어 보세요', hint: '궤 앞에 나팔, 나팔 앞에 무장한 자', right: '말씀대로 섰습니다', camp: '진영', city: '여리고', walk: '행렬이 걷습니다', done: '행렬이 성을 돌았습니다', res: ['순서 시도', '돌린 횟수', '걸린 시간'], sec: '초' },
+    order: { title: '행렬을 세우라', ref: '여호수아 6:6–9', verse: '“무장한 자들은 나팔 부는 제사장들 앞에서 행진하며\n후군은 궤 뒤를 따르며”', how: '첫째, 성을 도는 행렬의 순서를 말씀대로 세우세요. 카드를 누르면 맨 앞자리부터 채워지고, 놓인 카드를 누르면 빠집니다. 둘째, 길 조각을 눌러 돌려 진영에서 성까지 길을 이으세요.', cards: ['무장한 선봉', '나팔 부는 제사장 일곱', '언약궤', '후군'], front: '앞', rear: '뒤', p1: '1. 행렬 순서', p2: '2. 길 잇기', hint2: '힌트', wrong: '순서가 아직 달라요. 위의 말씀을 다시 읽어 보세요', hint: '궤 앞에 나팔, 나팔 앞에 무장한 자', right: '말씀대로 섰습니다', camp: '진영', city: '여리고', walk: '행렬이 걷습니다', joined: '길이 이어졌습니다', done: '행렬이 성을 돌았습니다', res: ['순서 시도', '돌린 횟수', '걸린 시간', '힌트'], sec: '초' },
   },
   en: {
     back: 'Back', start: 'Start', again: 'Again',
     stones: { title: 'Stones of Remembrance', ref: 'Joshua 4:3–7', verse: '“These stones shall be for a memorial\nunto the children of Israel for ever”', how: 'Stack stones to remember the God who brought you over the Jordan. Tap to drop the swinging stone. Before you drop it, press the mic and say something you are thankful for: your words are carved on the stone.', mic: 'Speak', listening: 'Listening…', type: 'Write', placeholder: 'A grace to remember', ok: 'Carve', nomic: 'This browser has no voice input. Please write it instead', fell: 'The stone slid off. Try again', perfect: 'A perfect fit', done: 'Twelve stones stand', res: ['Stones laid', 'Perfect fits', 'Memories carved'], note: 'What you say stays on this screen and is not saved.', ask: 'One day a child asks,\n“What do these stones mean?”', askRef: 'Joshua 4:6–7', answers: [['The waters of the Jordan were cut off, and we crossed on dry ground', true], ['They are lucky stones that grant wishes', false], ['We were strong, so we built a tower', false]], right: 'Yes. The stones are not for making wishes: they are for remembering what God did, and telling the next generation.', wrong: 'Joshua told them to answer: “The waters of Jordan were cut off before the ark.” The stones are a memory, not a wish.', tribes: ['Reuben', 'Simeon', 'Judah', 'Issachar', 'Zebulun', 'Ephraim', 'Manasseh', 'Benjamin', 'Dan', 'Asher', 'Gad', 'Naphtali'] },
     horn: { title: 'Seven Trumpets', ref: 'Joshua 6:4–16', verse: '“Ye shall not shout … until the day I bid you shout;\nthen shall ye shout”', how: 'Tap as each ring reaches the horn. Hold through the long bands. In the grey silence, press nothing.', day: (n) => `Day ${n + 1}`, silence: 'Silence', shout: 'Shout!', shoutBtn: 'Shout', res: ['Blasts in time', 'Silences kept', 'Accuracy'], done: 'The wall fell down flat', great: 'Great', good: 'Good', miss: 'Missed', broke: 'Hush — not yet the time to shout' },
     cord: { title: 'The Scarlet Cord', ref: 'Joshua 2:15–21', verse: '“Thou shalt bind this line of scarlet thread in the window …\nand she bound the scarlet line in the window”', how: 'Hold to let the cord down. When a watchman’s torch comes near, let go and wait. Moving in the light gives you away.', caught: 'Seen! Pull up a little', safe: 'Down safe — to the mountain, hide three days', tie: 'Tap the window to bind the scarlet cord', res: ['Men let down', 'Times seen', 'Time'], done: 'The scarlet cord is bound in the window' },
-    order: { title: 'Set the Procession', ref: 'Joshua 6:6–9', verse: '“The armed men went before the priests that blew with the trumpets,\nand the rearward came after the ark”', how: 'First, put the procession round the city in the order the Word gives. Tap a card to fill the front place first; tap a placed card to take it back. Then tap the road pieces to turn them and join the camp to the city.', cards: ['Armed vanguard', 'Seven priests with horns', 'The ark', 'Rear guard'], front: 'Front', rear: 'Rear', p1: '1. The order', p2: '2. The road', wrong: 'Not yet the right order. Read the verse above again', hint: 'Horns before the ark, armed men before the horns', right: 'Set as the Word says', camp: 'Camp', city: 'Jericho', walk: 'The procession walks', done: 'The procession went round the city', res: ['Tries at the order', 'Turns', 'Time'], sec: 's' },
+    order: { title: 'Set the Procession', ref: 'Joshua 6:6–9', verse: '“The armed men went before the priests that blew with the trumpets,\nand the rearward came after the ark”', how: 'First, put the procession round the city in the order the Word gives. Tap a card to fill the front place first; tap a placed card to take it back. Then tap the road pieces to turn them and join the camp to the city.', cards: ['Armed vanguard', 'Seven priests with horns', 'The ark', 'Rear guard'], front: 'Front', rear: 'Rear', p1: '1. The order', p2: '2. The road', hint2: 'Hint', wrong: 'Not yet the right order. Read the verse above again', hint: 'Horns before the ark, armed men before the horns', right: 'Set as the Word says', camp: 'Camp', city: 'Jericho', walk: 'The procession walks', joined: 'The road is joined', done: 'The procession went round the city', res: ['Tries at the order', 'Turns', 'Time', 'Hints'], sec: 's' },
   },
 };
 const MS = () => MGT[LANG] || MGT.en;
@@ -32,7 +32,7 @@ function mgSetup() {
   const size = () => { MG.dpr = Math.min(2, window.devicePixelRatio || 1); MG.w = innerWidth; MG.h = innerHeight; MG.cv.width = MG.w * MG.dpr; MG.cv.height = MG.h * MG.dpr; }; size(); addEventListener('resize', size);
   const down = (e) => { if (!MG.on || !MG.panel.hidden) return; e.preventDefault(); MG.down = true; MG.S && MG.S.press && MG.S.press(e.clientX, e.clientY); };
   const up = () => { if (!MG.on) return; MG.down = false; MG.S && MG.S.release && MG.S.release(); };
-  MG.cv.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  MG.cv.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); MG.cv.addEventListener('pointermove', (e) => { if (MG.on && MG.panel.hidden && MG.S && MG.S.move) MG.S.move(e.clientX, e.clientY); });
   addEventListener('keydown', (e) => { if (!MG.on) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { mgExit(); return; } if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && MG.panel.hidden && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); MG.down = true; MG.S && MG.S.press && MG.S.press(MG.w / 2, MG.h / 2); } }, true);
   addEventListener('keyup', (e) => { if (!MG.on) return; if (e.code === 'Space' || e.code === 'Enter') { MG.down = false; MG.S && MG.S.release && MG.S.release(); } }, true);
 }
@@ -46,20 +46,20 @@ function mgTop(a, b) { MG.top.querySelector('.a').textContent = a || ''; MG.top.
 function mgEnter(game, door) {
   mgSetup(); MG.on = true; MG.game = game; MG.door = door; MG.armed = false; G.phase = 'mini'; dropInput(); if (AUTO.on) setAuto(false, true);
   document.body.classList.add('running'); MG.wrap.hidden = false; MG.bar.innerHTML = ''; mgTop('', ''); stat('미니게임 입장:' + game);
-  ({ stones: ['bg_stones.jpg', 'st1.webp', 'st2.webp', 'st3.webp'], horn: ['bg_horn.jpg'], cord: ['bg_cord.jpg', 'spy.webp'], order: ['bg_order.jpg', 'pc0.webp', 'pc1.webp', 'pc2.webp', 'pc3.webp'] }[game] || []).forEach(mgImg);
-  const T = MS()[game]; MG.S = MG_GAMES[game](); MG.S.intro = true;
+  ({ stones: ['bg_stones.jpg', 'st1.webp', 'st2.webp', 'st3.webp'], horn: ['bg_horn.jpg'], cord: ['bg_cord.jpg', 'spy.webp'], order: ['bg_order2.jpg', 'pd0.webp', 'pd1.webp', 'pd2.webp', 'pd3.webp'] }[game] || []).forEach(mgImg);
+  const T = MS()[game]; MG.S = MG_GAMES[game](); MG.S.intro = true; MG.wrap.style.background = MG.S.scene ? 'transparent' : ''; /* a game with a scene of its own is drawn by the renderer underneath */
   mgPanel(`<small class="rcap">${T.ref}</small><h2>${T.title}</h2><p class="rverse">${T.verse.replace('\n', '<br>')}</p><p>${T.how}</p>`, [[MS().back, mgExit, true], [MS().start, () => { MG.panel.hidden = true; MG.S.intro = false; MG.S.start && MG.S.start(); stat('미니게임 시작:' + game); play('chime', 0.35); }]]);
 }
 function mgExit() {
   if (MG.rec) { try { MG.rec.abort(); } catch { /* fine */ } MG.rec = null; }
-  MG.on = false; MG.S = null; MG.wrap.hidden = true; MG.panel.hidden = true; document.body.classList.remove('running'); G.phase = 'play';
+  if (MG.S && MG.S.dispose) MG.S.dispose(); MG.on = false; MG.S = null; MG.wrap.hidden = true; MG.panel.hidden = true; document.body.classList.remove('running'); G.phase = 'play';
 }
 function mgEnd(stats, msg) {
   const T = MS()[MG.game]; stat('미니게임 완료:' + MG.game);
-  mgPanel(`<small class="rcap">${T.ref}</small><h2>${msg}</h2><div class="rres">${stats.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>${MG.game === 'stones' ? `<p style="font-size:13px;opacity:.7">${T.note}</p>` : ''}`, [[MS().back, mgExit, true], [MS().again, () => { MG.panel.hidden = true; MG.S = MG_GAMES[MG.game](); MG.S.start && MG.S.start(); }]]);
+  mgPanel(`<small class="rcap">${T.ref}</small><h2>${msg}</h2><div class="rres">${stats.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>${MG.game === 'stones' ? `<p style="font-size:13px;opacity:.7">${T.note}</p>` : ''}`, [[MS().back, mgExit, true], [MS().again, () => { MG.panel.hidden = true; if (MG.S && MG.S.dispose) MG.S.dispose(); MG.S = MG_GAMES[MG.game](); MG.wrap.style.background = MG.S.scene ? 'transparent' : ''; MG.S.start && MG.S.start(); }]]);
 }
 function mgUpdate(dt) {
-  MG.t += dt; const c = MG.cx; c.setTransform(MG.dpr, 0, 0, MG.dpr, 0, 0);
+  MG.t += dt; MG.dt = dt; const c = MG.cx; c.setTransform(MG.dpr, 0, 0, MG.dpr, 0, 0);
   if (MG.S) { if (!MG.S.intro && MG.panel.hidden) MG.S.step(dt); MG.S.draw(c, MG.w, MG.h); }
 }
 function mgDoors() { // the portals for these three doors: drawn and entered like the race's
@@ -76,6 +76,7 @@ function mgDoors() { // the portals for these three doors: drawn and entered lik
 // small drawing helpers; the paintings and sprites were made with Higgsfield
 const MGI = {}; function mgImg(n) { if (!MGI[n]) { const im = new Image(); im.src = `/assets/mg/${n}`; MGI[n] = im; } return MGI[n]; }
 function mgCover(c, n, W, H) { // a painted background filling the screen like CSS cover; returns where it was drawn so things can sit on it
+  if (MG.noCover) { c.clearRect(0, 0, W, H); return { x: 0, y: 0, w: W, h: H, at: (u, v) => [u * W, v * H] }; } // a game drawn in 3D underneath: no painting over it
   const im = mgImg(n), iw = im.naturalWidth || 864, ih = im.naturalHeight || 1536, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k, x = (W - w) / 2, y = (H - h) / 2;
   if (im.complete && im.naturalWidth) c.drawImage(im, x, y, w, h); else { c.fillStyle = '#2a2420'; c.fillRect(0, 0, W, H); }
   return { x, y, w, h, at: (u, v) => [x + u * w, y + v * h] };
@@ -146,7 +147,7 @@ function mgHorn() {
     }
     S.endAt = at + BEAT; S.total = S.notes.filter((n) => !n.quiet).length; S.quiet = S.notes.filter((n) => n.quiet).length;
   };
-  const blast = (long) => { const h = play('shofar', long ? 0.55 : 0.4); if (h) { h.s.playbackRate.value = long ? 1 : 1.12 + Math.random() * 0.06; if (!long) h.g.gain.setTargetAtTime(0, SND.ctx.currentTime + 0.22, 0.05); } return h; };
+  const blast = (long) => { const h = cue('shofar', long ? 0.55 : 0.4, 1, long ? 0 : 0.32); if (h) { h.s.playbackRate.value = long ? 1 : 1.12 + Math.random() * 0.06; if (!long) h.g.gain.setTargetAtTime(0, SND.ctx.currentTime + 0.22, 0.05); } return h; };
   S.start = () => { build(); S.t = -2.2; S.hit = 0; S.kept = 0; S.acc = []; S.fx = []; S.end = 0; S.shout = false; S.walls = 1; MG.bar.innerHTML = ''; mgTop(T.day(0), ''); };
   S.press = () => {
     if (S.shout) return; const n = S.notes.find((x) => !x.done && !x.quiet && Math.abs(x.t - S.t) < 0.26);
@@ -224,7 +225,7 @@ function mgAsk(T, next) {
 
 // ── 4. 행렬을 세우라 (Joshua 6:6–9): set the procession in order, then turn road pieces to join the camp to the city ──
 function mgOrder() {
-  const T = MS().order, N = 5, S = { phase: 1, slots: [null, null, null, null], deck: [], tries: 0, turns: 0, t0: 0, shake: 0, grid: [], lit: new Set(), walk: -1, path: [], done: false, pop: [] };
+  const T = MS().order, N = 5, S = { phase: 1, slots: [null, null, null, null], deck: [], tries: 0, turns: 0, t0: 0, shake: 0, grid: [], lit: new Set(), walk: -1, path: [], done: false, pop: [], pulse: {}, winT: null, okT: null };
   const R = (m) => ((m << 1) | (m >> 3)) & 15, DIR = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]]; // N E S W: row step, col step, my bit, its bit
   const makeGrid = () => { // a winding road from the camp (below the bottom-left piece) to the city (above the top-right), the rest random pieces, all turned at random
     let path = null; for (let tries = 0; tries < 200 && !path; tries++) { const seen = new Set(), st = [[N - 1, 0]]; const go = (r, c) => { if (r === 0 && c === N - 1) return true; for (const d of DIR.slice().sort(() => Math.random() - 0.5)) { const nr = r + d[0], nc = c + d[1], k = nr * N + nc; if (nr < 0 || nc < 0 || nr >= N || nc >= N || seen.has(k)) continue; seen.add(k); st.push([nr, nc]); if (go(nr, nc)) return true; st.pop(); } return false; }; seen.add((N - 1) * N); if (go(N - 1, 0) && st.length >= N * 2 + 1 && st.length <= 15) path = st; }
@@ -232,6 +233,7 @@ function mgOrder() {
     const m = Array(N * N).fill(0), on = new Set();
     path.forEach(([r, c], i) => { let b = 0; const nb = (q) => { const [qr, qc] = q; DIR.forEach((d) => { if (r + d[0] === qr && c + d[1] === qc) b |= d[2]; }); }; if (i === 0) b |= 4; else nb(path[i - 1]); if (i === path.length - 1) b |= 1; else nb(path[i + 1]); m[r * N + c] = b; on.add(r * N + c); });
     for (let k = 0; k < N * N; k++) if (!on.has(k)) m[k] = Math.random() < 0.5 ? 5 : 3;
+    S.tgt = m.slice(); S.hints = 0;
     S.grid = m.map((b) => { let x = b; const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) x = R(x); return { b: x, rot: 0, ang: 0 }; }); S.sol = path; light();
   };
   const light = () => { // which pieces the road reaches from the camp
@@ -241,12 +243,12 @@ function mgOrder() {
   };
   const lay = (W, H) => { // where things sit on this screen
     const top = 112, slotW = Math.min(W * 0.21, 110), gap = Math.min(10, W * 0.02), x0 = (W - (slotW * 4 + gap * 3)) / 2;
-    const cardW = Math.min(W * 0.4, 190), cy = top + slotW + 120;
+    const cardW = Math.min(W * 0.4, 190), cy = top + slotW + 160;
     const gs = Math.min(W * 0.88, H - 260, 460), gx = (W - gs) / 2, gy = Math.max(150, (H - gs) / 2 + 20);
     return { slotW, gap, x0, top, cardW, cy, gs, gx, gy, ts: gs / N };
   };
-  S.start = () => { S.phase = 1; S.slots = [null, null, null, null]; S.deck = [0, 1, 2, 3].sort(() => Math.random() - 0.5); if (S.deck.join() === '0,1,2,3') S.deck.reverse(); S.tries = 0; S.turns = 0; S.t0 = MG.t; S.done = false; S.walk = -1; mgTop(T.title, T.p1); MG.bar.innerHTML = ''; };
-  const check = () => { S.tries++; if (S.slots.every((v, i) => v === i)) { play('chime', 0.5); sfxPick(); mgToast(T.right, 1.6); stat('행렬 순서 맞춤:' + S.tries); setTimeout(() => { S.phase = 2; makeGrid(); mgTop(T.title, T.p2); }, 1300); }
+  S.start = () => { S.phase = 1; S.slots = [null, null, null, null]; S.deck = [0, 1, 2, 3].sort(() => Math.random() - 0.5); if (S.deck.join() === '0,1,2,3') S.deck.reverse(); S.tries = 0; S.turns = 0; S.t0 = MG.t; S.done = false; S.walk = -1; S.winT = null; S.pulse = {}; mgTop(T.title, T.p1); MG.bar.innerHTML = ''; };
+  const check = () => { S.tries++; if (S.slots.every((v, i) => v === i)) { play('chime', 0.5); sfxPick(); mgToast(T.right, 1.6); stat('행렬 순서 맞춤:' + S.tries); setTimeout(() => { S.phase = 2; makeGrid(); mgTop(T.title, T.p2); hintBar(); }, 1300); }
     else { S.shake = 0.5; drum(0.4); buzz(30); mgToast(S.tries >= 2 ? T.hint : T.wrong, 2.4); setTimeout(() => { S.slots.forEach((v, i) => { if (v !== i && v != null) { S.deck.push(v); S.slots[i] = null; } }); }, 600); } };
   S.press = (x, y) => {
     const L = lay(MG.w, MG.h);
@@ -255,20 +257,26 @@ function mgOrder() {
       S.deck.forEach((v, j) => { const [cx, cy] = cardAt(L, j); if (Math.abs(x - cx) < L.cardW / 2 && Math.abs(y - cy) < L.cardW / 2) { const e = S.slots.indexOf(null); if (e < 0) return; S.slots[e] = v; S.deck.splice(j, 1); drum(0.3); buzz(8); if (S.slots.every((q) => q != null)) setTimeout(check, 350); } });
       return;
     }
-    if (S.phase === 2 && S.walk < 0) { const c = Math.floor((x - L.gx) / L.ts), r = Math.floor((y - L.gy) / L.ts); if (c < 0 || r < 0 || c >= N || r >= N) return; const g = S.grid[r * N + c]; g.b = R(g.b); g.rot += Math.PI / 2; S.turns++; buzz(5); drum(0.18); light();
-      if (S.won) { S.walk = 0; S.path = trace(); play('shofar', 0.45); mgToast(T.walk, 2); stat('행렬 길 이음:' + S.turns); } }
+    if (S.phase === 2 && S.walk < 0) { const c = Math.floor((x - L.gx) / L.ts), r = Math.floor((y - L.gy) / L.ts); if (c < 0 || r < 0 || c >= N || r >= N) return; const g = S.grid[r * N + c], was = new Set(S.lit); g.b = R(g.b); g.rot += Math.PI / 2; S.turns++; buzz(5); drum(0.18); light(); joined(was);
+      if (S.won) { win(); stat('행렬 길 이음:' + S.turns); } }
   };
+  const joined = (was) => { let n = 0; S.lit.forEach((k) => { if (!was.has(k)) { S.pulse[k] = MG.t + n * 0.05; n++; } }); if (n) { mgNote(S.lit.size - 1); buzz(12); } }; // each piece the road newly reaches lifts and sounds one note higher
+  const win = () => { S.walk = 0; S.path = trace(); S.winT = MG.t; cue('shofar', 0.5); play('chime', 0.6); buzz([40, 40, 160]); mgToast(T.walk, 2.6); MG.bar.innerHTML = ''; };
   const trace = () => { // the road from the camp to the city, piece by piece, for the procession to walk
     const out = [], seen = new Set(); let k = (N - 1) * N, from = 4; while (k != null && !seen.has(k)) { seen.add(k); out.push(k); const r = Math.floor(k / N), c = k % N, b = S.grid[k].b; let nx = null; for (const d of DIR) { if (d[2] === from || !(b & d[2])) continue; const nr = r + d[0], nc = c + d[1]; if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue; const q = nr * N + nc; if (S.lit.has(q) && !seen.has(q) && (S.grid[q].b & d[3])) { nx = q; from = d[3]; break; } } k = nx; } return out; };
+  const hintBar = () => { MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb'; b.textContent = T.hint2; b.addEventListener('click', hint); MG.bar.append(b); };
+  const hint = () => { // turn the first wrong piece on the way into place, and show which one it was
+    if (S.phase !== 2 || S.walk >= 0) return; for (const [r, cc] of S.sol) { const k = r * N + cc, g = S.grid[k]; if (g.b === S.tgt[k]) continue; let n = 0; while (g.b !== S.tgt[k] && n++ < 4) { g.b = R(g.b); g.rot += Math.PI / 2; } const was = new Set(S.lit); S.hk = k; S.hT = MG.t + 1.4; S.hints++; stat('행렬 힌트'); buzz(8); light(); joined(was); if (S.won) win(); return; }
+  };
   const cardAt = (L, j) => { const col = j % 2, row = Math.floor(j / 2); return [MG.w / 2 + (col - 0.5) * (L.cardW + 14), L.cy + row * (L.cardW + 34)]; };
-  S.step = (dt) => { if (S.shake > 0) S.shake -= dt; S.grid.forEach((g) => { g.ang = damp(g.ang, g.rot, 14, dt); }); if (S.walk >= 0 && !S.done) { S.walk += dt * 2.2; if (S.walk > S.path.length + 1.5) { S.done = true; play('chime', 0.6); mgEnd([[T.res[0], S.tries], [T.res[1], S.turns], [T.res[2], Math.round(MG.t - S.t0) + T.sec]], T.done); } } };
-  const card = (c, v, x, y, w, alpha = 1) => { const im = mgImg('pc' + v + '.webp'); c.save(); c.globalAlpha = alpha; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 12; c.shadowOffsetY = 4; c.fillStyle = '#efe2c6'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2, w, w, 12); else c.rect(x - w / 2, y - w / 2, w, w); c.fill(); c.shadowColor = 'transparent'; c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, x - w / 2, y - w / 2, w, w);
-    c.fillStyle = 'rgba(30,22,14,.62)'; c.fillRect(x - w / 2, y + w / 2 - Math.max(22, w * 0.2), w, Math.max(22, w * 0.2)); c.fillStyle = '#f6e7c8'; c.font = `600 ${Math.max(11, Math.min(15, w * 0.085))}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(T.cards[v], x, y + w / 2 - Math.max(11, w * 0.1)); c.restore(); };
+  S.step = (dt) => { if (S.shake > 0) S.shake -= dt; S.grid.forEach((g) => { g.ang = damp(g.ang, g.rot, 14, dt); }); if (S.walk >= 0 && !S.done) { S.walk += dt * (S.walk < 0.01 ? 0 : 1.9) + (S.walk < 0.01 && MG.t - S.winT > 1.1 ? 0.02 : 0); if (S.walk > S.path.length + 3.2) { S.done = true; play('chime', 0.6); mgEnd([[T.res[0], S.tries], [T.res[1], S.turns], [T.res[2], Math.round(MG.t - S.t0) + T.sec], [T.res[3], S.hints || 0]], T.done); } } };
+  const card = (c, v, x, y, w, alpha = 1) => { const im = mgImg('pd' + v + '.webp'); c.save(); c.globalAlpha = alpha; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = '#a8916a'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2 + 5, w, w, 12); else c.rect(x - w / 2, y - w / 2 + 5, w, w); c.fill(); c.shadowColor = 'transparent'; /* the card is a slab with an edge under it */ c.fillStyle = '#efe2c6'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2, w, w, 12); else c.rect(x - w / 2, y - w / 2, w, w); c.fill(); c.shadowColor = 'transparent'; c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, x - w / 2, y - w / 2, w, w);
+    c.fillStyle = 'rgba(30,22,14,.62)'; c.fillRect(x - w / 2, y + w / 2 - Math.max(22, w * 0.2), w, Math.max(22, w * 0.2)); c.fillStyle = '#f6e7c8'; let fs = Math.max(10, Math.min(15, w * 0.085)); c.font = `600 ${fs}px Pretendard, sans-serif`; while (fs > 8 && c.measureText(T.cards[v]).width > w * 0.9) { fs -= 0.5; c.font = `600 ${fs}px Pretendard, sans-serif`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(T.cards[v], x, y + w / 2 - Math.max(11, w * 0.1)); c.restore(); };
   S.draw = (c, W, H) => {
-    mgCover(c, 'bg_order.jpg', W, H); c.fillStyle = 'rgba(24,18,14,.38)'; c.fillRect(0, 0, W, H); const L = lay(W, H);
+    mgCover(c, 'bg_order2.jpg', W, H); c.fillStyle = S.phase === 1 ? 'rgba(24,18,14,.34)' : 'rgba(24,18,14,.2)'; c.fillRect(0, 0, W, H); const L = lay(W, H);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(246,231,200,.9)'; c.font = '500 13px Pretendard, sans-serif';
     if (S.phase === 1) {
-      c.fillText(T.verse.replace('\n', ' ').replace(/[“”]/g, ''), W / 2, L.top - 26, W - 30);
+      { const vl = T.verse.replace(/[“”]/g, '').split('\n'); c.font = '500 13px Pretendard, sans-serif'; c.fillStyle = 'rgba(246,231,200,.85)'; vl.forEach((ln, k) => c.fillText(ln.trim(), W / 2, L.top + L.slotW + 44 + k * 19, W - 30)); } // the verse sits under the row, clear of the messages at the top
       const sh = S.shake > 0 ? Math.sin(S.shake * 60) * 6 : 0;
       for (let i = 0; i < 4; i++) { const sx = L.x0 + i * (L.slotW + L.gap) + (S.slots[i] != null && S.slots[i] !== i ? sh : 0); c.fillStyle = 'rgba(246,231,200,.12)'; c.beginPath(); if (c.roundRect) c.roundRect(sx, L.top, L.slotW, L.slotW, 12); else c.rect(sx, L.top, L.slotW, L.slotW); c.fill();
         if (S.slots[i] != null) card(c, S.slots[i], sx + L.slotW / 2, L.top + L.slotW / 2, L.slotW); else { c.fillStyle = 'rgba(246,231,200,.5)'; c.font = '700 22px Pretendard, sans-serif'; c.fillText(String(i + 1), sx + L.slotW / 2, L.top + L.slotW / 2); } }
@@ -276,35 +284,73 @@ function mgOrder() {
       S.deck.forEach((v, j) => { const [x, y] = cardAt(L, j); card(c, v, x, y, L.cardW); });
       return;
     }
-    // phase 2: the road pieces
-    const { gx, gy, ts, gs } = L; c.fillStyle = 'rgba(20,16,12,.35)'; c.beginPath(); if (c.roundRect) c.roundRect(gx - 8, gy - 8, gs + 16, gs + 16, 16); else c.rect(gx - 8, gy - 8, gs + 16, gs + 16); c.fill();
-    const lab = (t, x, y) => { c.font = '700 14px Pretendard, sans-serif'; c.fillStyle = '#f6e7c8'; c.fillText(t, x, y); };
-    lab('⛺ ' + T.camp, gx + ts / 2, gy + gs + 26); lab('🏰 ' + T.city, gx + gs - ts / 2, gy - 26);
-    for (let k = 0; k < N * N; k++) { const r = Math.floor(k / N), cc = k % N, g = S.grid[k], x = gx + cc * ts + ts / 2, y = gy + r * ts + ts / 2, on = S.lit.has(k);
-      c.save(); c.translate(x, y); c.fillStyle = on ? 'rgba(232,206,150,.92)' : 'rgba(214,190,150,.78)'; c.beginPath(); if (c.roundRect) c.roundRect(-ts / 2 + 3, -ts / 2 + 3, ts - 6, ts - 6, 9); else c.rect(-ts / 2 + 3, -ts / 2 + 3, ts - 6, ts - 6); c.fill();
-      c.rotate(g.ang - g.rot); // ease the turn
-      const b = g.b; c.lineCap = 'round'; c.strokeStyle = on ? '#8a5a22' : '#7a6650'; c.lineWidth = ts * 0.26; c.beginPath(); for (const [dx, dy, bit] of [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]]) if (b & bit) { c.moveTo(0, 0); c.lineTo(dx * ts / 2, dy * ts / 2); } c.stroke();
-      if (on) { c.strokeStyle = 'rgba(255,226,150,.55)'; c.lineWidth = ts * 0.08; c.stroke(); }
+    // phase 2: slabs of stone with a track cut in each; the track that the camp reaches shines, and light runs along it
+    const { gx, gy, ts, gs } = L, now = MG.t, rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = 'rgba(52,38,24,.78)'; rr(gx - 9, gy - 9, gs + 18, gs + 25, 18); c.fill(); c.restore(); // the board the slabs lie on
+    const stub = (x, y0, y1, on) => { c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(60,42,24,.55)'; c.lineWidth = ts * 0.4; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); if (on) { c.shadowColor = 'rgba(255,196,84,.95)'; c.shadowBlur = 16; } c.strokeStyle = on ? '#ffd27a' : '#a58a66'; c.lineWidth = ts * 0.3; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); c.restore(); };
+    stub(gx + ts / 2, gy + gs + 34, gy + gs - 2, true); stub(gx + gs - ts / 2, gy + 2, gy - 34, S.won); // the road comes in from the camp, and leaves for the city once it is joined
+    const lab = (t, x, y) => { c.font = '700 15px Pretendard, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(30,20,10,.75)'; c.strokeText(t, x, y); c.fillStyle = '#f6e7c8'; c.fillText(t, x, y); };
+    lab(T.camp, gx + ts / 2, gy + gs + 52); lab(T.city, gx + gs - ts / 2, gy - 50);
+    for (let k = 0; k < N * N; k++) { const r = Math.floor(k / N), cc = k % N, g = S.grid[k], x = gx + cc * ts + ts / 2, y = gy + r * ts + ts / 2, on = S.lit.has(k), hl = S.hk === k && now < S.hT, pu = Math.max(0, 1 - (now - (S.pulse[k] || -9)) / 0.4), hs = ts / 2 - 3, dim = S.walk >= 0 && !on;
+      c.save(); c.translate(x, y - (on ? 2 : 0)); if (pu > 0) c.scale(1 + pu * 0.07, 1 + pu * 0.07); if (dim) c.globalAlpha = 0.55;
+      c.fillStyle = on ? '#8e6b34' : '#6c573e'; rr(-hs, -hs + 5, hs * 2, hs * 2, 9); c.fill(); // the thickness of the slab, seen under its top
+      const gr = c.createLinearGradient(-hs, -hs, hs, hs); gr.addColorStop(0, on ? '#f3e0b4' : '#dccaa6'); gr.addColorStop(1, on ? '#dcbf88' : '#bca683'); c.fillStyle = gr; rr(-hs, -hs, hs * 2, hs * 2, 9); c.fill();
+      c.save(); rr(-hs, -hs, hs * 2, hs * 2, 9); c.clip(); c.rotate(g.ang - g.rot); // ease the turn
+      const b = g.b, road = () => { c.beginPath(); for (const [dx, dy, bit] of [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]]) if (b & bit) { c.moveTo(0, 0); c.lineTo(dx * ts / 2, dy * ts / 2); } };
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      road(); c.strokeStyle = on ? 'rgba(128,84,18,.6)' : 'rgba(78,58,38,.5)'; c.lineWidth = ts * 0.4; c.stroke(); // the cut edge of the track
+      if (on) { c.shadowColor = 'rgba(255,196,84,.95)'; c.shadowBlur = 14; } road(); c.strokeStyle = on ? '#ffd27a' : '#a68c68'; c.lineWidth = ts * 0.3; c.stroke(); c.shadowBlur = 0;
+      if (on) { road(); c.strokeStyle = 'rgba(255,246,216,.9)'; c.lineWidth = ts * 0.09; c.stroke(); }
+      c.restore();
+      if (hl) { const a = 0.35 + 0.3 * Math.sin(now * 10); c.fillStyle = `rgba(255,236,170,${a})`; rr(-hs, -hs, hs * 2, hs * 2, 9); c.fill(); }
       c.restore(); }
-    if (S.walk >= 0) { // the procession: four small figures walking the road in order
-      for (let j = 0; j < 4; j++) { const f = S.walk - j * 0.55; if (f < 0 || f > S.path.length - 0.01) continue; const i = Math.floor(f), u = f - i, a = S.path[i], b2 = S.path[Math.min(S.path.length - 1, i + 1)], ax = gx + (a % N) * ts + ts / 2, ay = gy + Math.floor(a / N) * ts + ts / 2, bx = gx + (b2 % N) * ts + ts / 2, by = gy + Math.floor(b2 / N) * ts + ts / 2;
-        c.fillStyle = ['#c9a36a', '#f4efe2', '#3b5f9e', '#a88a5e'][j]; c.beginPath(); c.arc(ax + (bx - ax) * u, ay + (by - ay) * u, ts * 0.13, 0, 7); c.fill(); c.strokeStyle = 'rgba(40,28,16,.7)'; c.lineWidth = 2; c.stroke(); } }
+    const cen = (k) => [gx + (k % N) * ts + ts / 2, gy + Math.floor(k / N) * ts + ts / 2 - 2], along = (pts, u) => { const i = Math.max(0, Math.min(pts.length - 2, Math.floor(u))), f = Math.max(0, Math.min(1, u - i)); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; };
+    const way = (S.walk >= 0 ? S.path : trace()).map(cen); way.unshift([gx + ts / 2, gy + gs + 30]); if (S.won) way.push([gx + gs - ts / 2, gy - 30]);
+    if (way.length > 1 && S.walk < 0) { c.save(); c.globalCompositeOperation = 'lighter'; const n = way.length - 1; for (let j = 0; j < n; j++) { const u = (now * 1.7 + j) % n, [px, py] = along(way, u), g2 = c.createRadialGradient(px, py, 0, px, py, ts * 0.2); g2.addColorStop(0, 'rgba(255,250,225,.95)'); g2.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g2; c.beginPath(); c.arc(px, py, ts * 0.2, 0, 7); c.fill(); } c.restore(); } // light running from the camp as far as the road is joined
+    if (S.walk >= 0) { // the procession in its order, each company a round token cut from its card
+      for (let j = 3; j >= 0; j--) { const f = S.walk - j * 0.62 + 1; if (f < 0 || f > way.length - 1) continue; const [px, py] = along(way, f), rad = ts * 0.27, im = mgImg('pd' + j + '.webp');
+        c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = '#f6e7c8'; c.beginPath(); c.arc(px, py, rad + 2.5, 0, 7); c.fill(); c.shadowColor = 'transparent'; c.beginPath(); c.arc(px, py, rad, 0, 7); c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, im.naturalWidth * 0.2, im.naturalHeight * 0.3, im.naturalWidth * 0.6, im.naturalHeight * 0.6, px - rad, py - rad, rad * 2, rad * 2); c.restore(); } }
+    if (S.winT != null) { const e = now - S.winT; // the moment the road is joined: a wash of gold over everything, and the words
+      if (e < 1.1) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(255,214,130,${0.5 * Math.max(0, 1 - e / 1.1)})`; c.fillRect(0, 0, W, H); c.restore(); }
+      if (e < 2.4) { const a = Math.min(1, e / 0.25) * Math.min(1, (2.4 - e) / 0.5), sc = 1 + 0.25 * Math.max(0, 1 - e / 0.3); c.save(); c.globalAlpha = a; c.translate(W / 2, gy + gs / 2); c.scale(sc, sc); c.font = `700 ${Math.min(30, W * 0.075)}px Pretendard, sans-serif`; c.lineWidth = 7; c.strokeStyle = 'rgba(40,26,10,.85)'; c.strokeText(T.joined, 0, 0); c.fillStyle = '#ffe2a0'; c.fillText(T.joined, 0, 0); c.restore(); } }
   };
   return S;
+}
+function mgNote(i, vol = 0.2) { // one plucked note of a rising five-note scale, like a lyre string
+  if (!SND.ctx || !SET.sound) return; const c = SND.ctx, t = c.currentTime, st = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36][Math.max(0, Math.min(15, i))], o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = 261.6 * Math.pow(2, st / 12); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g); g.connect(SND.sfx); o.start(t); o.stop(t + 0.65);
 }
 const MG_GAMES = { stones: mgStones, horn: mgHorn, cord: mgCord, order: mgOrder };
 
 // tap a glowing doorway anywhere on screen and you go straight in: no need to walk up to it
 function hitPortal(sx, sy) {
-  if (G.phase !== 'play' || !G.collapsed || G.stage < 5) return null; let best = null, bd = 80;
+  if (G.phase !== 'play' || !G.collapsed || G.stage < 5) return null; let best = null, bd = 96;
   const test = (s, fn) => { if (!s || !s.visible) return; const d3 = Math.hypot(s.position.x - P.x, s.position.z - P.z); if (d3 > 45) return; V1.copy(s.position).project(camera); if (V1.z > 1) return; const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = fn; } };
   RUN_GLOW.forEach((s, i) => test(s, () => { const p = (WORLD.houseSpots || [])[RUN_DOORS[i]]; if (p) { stat('포탈 탭:race'); runEnter(p); } }));
   MG.glow.forEach((s, i) => test(s, () => { const [k, game] = MG_DOORS[i]; stat('포탈 탭:' + game); mgEnter(game, k); }));
+  if (!best && M.house && M.house.visible) { // or the house itself: tap its walls from anywhere it can be seen
+    HPRC.v.set((sx / innerWidth) * 2 - 1, -(sy / innerHeight) * 2 + 1); HPRC.rc.setFromCamera(HPRC.v, camera); HPRC.rc.far = 60; const hit = HPRC.rc.intersectObject(M.house, false)[0];
+    if (hit && hit.instanceId != null) { const k = hit.instanceId, p = (WORLD.houseSpots || [])[k]; if (RUN_DOORS.includes(k) && p) best = () => { stat('집 탭:race'); runEnter(p); }; else { const d = MG_DOORS.find(([q]) => q === k); if (d) best = () => { stat('집 탭:' + d[1]); mgEnter(d[1], k); }; } } }
+  PLAQ.list.forEach((s, i) => test(s, () => { if (i < RUN_DOORS.length) { const p = (WORLD.houseSpots || [])[RUN_DOORS[i]]; if (p) { stat('문패 탭:race'); runEnter(p); } } else { const [k, game] = MG_DOORS[i - RUN_DOORS.length]; stat('문패 탭:' + game); mgEnter(game, k); } })); // the plaque and its name board over the door open the game as well
   return best;
 }
 
+// the outline of a cut-out picture, traced outward from its middle on a small copy, then pushed back into a solid slab with the picture on both faces
+function plaqueSolid(mesh, im, tex, ew, eh) {
+  const W = 96, H = Math.max(16, Math.round((96 * im.height) / im.width)), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0, W, H);
+  const d = c.getImageData(0, 0, W, H).data, al = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[((y | 0) * W + (x | 0)) * 4 + 3]);
+  let sx = 0, sy = 0, n = 0, cr = 0, cg = 0, cb = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4; if (d[o + 3] > 160) { sx += x; sy += y; n++; cr += d[o]; cg += d[o + 1]; cb += d[o + 2]; } }
+  if (n < 40) return; const cx = sx / n + 0.5, cy = sy / n + 0.5, R = Math.hypot(W, H), pts = [], K = 72;
+  for (let i = 0; i < K; i++) { const a = (i / K) * TAU, ux = Math.cos(a), uy = Math.sin(a); let r = R; while (r > 1 && al(cx + ux * r, cy + uy * r) < 160) r -= 0.5; r = Math.max(1, r - 1.2); pts.push([cx + ux * r, cy + uy * r]); } // from outside in, to the last solid cell on each ray, then a hair inside the soft edge
+  const sm = pts.map((p, i) => { const a = pts[(i + K - 1) % K], b = pts[(i + 1) % K]; return [(a[0] + p[0] * 2 + b[0]) / 4, (a[1] + p[1] * 2 + b[1]) / 4]; });
+  const sh = new THREE.Shape(sm.map(([x, y]) => new THREE.Vector2((x / W - 0.5) * ew, (0.5 - y / H) * eh))), depth = 0.07;
+  const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 2, curveSegments: 1 }); geo.translate(0, 0, -depth / 2);
+  const p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / ew + 0.5, p.getY(i) / eh + 0.5); uv.needsUpdate = true;
+  const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), rim = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(cr / n / 255, cg / n / 255, cb / n / 255, THREE.SRGBColorSpace).multiplyScalar(0.62), roughness: 0.95 });
+  mesh.geometry.dispose(); mesh.geometry = geo; mesh.material = [face, rim];
+}
 // a painted clay plaque over each game's doorway, with the game's name under it, so the houses can be told apart
-const PLAQ = { made: false, list: [] }, PLAQ_SIZE = { race: [1.0, 1.04], stones: [0.64, 1.15], horn: [0.42, 1.3], cord: [1.38, 0.96], order: [1.14, 1.03] };
+const HPRC = { rc: new THREE.Raycaster(), v: new THREE.Vector2() }, PLAQ = { made: false, list: [] }, PLAQ_SIZE = { race: [1.0, 1.04], stones: [0.64, 1.15], horn: [0.42, 1.3], cord: [1.38, 0.96], order: [1.14, 1.03] };
 function housePlaques() {
   const show = !!G.collapsed && G.phase !== 'title'; if (!PLAQ.made) { if (!show || !WORLD.houseSpots) return; PLAQ.made = true;
     const names = { race: RS.title, stones: MS().stones.title, horn: MS().horn.title, cord: MS().cord.title, order: MS().order.title };
@@ -313,8 +359,12 @@ function housePlaques() {
       const t = texLoader.load(`/assets/mg/em_${game}.webp?v=2`); t.colorSpace = THREE.SRGBColorSpace;
       const [ew, eh] = PLAQ_SIZE[game] || [1, 1]; // each plaque its own shape: a round gold medallion, an arched stele, a tall ivory pennant, a wide clay lintel, a faience triangle
       const em = new THREE.Mesh(new THREE.PlaneGeometry(ew, eh), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.9, side: THREE.DoubleSide })); em.position.y = 0.04 + eh / 2; g.add(em);
-      const lt = canvasTex(512, 112, (c, w, h) => { c.font = '700 54px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(20,16,12,.55)'; c.beginPath(); if (c.roundRect) c.roundRect(16, 10, w - 32, h - 20, 46); else c.rect(16, 10, w - 32, h - 20); c.fill(); c.fillStyle = '#f6e7c8'; c.fillText(names[game], w / 2, h / 2 + 2); });
-      const lb = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.37), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, side: THREE.DoubleSide })); lb.position.y = -0.18; g.add(lb);
+      { const im = new Image(); im.onload = () => { try { plaqueSolid(em, im, t, ew, eh); } catch (e) { /* the flat one stays */ } }; im.src = `/assets/mg/em_${game}.webp?v=2`; } // a slab of fired clay or stone, not a sheet of paper: its outline is traced from the picture and given depth
+      const lt = canvasTex(512, 112, (c, w, h) => { c.font = '700 54px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f6e7c8'; c.fillText(names[game], w / 2, h / 2 + 2); });
+      { const bw = 1.62, bh = 0.34, r = 0.15, sh = new THREE.Shape(); sh.moveTo(-bw / 2 + r, -bh / 2); sh.lineTo(bw / 2 - r, -bh / 2); sh.absarc(bw / 2 - r, -bh / 2 + r, r, -Math.PI / 2, 0, false); sh.lineTo(bw / 2, bh / 2 - r); sh.absarc(bw / 2 - r, bh / 2 - r, r, 0, Math.PI / 2, false); sh.lineTo(-bw / 2 + r, bh / 2); sh.absarc(-bw / 2 + r, bh / 2 - r, r, Math.PI / 2, Math.PI, false); sh.lineTo(-bw / 2, -bh / 2 + r); sh.absarc(-bw / 2 + r, -bh / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+        const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 6 }); bg.translate(0, 0, -0.025);
+        const board = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x3a2c1f, roughness: 0.85 })); board.position.y = -0.18; g.add(board); // a dark wooden name board with rounded ends
+        for (const sd of [1, -1]) { const lb = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.37), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false })); lb.position.set(0, -0.18, sd * 0.04); if (sd < 0) lb.rotation.y = Math.PI; g.add(lb); } }
       g.position.set(x, gy + Math.max(2.75, 0.6 * d.H), z); g.rotation.y = p[2]; g.visible = false; scene.add(g); PLAQ.list.push(g); } }
   for (const g of PLAQ.list) g.visible = show;
 }
