@@ -98,11 +98,13 @@ const counts = (v: unknown) => {
   if (v && typeof v === "object") for (const [k, n] of Object.entries(v as Record<string, unknown>).slice(0, 80)) { const c = Number(n); if (Number.isFinite(c) && c > 0) o[k.replace(/[\u0000-\u001f]/g, " ").slice(0, 40)] = Math.min(100000, Math.round(c)); }
   return JSON.stringify(o);
 };
+const raceOf = (v: unknown) => { if (!v || typeof v !== "object") return null; const o: Record<string, number> = {}; for (const k of ["plays", "done", "best", "fruit", "burdens", "falls", "sec", "helpers"]) { const n = Math.round(Number((v as Record<string, unknown>)[k])); if (Number.isFinite(n)) o[k] = Math.max(0, Math.min(100000, n)); } return JSON.stringify(o); };
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
 const kst = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().replace("T", " ").slice(0, 16);
 
 async function stats(request: Request, env: Env, url: URL): Promise<Response> {
   await env.DB.prepare(STATS_SQL).run();
+  try { await env.DB.prepare("ALTER TABLE stats ADD COLUMN race TEXT").run(); } catch { /* already there */ }
   if (request.method === "POST" && url.pathname === "/api/stats") {
     let b: Record<string, unknown>;
     try { b = JSON.parse(await request.text()); } catch { return new Response("bad json", { status: 400 }); }
@@ -110,9 +112,9 @@ async function stats(request: Request, env: Env, url: URL): Promise<Response> {
     const now = new Date().toISOString(), ip = await ipHash(request.headers.get("cf-connecting-ip") || "?");
     const country = word((request as unknown as { cf?: { country?: string } }).cf?.country, 4);
     const int = (v: unknown, max: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; };
-    await env.DB.prepare(`INSERT INTO stats (sid, first_at, last_at, ip, country, lang, device, stage, day, fear, ended, easy, sec, clicks, acts, note, comment) VALUES (?1,?2,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)
-      ON CONFLICT(sid) DO UPDATE SET last_at=?2, ip=?3, country=?4, lang=?5, device=?6, stage=MAX(stage,?7), day=MAX(day,?8), fear=COALESCE(NULLIF(?9,''),fear), ended=MAX(ended,?10), easy=?11, sec=MAX(sec,?12), clicks=?13, acts=?14, note=COALESCE(NULLIF(?15,''),note), comment=COALESCE(NULLIF(?16,''),comment)`)
-      .bind(sid, now, ip, country, word(b.lang, 8), word(b.device, 12), int(b.stage, 9), int(b.day, 9), word(b.fear, 24) || "", int(b.ended, 1), int(b.easy, 1), int(b.sec, 86400), counts(b.clicks), counts(b.acts), word(b.note, 120) || "", word(b.comment, 300) || "")
+    await env.DB.prepare(`INSERT INTO stats (sid, first_at, last_at, ip, country, lang, device, stage, day, fear, ended, easy, sec, clicks, acts, note, comment, race) VALUES (?1,?2,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)
+      ON CONFLICT(sid) DO UPDATE SET last_at=?2, ip=?3, country=?4, lang=?5, device=?6, stage=MAX(stage,?7), day=MAX(day,?8), fear=COALESCE(NULLIF(?9,''),fear), ended=MAX(ended,?10), easy=?11, sec=MAX(sec,?12), clicks=?13, acts=?14, note=COALESCE(NULLIF(?15,''),note), comment=COALESCE(NULLIF(?16,''),comment), race=COALESCE(?17,race)`)
+      .bind(sid, now, ip, country, word(b.lang, 8), word(b.device, 12), int(b.stage, 9), int(b.day, 9), word(b.fear, 24) || "", int(b.ended, 1), int(b.easy, 1), int(b.sec, 86400), counts(b.clicks), counts(b.acts), word(b.note, 120) || "", word(b.comment, 300) || "", raceOf(b.race))
       .run();
     return new Response(null, { status: 204 });
   }
@@ -123,9 +125,9 @@ async function stats(request: Request, env: Env, url: URL): Promise<Response> {
   const rows = results as Record<string, any>[];
   const J = (t: string) => { try { return JSON.parse(t || "{}") as Record<string, number>; } catch { return {}; } };
   if (url.pathname === "/api/stats.csv") {
-    const head = ["방문 시작(KST)", "마지막(KST)", "IP(해시)", "국가", "언어", "기기", "도달 장면", "도달 날(일차)", "선택한 여리고", "엔딩", "쉬운 모드", "체험(분)", "누른 버튼", "상호작용", "작성한 글", "설문 소감"];
+    const head = ["방문 시작(KST)", "마지막(KST)", "IP(해시)", "국가", "언어", "기기", "도달 장면", "도달 날(일차)", "선택한 여리고", "엔딩", "쉬운 모드", "체험(분)", "누른 버튼", "상호작용", "작성한 글", "설문 소감", "미니게임(시작/완주/최고 열매/넘어짐)"];
     const body = [head.join(","), ...rows.map((r) => [kst(r.first_at), kst(r.last_at), r.ip, r.country, r.lang, r.device, STAGE_NAME[r.stage] || r.stage, r.day, r.fear, r.ended ? "예" : "", r.easy ? "예" : "", Math.round(r.sec / 6) / 10,
-      Object.entries(J(r.clicks)).map(([k, n]) => `${k}×${n}`).join(" "), Object.entries(J(r.acts)).map(([k, n]) => `${k}×${n}`).join(" "), r.note, r.comment].map(csvCell).join(","))].join("\r\n");
+      Object.entries(J(r.clicks)).map(([k, n]) => `${k}×${n}`).join(" "), Object.entries(J(r.acts)).map(([k, n]) => `${k}×${n}`).join(" "), r.note, r.comment, (() => { const g = J(r.race); return g.plays ? `${g.plays}/${g.done || 0}/${g.best || 0}/${g.falls || 0}` : ""; })()].map(csvCell).join(","))].join("\r\n");
     return new Response("﻿" + body, { headers: { "content-type": "text/csv; charset=utf-8", "cache-control": "no-store" } });
   }
   // the dashboard
@@ -143,6 +145,8 @@ async function stats(request: Request, env: Env, url: URL): Promise<Response> {
   const funnel: [string, number][] = STAGE_NAME.slice(1).map((nm, i) => [nm, rows.filter((r) => r.stage >= i + 1).length]);
   const days: [string, number][] = [1, 2, 3, 4, 5, 6, 7].map((d) => [`${d}일째`, rows.filter((r) => r.day >= d - 1 && r.stage >= 3).length]);
   const texts = rows.filter((r) => r.note || r.comment).reverse().slice(0, 80);
+  const races = rows.map((r) => J(r.race)).filter((g) => g.plays), rsum = (k: string) => races.reduce((a, g) => a + (g[k] || 0), 0), rdone = rsum("done");
+  const raceBox = races.length ? `<div class="k" style="margin-bottom:0"><div><b>${races.length}</b><span>미니게임 한 방문</span></div><div><b>${rsum("plays")}</b><span>시작 횟수</span></div><div><b>${rdone}</b><span>완주 횟수</span></div><div><b>${rdone ? (rsum("fruit") / rdone).toFixed(1) : 0}</b><span>완주당 평균 열매</span></div><div><b>${Math.max(0, ...races.map((g) => g.best || 0))}</b><span>최고 열매</span></div><div><b>${rdone ? (rsum("falls") / rdone).toFixed(1) : 0}</b><span>완주당 넘어짐</span></div><div><b>${rdone ? Math.round(rsum("sec") / rdone) : 0}초</b><span>평균 완주 시간</span></div></div>` : `<p class="none">아직 없음</p>`;
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>그럼에도, 사랑하시기에 — 방문 기록</title>
 <style>body{margin:0;background:#f6f1e7;color:#2d2620;font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}main{max-width:980px;margin:0 auto;padding:36px 22px 80px}
 h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}.sub{color:#8a7d6c;margin:0 0 26px}.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
@@ -157,6 +161,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 <div class="g"><section><h2>어디까지 갔나 (장면)</h2>${list(funnel)}</section><section><h2>행진 며칠째까지</h2>${list(days)}</section>
 <section><h2>누른 메뉴·버튼</h2>${list(sum("clicks").slice(0, 30))}</section><section><h2>상호작용</h2>${list(sum("acts").slice(0, 30))}</section>
 <section><h2>선택한 여리고</h2>${list(tally((r) => r.fear))}</section><section><h2>언어 · 기기 · 국가</h2>${list(tally((r) => r.lang))}${list(tally((r) => r.device))}${list(tally((r) => r.country))}</section></div>
+<section><h2>미니게임 믿음의 경주</h2>${raceBox}</section>
 <section><h2>작성한 글 · 설문 소감</h2>${texts.map((r) => `${r.note ? `<div class="t"><q>${esc(r.note)}</q><small>돌무더기 글 · ${esc(kst(r.last_at))}</small></div>` : ""}${r.comment ? `<div class="t"><q>${esc(r.comment)}</q><small>설문 소감 · ${esc(kst(r.last_at))}</small></div>` : ""}`).join("") || `<p class="none">아직 없음</p>`}</section>
 <section><h2>IP별 (해시, 원래 IP는 저장하지 않음)</h2><table><tr><th>IP</th><th>국가</th><th>방문</th><th>가장 멀리</th><th>마지막(KST)</th></tr>${Object.entries(perIp).sort((a, b) => (a[1].last < b[1].last ? 1 : -1)).slice(0, 200).map(([ip, p]) => `<tr><td>${esc(ip)}</td><td>${esc(p.c)}</td><td>${p.s}</td><td>${esc(STAGE_NAME[p.st] || p.st)}</td><td>${esc(kst(p.last))}</td></tr>`).join("")}</table></section>
 <h2 id="updates" style="font-size:19px;margin-top:30px">업데이트 내역</h2>${[...DAYS].reverse().map(([d, t, items]) => `<section><h3 style="margin-top:0">${esc(d)} <small>${esc(t)}</small></h3><ul class="ul">${items.map(([k, v]) => `<li><b>${esc(k)}</b> · ${esc(v)}</li>`).join("")}</ul></section>`).join("")}<h2 id="log" style="font-size:19px;margin-top:30px">요청·응답 로그</h2><section><table><tr><th>날짜</th><th>요청</th><th>응답</th><th>상태</th></tr>${[...LOG].reverse().map(([d, q, a, st]) => `<tr><td class="st" style="color:#2d2620">${esc(d)}</td><td>${esc(q)}</td><td>${esc(a)}</td><td class="st">${esc(st)}</td></tr>`).join("")}</table></section></main></body></html>`;

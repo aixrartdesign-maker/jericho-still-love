@@ -111,7 +111,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; { const now = performance.now(), dbl = now - (TAP.lastUp || 0) < 320 && Math.hypot(e.clientX - (TAP.lx || 0), e.clientY - (TAP.ly || 0)) < 60; TAP.lastUp = dbl ? 0 : now; TAP.lx = e.clientX; TAP.ly = e.clientY; if (dbl && G.phase === 'play') { jump(); return; } } const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitHouseItem(e.clientX, e.clientY)) lookItem(hitHouseItem(e.clientX, e.clientY)); else if (hitPalm(e.clientX, e.clientY)) eatDate(hitPalm(e.clientX, e.clientY)); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -186,7 +186,7 @@ function rideStart(a) {
 function rideUpdate(dt) {
   if (!RIDE.on) { RIDE.k = 0; RIDE.lift = 0; return; }
   const a = RIDE.a, ax = a.px ?? a.x, az = a.pz ?? a.z, ry = a.ryNow ?? a.ry, T = (RIDE.t += dt), up = 0.9, stay = 5.2, down = 0.9;
-  const back = groundY(ax, az) + 1.04 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.1);
+  const back = groundY(ax, az) + 1.36 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.07); // the top of the pack saddle, not the donkey's spine: the rider sits on the load, legs down outside the saddlebags
   const lx = Math.cos(ry), lz = -Math.sin(ry), sx = ax + lx * 1.05, sz = az + lz * 1.05; let e;
   if (T < up) { e = smooth(T / up); P.x = lerp(RIDE.x0, ax, e); P.z = lerp(RIDE.z0, az, e); RIDE.k = e; RIDE.lift = L * Math.min(1, e * 1.3); P.heading = lerpAngle(P.heading, ry, e); }
   else if (T < up + stay) { P.x = ax; P.z = az; P.heading = ry; RIDE.k = 1; RIDE.lift = L + Math.sin((T - up) * 5.2) * 0.012; }
@@ -279,3 +279,5 @@ function updateAction(dt) {
 }
 function showHint(text) { $('#hintText').textContent = text; $('#hint').classList.remove('off'); }
 function hideHint() { $('#hint').classList.add('off'); }
+// what the phone shows while the sound plays (the Dynamic Island, the lock screen): the red seal, not the browser's guess
+if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') { try { navigator.mediaSession.metadata = new MediaMetadata({ title: document.title, artist: LANG === 'ko' ? '여호수아 6장' : 'Joshua 6', artwork: [192, 512].map((n) => ({ src: `/icons/icon-${n}.png?v=seal`, sizes: `${n}x${n}`, type: 'image/png' })) }); } catch (e) { /* not on this browser */ } }

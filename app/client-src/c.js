@@ -400,7 +400,7 @@ function layoutScenery() {
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
   const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.25 * s, 0.9]; });
   for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.25 * s, 0.9]); }
-  put(M.palm, palms); palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
+  put(M.palm, palms); WORLD.palms = palms; palms.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.7 }));
   const ac = spots(CFG.n.acacia[0], 56, 114, 4, awayFromCamp).map(([x, z]) => [x, z, R() * TAU, 0.8 + R() * 0.5, -0.1]);
   put(M.acacia, ac); ac.forEach((p) => COL.push({ x: p[0], z: p[1], r: 0.8 }));
   const big = spots(24, 51, 116, 1.4).map(([x, z]) => { const ry = R() * TAU, s = 0.6 + R() * 1.1; return [x, z, ry, s, -0.2 * s, 1.0 * s]; });
@@ -417,7 +417,7 @@ function layoutScenery() {
   });
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
-  WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
+  WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1), ry: jars[0][2] };
   const houses = [[32, 14], [112, 15.5], [205, 21], [292, 20], [70, 21], [248, 15], [148, 22], [330, 23], [20, 25.5], [226, 26]].map(([deg, r]) => { const a = (deg * Math.PI) / 180; const hx = CFG.cx + Math.sin(a) * r, hz = CFG.cz + Math.cos(a) * r; R(); return [hx, hz, Math.atan2(CFG.cx - hx, CFG.cz - hz) + (R() - 0.5) * 0.5, 0.9 + R() * 0.3, -0.1]; });
   put(M.house, houses); WORLD.houseSpots = houses; if (M.house) M.house.visible = false; buildHouseExtras(houses);
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
@@ -697,10 +697,10 @@ function aimBone(b, child, dir, k) { // turn a bone so it points along dir (worl
 function seatPose(k) { // astride a donkey: thighs forward and apart, shins hanging, hands low on the neck
   const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
   for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
-    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.62).addScaledVector(l, sg * 0.46).addScaledVector(d, 0.52), k);
-    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.2).addScaledVector(f, -0.1), k);
-    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.45).addScaledVector(d, 0.85).addScaledVector(l, sg * 0.18), k * 0.85);
-    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.9).addScaledVector(d, 0.35).addScaledVector(l, -sg * 0.12), k * 0.85);
+    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.42).addScaledVector(l, sg * 0.86).addScaledVector(d, 0.34), k); // knees wide, over the saddlebags
+    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.24).addScaledVector(f, 0.02), k);
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.22).addScaledVector(d, 1).addScaledVector(l, sg * 0.14), k); // arms hang easy, hands resting on the thighs
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.78).addScaledVector(d, 0.62).addScaledVector(l, sg * 0.05), k);
   }
 }
 let horn = null;
@@ -862,6 +862,17 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['soldier', -25.2, -1.1, [-15.6, 52.2], -3.0, 19.4, [-10.6, 1.6], false],
   ['soldier', -25.7, 1.1, [17.4, 51.6], 3.2, 20, [-9.0, 5.6], false],
 ];
+function procExtra() { // the rest of the host, about three times the first company: more ranks of armed men ahead, the seven priests with their horns complete, and the people and the rear guard behind (Joshua 6:4–9)
+  let q = 7; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }, rows = [];
+  for (let i = 0; i < 7; i++) for (const l of [-1.2, 0, 1.2]) rows.push(['soldier', 26.6 + i * 1.25 + rnd() * 0.3, l + (rnd() - 0.5) * 0.25, i === 0]);
+  for (const [s, l, lo] of [[16.9, 0.85, true], [16.9, -0.85, false], [18.1, 0.05, true], [12.5, -0.3, false]]) rows.push(['horn', s, l, lo]); // seven priests, seven horns (6:4)
+  for (let i = 0; i < 14; i++) rows.push([i % 2 ? 'elder' : 'woman', -11.4 - i * 1.15 - rnd() * 0.4, [-1.35, 0.15, 1.45][i % 3] + (rnd() - 0.5) * 0.3, i % 4 === 0]);
+  for (let i = 0; i < 6; i++) rows.push(['soldier', -27.4 - Math.floor(i / 2) * 1.3, (i % 2 ? 1.1 : -1.1) + (rnd() - 0.5) * 0.2, i < 2]);
+  const spots = []; for (const r of [56.6, 58.4, 60.2, 62, 63.8]) for (let x = -25; x <= 25; x += 1.55) if (Math.abs(x) > 2.8) spots.push([x + (rnd() - 0.5) * 0.5, r + (rnd() - 0.5) * 0.5]);
+  spots.sort((a, b) => a[1] - b[1] + (Math.abs(a[0]) - Math.abs(b[0])) * 0.05);
+  return rows.map(([role, s, l, lo], i) => { const g = spots[i * 2 + (i % 2)], a = (i * 2.399) % TAU, rr = 9.5 + (i % 5) * 1.3 + rnd(); let ang = a; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.4) ang += 0.8; // in the city they gather round the stones, leaving the road to the cairn clear
+    return [role, s, l, g, clamp(g[0] * 0.14 + (rnd() - 0.5) * 1.4, -3.2, 3.2), 5 + i * 0.72, [Math.sin(ang) * rr, Math.cos(ang) * rr], lo, true]; });
+}
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
   const out = new THREE.BufferGeometry(), pos = [], nor = [], col = [], c = new THREE.Color();
@@ -949,8 +960,8 @@ function buildProcession(sol, lev, kin = {}) {
     while (ark.children.length) ark.remove(ark.children[0]); ark.add(root);
   });
   const cs = 0.61; let nSol = 0, nHorn = 0;
-  for (const [role, s, l, gate, lane, wait, spot, lo] of PROC_PLAN) {
-    const w = { role, s, l, gate, lane, wait, spot, lo, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
+  for (const [role, s, l, gate, lane, wait, spot, lo, extra] of PROC_PLAN.concat(procExtra())) {
+    const w = { role, s, l, gate, lane, wait, spot, lo, extra: !!extra, x: 0, y: 0, z: 0, heading: 0, leg: 0, moving: false, pace: 1, on: false, talk: 0, ease: role === 'ark' ? 9 : 7, turn: role === 'ark' ? 5 : 8 };
     if (role === 'ark') {
       w.mesh = ark; PROC.ark = w;
       w.bearers = [[cs, 1.15], [-cs, 1.15], [cs, -1.15], [-cs, -1.15]].map(([ox, oz]) => { const b = procBody(L, bearClips, (ox < 0) === (ph.side === 'Right')); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); b.role = 'priest'; b.ox = ox; b.oz = oz; PROC.people.push(b); return b; });
@@ -976,7 +987,11 @@ function procSlot(w, o) { // where this walker belongs right now; returns the wa
   const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, ga = w.gate[0] / w.gate[1]; o.through = false;
   if (G.collapsed && w.leg === 0 && G.now - (G.tCol === undefined ? -1e9 : G.tCol) > 9.5 + w.wait) w.leg = 1;
   if (w.leg > 0) { // in over the fallen wall: along the outside of the rubble to the road, down it through the gap, up the street, then to its place by the stones
-    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; }
+    if (w.leg === 5 && !w.placed) { w.placed = true; let [x, z] = w.spot; if (Math.abs(x) < 3.4 && z > 3) x = (x < 0 ? -1 : 1) * (3.6 + Math.abs(x) * 0.4); for (let i = 0; i < 14 && inHouse(cx + x, cz + z); i++) { x *= 0.92; z *= 0.92; } w.spot = [x, z]; } // nobody stops on the street itself, so the ones behind can come up it
+    if (w.leg === 1) { // round the outside of the fallen stones on the path ring, not across them, until level with the road
+      const R1 = CFG.beaconR + 0.6, aT = Math.atan2(w.lane, CFG.beaconR + 0.3), aW = Math.atan2(w.x - cx, w.z - cz), da = Math.atan2(Math.sin(aT - aW), Math.cos(aT - aW));
+      if (Math.abs(da) > 0.07) { const a = aW + clamp(da, -0.09, 0.09); o.x = cx + Math.sin(a) * R1; o.z = cz + Math.cos(a) * R1; o.through = true; return Math.atan2(cx - w.x, cz - w.z); }
+    }
     const p = [[w.lane, CFG.beaconR + 0.3], [w.lane, CFG.keepOut + 0.3], [w.lane, CFG.wallR - 3.4], [w.lane, 6.5], w.spot][w.leg - 1]; o.x = cx + p[0]; o.z = cz + p[1];
     if (w.leg < 5) { o.through = true; if (Math.hypot(o.x - w.x, o.z - w.z) < 0.9) w.leg++; }
     return Math.atan2(cx - w.x, cz - w.z);
@@ -1003,17 +1018,25 @@ function hideProcession() {
   PROC.on = false; PROC.want = null;
   for (const w of PROC.walkers) { w.on = false; if (w.role === 'ark') { w.mesh.visible = false; for (const b of w.bearers) { b.on = false; b.holder.visible = false; } } else { w.holder.visible = false; if (w.spear) { w.spear.visible = false; w.shield.visible = false; } if (w.horn) w.horn.visible = false; } }
 }
+const PROC_FR = new THREE.Frustum(), PROC_M4 = new THREE.Matrix4(), V4 = new THREE.Vector3();
 function procAnim(m, want, dt, pace) {
   for (const k in m.act) { const to = k === want ? 1 : 0; let v = damp(m.wt[k] || 0, to, 7, dt); if (!to && v < 0.004) v = 0; m.wt[k] = v; m.act[k].setEffectiveWeight(v); }
   const ts = m.stride * clamp(pace || 1, 0.8, 2); if (m.act.Walk) m.act.Walk.timeScale = ts; if (m.act.HornWalk) m.act.HornWalk.timeScale = ts;
-  m.mixer.update(dt);
+  m.acc = (m.acc || 0) + dt; m.fc = (m.fc || 0) + 1; // far or out of sight, the pose is worked out less often
+  const hp = m.holder.position, d2 = (hp.x - camera.position.x) ** 2 + (hp.z - camera.position.z) ** 2, seen = PROC_FR.containsPoint(V4.set(hp.x, hp.y + 0.9, hp.z)) || d2 < 9, every = !seen ? 4 : d2 > 900 ? 3 : d2 > 324 ? 2 : 1;
+  if (m.fc % every) return; m.mixer.update(m.acc); m.acc = 0;
 }
 function hornCall(c) { // tap a priest and he answers with his horn
   c.blow = G.now + 3.4; buzz(8); if (!SND.ctx || !SET.sound) return; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
   const h = play('shofar', 0.5 / (1 + Math.hypot(c.x - P.x, c.z - P.z) / 16)); if (h) h.s.playbackRate.value = 1.1 + Math.random() * 0.14;
 }
+function arkOut(o, a) { // the ark with its four bearers fills a box about 1.9 m by 3.3 m: push a walker or companion out to its nearest side
+  const fx = Math.sin(a.heading), fz = Math.cos(a.heading), dx = o.x - a.x, dz = o.z - a.z, lf = dx * fx + dz * fz, ls = dx * fz - dz * fx, HF = 1.95, HS = 1.25;
+  if (Math.abs(lf) >= HF || Math.abs(ls) >= HS) return; if (HF - Math.abs(lf) < HS - Math.abs(ls)) { const t = Math.sign(lf || 1) * HF - lf; o.x += fx * t; o.z += fz * t; } else { const t = Math.sign(ls || 1) * HS - ls; o.x += fz * t; o.z -= fx * t; }
+}
 function updateProcession(dt) {
   if (!PROC.ready || !PROC.on) return;
+  PROC_FR.setFromProjectionMatrix(PROC_M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   let da = Math.atan2(P.x - CFG.cx, P.z - CFG.cz) - PROC.pa; da = Math.atan2(Math.sin(da), Math.cos(da)); PROC.pa += da; if (G.stage === 3) { // the host walks at its own steady pace and stops short of the next light, so you can walk up among them and see their faces
     const R0 = CFG.beaconR, cap = ((G.day + 1) * TAU) / 7 - 22 / R0, lead = PROC.th - PROC.pa;
     if (P.moving && lead > -8 / R0 && lead < 6 / R0) PROC.th += (CFG.speed * 0.72 * dt) / R0; // they move on only while you walk behind or among them
@@ -1021,27 +1044,45 @@ function updateProcession(dt) {
   }
   const march = G.stage === 3 && !G.collapsed, vmax = CFG.speed * (march && AX.run && P.moving ? CFG.run * 1.08 : 1.25), now = G.now;
   if (march && P.moving && !subsOff && G.phase === 'play' && now > PROC.call) { PROC.call = now + 18 + Math.random() * 10; const h = play('shofar', 0.07); if (h) h.s.playbackRate.value = 1.12 + Math.random() * 0.1; } // the horns, faintly, now and then (Joshua 6:13)
+  const ark = PROC.ark;
   for (const w of PROC.walkers) {
     if (!w.on) continue;
     const rest = procSlot(w, WP), dx = WP.x - w.x, dz = WP.z - w.z, dist = Math.hypot(dx, dz), go = w.moving ? dist > 0.18 : dist > 0.5;
-    if (go) { const sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4); let ux = dx / dist, uz = dz / dist;
-      { const R = w.role === 'ark' ? 1.9 : 0.95, hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // the pilgrim stands in the way: step to one side and walk on past
-        if (along > 0 && along < 3.2 + R && Math.abs(side) < R + 0.35) { const k2 = (1 - Math.abs(side) / (R + 0.35)) * 1.4, sg = side >= 0 ? 1 : -1, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } }
-      const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = sp / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
+    const x0 = w.x, z0 = w.z;
+    if (go) { let sp = WP.through ? vmax : Math.min(vmax, dist * 2.2 + 0.4), ux = dx / dist, uz = dz / dist;
+      if (w.dodge && w.dodgeT > now) { ux += -uz * w.dodge * 0.9; uz += (dx / dist) * w.dodge * 0.9; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } // blocked a while: try a step to the side of the line
+      const steer = (ox0, oz0, R, look, k) => { const hx = ox0 - w.x, hz = oz0 - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // someone stands in the way: step to one side and walk on past, keeping to the side chosen (no dithering left and right)
+        if (along > 0 && along < look + R && Math.abs(side) < R + 0.35) { if (!w.sd) w.sd = {}; const m = w.sd[k]; const sg = m && m.t > now ? m.s : side >= 0 ? 1 : -1; w.sd[k] = { s: sg, t: now + 1.4 }; const k2 = Math.max(0.35, 1 - (sg * side) / (R + 0.35)) * 1.4, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } };
+      steer(P.x, P.z, w.role === 'ark' ? 1.9 : 0.95, 3.2, 'p');
+      if (BIGCOL.n === COL.length) for (let i = 0; i < BIGCOL.list.length; i++) { const c = BIGCOL.list[i]; if (Math.abs(c.x - w.x) < c.r + 3 && Math.abs(c.z - w.z) < c.r + 3) steer(c.x, c.z, c.r + (w.role === 'ark' ? 1.2 : 0.32) - 0.2, 1.6, i); } // a boulder or a palm in the line: go round it rather than lean on it
+      if (w.role !== 'ark' && ark && ark.on && ark !== w) steer(ark.x, ark.z, 1.75, 2.4, 'a'); // and round the ark and its bearers, never through them
+      if (w.role !== 'ark') { let slow = 1; for (const o of PROC.people) { if (o === w || !o.on) continue; const hx = o.x - w.x, hz = o.z - w.z, along = hx * ux + hz * uz; if (along <= 0 || along > 1.3) continue; const side = Math.abs(hx * uz - hz * ux); if (side < 0.5) slow = Math.min(slow, clamp((along - 0.62) / 0.6, 0, 1)); }
+        { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
+        if (ark && ark.on && ark !== w) { const hx = ark.x - w.x, hz = ark.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 2.6 && Math.abs(hx * uz - hz * ux) < 1.1) slow = Math.min(slow, clamp((along - 2.05) / 0.5, 0, 1)); }
+        sp *= slow; } // wait behind the one in front rather than push into him
+      const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = Math.max(sp, 0.5) / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
+    if (w.role !== 'ark' && ark && ark.on) arkOut(w, ark);
+    { const v = dt > 0 ? Math.hypot(w.x - x0, w.z - z0) / dt : 0; w.spd = damp(w.spd || 0, v, 8, dt); // a walker that is held up stands still instead of treading on the spot
+      if (go && WP.through && w.spd < 0.15) w.stuck = (w.stuck || 0) + dt; else w.stuck = Math.max(0, (w.stuck || 0) - dt * 2);
+      if (w.stuck > 2.2 && !(w.dodgeT > now)) { w.dodge = Math.random() < 0.5 ? -1 : 1; w.dodgeT = now + 1.6; w.stuck = 1.2; }
+      w.held = go && WP.through && w.spd < 0.2 ? (w.held || 0) + dt : Math.max(0, (w.held || 0) - dt * 0.5); // held up for long near a turning point: take the turn from where it stands
+      if (w.leg > 0 && w.leg < 5 && ((w.held > 3 && dist < 3) || w.held > 12)) { w.leg++; w.held = 0; w.stuck = 0; } }
+    const walk = go && w.spd > 0.22;
     w.moving = go; w.y = damp(w.y, groundY(w.x, w.z), 14, dt);
     const fx = Math.sin(w.heading), fz = Math.cos(w.heading);
     if (w.role === 'ark') { // the bearers keep their places at the poles
       w.mesh.position.set(w.x, w.y + 1.36 + (go ? Math.abs(Math.sin(now * 5.2)) * 0.012 : 0), w.z); w.mesh.rotation.y = w.heading;
-      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, go ? 'Walk' : 'Idle', dt, w.pace); }
+      for (const b of w.bearers) { b.x = w.x + b.ox * fz + b.oz * fx; b.z = w.z - b.ox * fx + b.oz * fz; b.y = damp(b.y, groundY(b.x, b.z), 14, dt); b.heading = w.heading; b.holder.position.set(b.x, b.y, b.z); b.holder.rotation.y = w.heading; procAnim(b, walk ? 'Walk' : 'Idle', dt, w.pace); }
       continue;
     }
-    w.holder.position.set(w.x, w.y, w.z); w.holder.rotation.y = w.heading;
-    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace); continue; }
+    w.rx = w.rx === undefined ? w.x : damp(w.rx, w.x, 16, dt); w.rz = w.rz === undefined ? w.z : damp(w.rz, w.z, 16, dt); if (Math.hypot(w.rx - w.x, w.rz - w.z) > 1) { w.rx = w.x; w.rz = w.z; } // drawn a touch behind the solver, so a nudge never shows as a twitch
+    w.holder.position.set(w.rx, w.y, w.rz); w.holder.rotation.y = w.heading;
+    if (w.kind === 'people') { procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : walk ? 'Walk' : 'Idle', dt, w.pace); continue; }
     if (w.role === 'soldier') {
-      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : go ? 'Walk' : 'Idle', dt, w.pace);
+      procAnim(w, G.cheer && w.act.Cheer && w.leg === 0 ? 'Cheer' : walk ? 'Walk' : 'Idle', dt, w.pace);
       const hp = w.hand.getWorldPosition(V1); V2.set(fx * 0.1, 1, fz * 0.1).normalize(); // the spear stands in the hand, leaning a little forward
       w.spear.quaternion.setFromUnitVectors(SHD_UP, V2); w.spear.position.set(hp.x - V2.x * 0.95, hp.y - V2.y * 0.95, hp.z - V2.z * 0.95);
       const a = w.ls.getWorldPosition(V2), b = w.rs.getWorldPosition(V3), lx = a.x - b.x, lz = a.z - b.z, ll = Math.hypot(lx, lz) || 1; // the round shield rides on the left forearm, facing out, so the arm holds it instead of passing through it
@@ -1049,7 +1090,7 @@ function updateProcession(dt) {
       w.shield.position.set(sx, sy, sz); w.shield.lookAt(sx - lx / ll, sy, sz - lz / ll);
     } else {
       const blow = w.blow > now || (G.stage === 4 && (ACT.going || G.cheer)) || (march && go && Math.sin(now * 0.55 + w.ph) > -0.25);
-      procAnim(w, go ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
+      procAnim(w, walk ? (blow ? 'HornWalk' : 'Walk') : blow ? 'HornIdle' : 'Idle', dt, w.pace); w.hk = damp(w.hk, blow ? 1 : 0, 6, dt);
       const hd = w.head.getWorldPosition(V1), ff = w.face.getWorldPosition(V2), hand = w.hand.getWorldPosition(V3), k = w.hk;
       const mx = lerp(hd.x, ff.x, 0.75) + fx * 0.03, my = lerp(hd.y, ff.y, 0.45) - 0.03, mz = lerp(hd.z, ff.z, 0.75) + fz * 0.03; // the lips
       const ux = hand.x - mx, uy = hand.y - my, uz = hand.z - mz, ul = Math.hypot(ux, uy, uz) || 1;
@@ -1057,9 +1098,9 @@ function updateProcession(dt) {
       w.horn.position.set(px, py, pz); w.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k));
     }
   }
-  { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.5; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
-  const ark = PROC.ark, apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
-  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) apart(c, ark.x, ark.z, 1.5); } // those who walk with you make room for the host
+  { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.3; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
+  const apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
+  for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) arkOut(c, ark); } // those who walk with you make room for the host
 }
 function procBlock() { // you cannot walk through them either
   if (!PROC.on) return;

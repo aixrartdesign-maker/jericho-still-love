@@ -1,3 +1,75 @@
+// fire: a living flame drawn by a shader (tongues that lick upward and sway), glowing coals and charred sticks in the bowl, sparks, a thread of smoke and a warm pool of light on the ground
+const FIRE = { t: { value: 0 }, px: { value: 300 }, list: [] };
+const FIRE_NOISE = `
+float fh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float fn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fh(i), fh(i + vec2(1., 0.)), f.x), mix(fh(i + vec2(0., 1.)), fh(i + vec2(1., 1.)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * fn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= .5; } return s; }`;
+const FLAME_VS = `uniform vec2 uSize; varying vec2 vUv;
+void main() {
+  vUv = uv; vec3 c = (modelMatrix * vec4(0., 0., 0., 1.)).xyz; float sc = length(modelMatrix[0].xyz);
+  vec3 r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), u = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  r = normalize(vec3(r.x, 0., r.z) + vec3(1e-5, 0., 0.)); vec3 up = normalize(mix(vec3(0., 1., 0.), u, .3));
+  gl_Position = projectionMatrix * viewMatrix * vec4(c + (r * position.x * uSize.x + up * position.y * uSize.y) * sc, 1.);
+}`;
+const FLAME_FS = `uniform float uT, uSeed; varying vec2 vUv;${FIRE_NOISE}
+void main() {
+  float y = vUv.y, x = (vUv.x - .5) * 2., t = uT + uSeed * 7.;
+  float n1 = fbm(vec2(x * 1.3 + uSeed * 3., y * 2.2 - t * 1.9)), n2 = fbm(vec2(x * 3.1 - uSeed, y * 4.4 - t * 3.3));
+  x += (n1 - .5) * 1.1 * y * y + sin(t * 2.3 + y * 3.) * .06 * y;
+  float w = .92 * pow(max(1. - y, 0.), .7) * (.72 + .28 * smoothstep(0., .25, y));
+  float I = 1. - abs(x) / max(w, .001); I += (n2 - .5) * 1.25 * (.25 + y) - y * .3; I *= smoothstep(0., .07, y);
+  if (I < -.3) discard;
+  float a = smoothstep(0., .22, I);
+  vec3 c = mix(vec3(.62, .1, .02), vec3(1., .45, .07), smoothstep(.05, .38, I));
+  c = mix(c, vec3(1., .78, .3), smoothstep(.38, .66, I)); c = mix(c, vec3(1., .96, .82), smoothstep(.68, .95, I) * (1. - y * .6));
+  float glow = smoothstep(-.3, .05, I) * (1. - a) * .5;
+  gl_FragColor = vec4(c * a + vec3(1., .42, .1) * glow, a * .94);
+}`;
+const COAL_FS = `uniform float uT, uSeed; varying vec2 vP;${FIRE_NOISE}
+void main() {
+  float n = fbm(vP * 7. + vec2(uSeed * 5., 0.)), f = fbm(vP * 3. + vec2(uT * .5, -uT * .35)), r = length(vP);
+  float hot = smoothstep(.42, .78, n * .7 + f * .6);
+  vec3 ember = mix(vec3(.5, .07, .01), vec3(1., .58, .14), hot) * (.65 + .6 * f);
+  gl_FragColor = vec4(mix(ember, vec3(.12, .095, .08), clamp(smoothstep(.55, 1., r) * .8 + (1. - hot) * .4, 0., 1.)), 1.);
+}`;
+const EMBER_VS = `uniform float uT, uH, uPx; attribute vec3 seed; varying float vA;
+void main() {
+  float life = fract(uT * (.32 + seed.x * .3) + seed.y);
+  vec3 p = vec3((seed.z - .5) * .5, 0., (seed.x - .5) * .5) * (1. - life * .3);
+  p.x += sin(uT * 2. + seed.y * 20.) * .3 * life; p.z += cos(uT * 1.7 + seed.z * 20.) * .3 * life; p.y = life * uH * (1.1 + seed.z);
+  vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+  gl_PointSize = uPx * (1. + seed.x) / -mv.z; vA = (1. - life) * smoothstep(0., .08, life);
+}`;
+const EMBER_FS = `varying float vA; void main() { float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(vec3(1., .55, .16) * vA * (1. - d * 2.), 1.); }`;
+let FIRE_TEX = null;
+function fireTex() { if (!FIRE_TEX) FIRE_TEX = { soft: alphaTex(64, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 2)), puff: alphaTex(64, (u, v) => { const d = Math.hypot(u, v); return Math.max(0, 1 - d) * (0.75 + 0.25 * Math.sin(u * 7 + v * 5) * Math.cos(v * 6 - u * 3)) * Math.max(0, 1 - d * d); }) }; return FIRE_TEX; }
+function makeFire(x, y, z, o = {}) { // y: the floor of the fire (top of the coals). o: h flame height, w width, coal radius, pool radius on the ground (gy), embers, smoke, wall
+  const T = fireTex(), g = new THREE.Group(), seed = Math.random() * 10, h = o.h || 1.2, w = o.w || 0.9; g.position.set(x, y, z);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uSeed: { value: seed }, uSize: { value: new THREE.Vector2(w, h) } }, vertexShader: FLAME_VS, fragmentShader: FLAME_FS, transparent: true, depthWrite: false, premultipliedAlpha: true }));
+  fl.position.y = -0.06; fl.frustumCulled = false; fl.renderOrder = 4; g.add(fl);
+  const fl2 = new THREE.Mesh(fl.geometry, fl.material.clone()); fl2.material.uniforms.uT = FIRE.t; fl2.material.uniforms.uSeed = { value: seed + 3.7 }; fl2.material.uniforms.uSize = { value: new THREE.Vector2(w * 0.7, h * 0.78) }; fl2.position.set(w * 0.12, -0.06, 0.05); fl2.frustumCulled = false; fl2.renderOrder = 5; g.add(fl2); // a second, smaller tongue so the fire is never one flat shape
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.soft, color: 0xff8a3a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.32 })); halo.position.y = h * 0.42; halo.scale.setScalar(w * 3); halo.renderOrder = 3; g.add(halo);
+  if (o.coal) {
+    const cm = new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uSeed: { value: seed } }, vertexShader: 'varying vec2 vP; void main() { vP = position.xy / ' + o.coal.toFixed(3) + '; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: COAL_FS });
+    const coal = new THREE.Mesh(new THREE.CircleGeometry(o.coal, 22), cm); coal.rotation.x = -Math.PI / 2; coal.position.y = -0.05; g.add(coal);
+    const wood = new THREE.MeshStandardMaterial({ color: 0x17100b, roughness: 1, emissive: 0x2a0800, emissiveIntensity: 0.5 }), len = o.coal * 1.05, up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(); // charred sticks leaning in toward the heart of the fire
+    for (let i = 0; i < (o.sticks ?? 5); i++) { const a = (i * TAU) / 5 + seed + Math.random() * 0.4, t = 0.32 + Math.random() * 0.2, r0 = o.coal * 0.82, st = new THREE.Mesh(new THREE.CylinderGeometry(0.022 + Math.random() * 0.012, 0.034, len, 5), wood);
+      d.set(-Math.cos(a) * Math.cos(t), Math.sin(t), -Math.sin(a) * Math.cos(t)); st.quaternion.setFromUnitVectors(up, d); st.position.set(Math.cos(a) * r0 + d.x * len * 0.5, -0.07 + d.y * len * 0.5, Math.sin(a) * r0 + d.z * len * 0.5); g.add(st); }
+  }
+  if (o.pool) { const pl = new THREE.Mesh(new THREE.CircleGeometry(o.pool, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T.soft, color: 0xff7a2a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.2 })); pl.position.y = (o.gy ?? y) - y + 0.05; pl.renderOrder = 2; g.add(pl); g.userData.pool = pl; }
+  if (o.embers) { const n = o.embers, sd = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) sd[i] = Math.random(); const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); eg.setAttribute('seed', new THREE.Float32BufferAttribute(sd, 3));
+    const em = new THREE.Points(eg, new THREE.ShaderMaterial({ uniforms: { uT: FIRE.t, uH: { value: h * 1.6 }, uPx: FIRE.px }, vertexShader: EMBER_VS, fragmentShader: EMBER_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); em.frustumCulled = false; em.position.y = h * 0.25; g.add(em); }
+  g.userData.smoke = []; for (let i = 0; i < (o.smoke || 0); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.puff, color: 0x5e5650, depthWrite: false, transparent: true, opacity: 0 })); s.userData.p = i / o.smoke; s.userData.r = Math.random() * TAU; g.add(s); g.userData.smoke.push(s); }
+  Object.assign(g.userData, { s: 1, h, w, halo, seed, wall: !!o.wall }); FIRE.list.push(g); return g;
+}
+function updateFires(dt) {
+  FIRE.t.value = G.now; FIRE.px.value = (renderer.domElement.height * 0.5) / Math.tan(((camera.fov || 50) * Math.PI) / 360) * 0.03;
+  for (const g of FIRE.list) {
+    if (!g.visible) continue; const u = g.userData, fk = 0.9 + 0.12 * Math.sin(G.now * 11 + u.seed) + 0.06 * Math.sin(G.now * 27 + u.seed * 2);
+    u.halo.material.opacity = 0.3 * fk; u.halo.scale.setScalar(u.w * 3 * (0.94 + 0.08 * fk)); if (u.pool) u.pool.material.opacity = 0.17 * fk;
+    for (const s of u.smoke) { const p = (s.userData.p = (s.userData.p + dt * 0.09) % 1); s.position.set(Math.sin(s.userData.r + p * 2.2) * 0.35 * p + p * 0.9, u.h * 0.8 + p * 3.6, Math.cos(s.userData.r + p * 1.7) * 0.3 * p); s.scale.setScalar(u.w * (0.55 + p * 2.4)); s.material.opacity = 0.2 * Math.sin(Math.PI * p) * Math.min(1, p * 5); s.material.rotation = s.userData.r + p; }
+  }
+}
 
 // ── ground, far dunes, sky ─────────────────────────────────────────────────
 {
@@ -239,16 +311,18 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   wordPlane = new THREE.Mesh(new THREE.PlaneGeometry(15.6, 3.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   wordPlane.position.set(CFG.cx, gh + 5.2, CFG.cz + CFG.wallR + BD / 2 + 1.1); wordPlane.renderOrder = 3; wordPlane.visible = false; scene.add(wordPlane);
   // watch-fires: on the gatehouse towers, and two braziers before the gate
-  const flame = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 36, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.3, 'rgba(255,170,70,.85)'); g.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
-  WORLD.flame = flame; WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
-  const fire = (x, y, z, s) => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: flame, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); f.position.set(x, y, z); f.scale.setScalar(s); f.userData.s = s; f.userData.wall = true; scene.add(f); WORLD.fires.push(f); };
+  WORLD.fires = []; WORLD.gateProps = new THREE.Group(); scene.add(WORLD.gateProps);
   const standMat = new THREE.MeshStandardMaterial({ map: tex('stone', [1, 1]), roughness: 1, metalness: 0, color: 0x8f8678 });
+  const brazier = (bx, by, bz, k, wall) => { // a stone stand with a wide bowl; the fire sits in the bowl
+    const g = makeFire(bx, by + 1.79 * k, bz, { h: 1.3 * k, w: 0.95 * k, coal: 0.66 * k, pool: wall ? 0 : 3.4, gy: by, embers: wall ? 22 : 18, smoke: wall ? 4 : 5, wall });
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.42 * k, 0.62 * k, 1.5 * k, 10), standMat); stand.position.y = -1.09 * k; stand.castShadow = true; g.add(stand);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.78 * k, 0.4 * k, 0.42 * k, 12, 1, true), standMat); bowl.material.side = THREE.DoubleSide; bowl.position.y = -0.17 * k; bowl.castShadow = true; g.add(bowl);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.42 * k, 12).rotateX(-Math.PI / 2), standMat); floor.position.y = -0.37 * k; g.add(floor);
+    scene.add(g); WORLD.fires.push(g); if (!wall) WORLD.gateProps.add(g); return g;
+  };
   for (const sd of [-1, 1]) {
-    fire(CFG.cx + sd * 2.75 * bw, GT * CFG.blockH + 2.7, CFG.cz + CFG.wallR + 0.6 * bw, 4.6);
-    const bx = CFG.cx + sd * 5.7, bz = CFG.cz + CFG.wallR + 6.9, by = groundY(bx, bz);
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.5, 10), standMat); stand.position.set(bx, by + 0.7, bz); stand.castShadow = true; WORLD.gateProps.add(stand);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.4, 0.42, 12), standMat); bowl.position.set(bx, by + 1.62, bz); bowl.castShadow = true; WORLD.gateProps.add(bowl);
-    fire(bx, by + 2.25, bz, 2.3);
+    brazier(CFG.cx + sd * 2.75 * bw, GT * CFG.blockH, CFG.cz + CFG.wallR + 0.6 * bw, 1.25, true);
+    const bx = CFG.cx + sd * 5.7, bz = CFG.cz + CFG.wallR + 6.9; brazier(bx, groundY(bx, bz), bz, 1, false);
   }
 }
 function updateWall(dt) {

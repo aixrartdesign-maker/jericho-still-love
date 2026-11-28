@@ -8,7 +8,7 @@ en: {
   verse1: 'Have not I commanded thee? Be strong and of a good courage;\nbe not afraid, neither be thou dismayed:\nfor the LORD thy God is with thee whithersoever thou goest.', ref1: 'Joshua 1:9 · KJV',
   tips: ['Earphones make it deeper', 'Auto walk lets you walk with one hand', 'Tap a distant light to go there at once', 'The whole walk takes about 6 minutes'],
   easy: 'Walk with ease', easySub: 'Follows the path for you', manual: 'Walk yourself', manualSub: 'Steer with your finger', resume: 'Continue walking',
-  skip: 'Tap to skip', hintTouch: 'Drag left to walk · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
+  skip: 'Tap to skip', hintTouch: 'Drag left to walk · push to the edge to run · double-tap to jump · drag right to look', hintKeys: 'WASD walk · Shift run · Space jump · drag to look',
   npcName: { priest: 'Priest', woman: 'Woman', elder: 'Elder', self: 'Me', soldier: 'Soldier' }, npcHint: 'Tap a fellow walker, or yourself, to hear them.', jump: 'Jump',
   hintEasyTouch: 'Drag to look around', hintEasyKeys: 'Walking by itself · drag to look · F to stop',
   turn: 'This way', close: 'Close', optView: 'View', v3: '3rd person', v1: '1st person', auto: 'Auto', warp: 'To light', hintWarp: 'Tap the light to go there',
