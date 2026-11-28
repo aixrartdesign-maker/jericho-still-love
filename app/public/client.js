@@ -1988,6 +1988,7 @@ function layoutScenery() {
   for (const [im, D] of [[M.flower, FL], [M.rubble, RB]]) if (im) { for (let i = 0; i < D.n; i++) writeBloom(im, D, i, 0); im.instanceMatrix.needsUpdate = true; }
   const palms = spots(CFG.n.palms[0] - 6, 52, 112, 2.2, awayFromCamp).map(([x, z]) => { const ry = R() * TAU, s = 0.8 + R() * 0.5; return [x, z, ry, s, -1.62 * s, 0.9]; });
   for (const [x, z] of [[-11, 45.6], [13, 46], [-23, 70.6], [20, 71], [-37, 45], [35, 70.4]]) { const ry = R() * TAU, s = 0.85 + R() * 0.4; palms.unshift([x, z, ry, s, -1.62 * s, 0.9]); }
+  { const keep = palms.filter(([x, z]) => !(z < 52 && Math.abs(x) < 42)); palms.length = 0; palms.push(...keep); } // the bare plain between the river and the gate: no palms in the view of the city
   put(M.palm, palms); WORLD.palms = palms;
   if (M.palm) { // the generated trunk ends in a ragged hollow shell: a solid foot of trunk and a little heap of blown sand close it at the ground
     const n = M.palm.count, foot = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.3, 1.7, 9).translate(0, 0.62, 0), new THREE.MeshStandardMaterial({ map: tex('stone2', [1, 2]), color: 0x7a6a56, roughness: 1 }), n), heap = new THREE.InstancedMesh(new THREE.SphereGeometry(0.62, 12, 6, 0, TAU, 0, Math.PI / 2).scale(1, 0.32, 1), new THREE.MeshStandardMaterial({ map: tex('sand', [1, 1]), color: 0xe2cfa8, roughness: 1 }), n);
@@ -2017,10 +2018,10 @@ function layoutScenery() {
   put(M.cairn, [[CFG.cx, CFG.cz, 0.4, 1, 0]]); if (M.cairn) M.cairn.visible = false;
   const grass = spots(CFG.n.grass[0] - 26, 50, 118, 0.3).map(([x, z]) => [x, z, R() * TAU, 0.7 + R() * 0.9, 0]);
   for (let i = 0; i < 26; i++) { const [x, z] = ring(CFG.keepOut + 0.6 + R() * 3.2); if (Math.abs(x - CFG.cx) > 6) grass.unshift([x, z, R() * TAU, 0.6 + R() * 0.6, 0]); }
-  putBushes(M.grass, grass, 0);
+  putBushes(M.grass, grass.filter(([x, z]) => !(z < 52 && z > 6 && Math.abs(x) < 46)), 0);
   const reeds = []; for (let i = 0; i < CFG.n.reeds[0]; i++) { const s = i % 2 ? 1 : -1, north = i % 4 < 2; const rx = s * (4.9 + R() * R() * 80), rb = riverBend(rx); reeds.push([rx, north ? CFG.riverZ0 - 0.2 - R() * 1.2 + rb[0] : CFG.riverZ1 + 0.2 + R() * 1.2 + rb[1], R() * TAU, 0.8 + R() * 0.7, 0]); }
-  put(M.reeds, reeds);
-  putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]), 1);
+  put(M.reeds, reeds.filter(([x, z]) => !(z < CFG.riverZ0 + 1 && Math.abs(x) < 46))); // the far bank, facing the city, left bare
+  putBushes(M.shrub, spots(CFG.n.shrub[0], 46, 116, 0.8).map(([x, z]) => [x, z, R2() * TAU, 0.6 + R2() * R2() * 1.3, 0]).filter(([x, z]) => !(z < 52 && Math.abs(x) < 46)), 1); // nor green shrubs there: dry ground up to the wall
   makePebbles();
 }
 
@@ -2280,6 +2281,7 @@ function heroAnim(dt) {
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
   if (RIDE.k > 0.001) seatPose(RIDE.k);
+  HERO.armK = damp(HERO.armK || 0, P.jh > 0.05 && !RIDE.on ? 1 : 0, 12, 1 / 60); if (HERO.armK > 0.01) jumpArms(HERO.armK * 0.8); // the jump clip flings the right arm back: hold both arms low and a little out for balance
 }
 const SQ = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], SV3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 function aimBone(b, child, dir, k) { // turn a bone so it points along dir (world), blended by k
@@ -2287,6 +2289,13 @@ function aimBone(b, child, dir, k) { // turn a bone so it points along dir (worl
   const cur = SV3[2].subVectors(child.getWorldPosition(SV3[1]), b.getWorldPosition(SV3[0])).normalize();
   SQ[0].setFromUnitVectors(cur, SV3[3].copy(dir).normalize()); b.getWorldQuaternion(SQ[1]).premultiply(SQ[0]);
   b.parent.getWorldQuaternion(SQ[2]).invert().multiply(SQ[1]); b.quaternion.slerp(SQ[2], k); b.updateMatrixWorld(true);
+}
+function jumpArms(k) {
+  const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(d, 0.8).addScaledVector(l, sg * 0.5).addScaledVector(f, 0.12), k);
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(d, 0.45).addScaledVector(l, sg * 0.35).addScaledVector(f, 0.55), k);
+  }
 }
 function seatPose(k) { // astride a donkey: thighs forward and apart, shins hanging, hands low on the neck
   const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
@@ -2389,12 +2398,12 @@ function shadowPut(im, i, x, z, ry, wid, len) { // a soft ellipse lying on the s
 function shadowPair(i, x, z, ry, len, wid, h, k = 1) { // core: tight contact; halo: wide pool (thrown away from the sun when there are no real shadows)
   shadowPut(SHD.core, i, x, z, ry, wid * 1.15 * k, len * 1.05 * k);
   if (QL.tier === 'high') { shadowPut(SHD.halo, i, x, z, ry, wid * 1.75 * k, len * 1.45 * k); return; }
-  const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, cot = Math.min(2.6, hl / Math.max(0.2, SUNDIR.y)), L = h * cot * k, r = Math.max(len, wid);
-  shadowPut(SHD.halo, i, x + (hx / hl) * L * 0.45, z + (hz / hl) * L * 0.45, Math.atan2(hx, hz), wid * 1.35 * k, (r + L) * 1.05);
+  const hx = -SUNDIR.x, hz = -SUNDIR.z, hl = Math.hypot(hx, hz) || 1, cot = Math.min(0.75, hl / Math.max(0.2, SUNDIR.y)), L = h * cot * k * 0.6, r = Math.max(len, wid); // a short soft pool that leans a little away from the sun and stays under the feet, never a long streak off on its own
+  shadowPut(SHD.halo, i, x + (hx / hl) * L * 0.35, z + (hz / hl) * L * 0.35, Math.atan2(hx, hz), wid * 1.5 * k, (r + L) * 1.05);
 }
 function initShadows() {
   SHD.tex = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 63); for (let k = 0; k <= 12; k++) { const r = k / 12; g.addColorStop(r, `rgba(255,255,255,${Math.pow(1 - r, 1.5).toFixed(3)})`); } c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
-  SHD.core = shadowLayer(320, 0.72, 2); SHD.halo = shadowLayer(320, QL.tier === 'high' ? 0.4 : 0.58, 1);
+  SHD.core = shadowLayer(480, 0.72, 2); SHD.halo = shadowLayer(480, QL.tier === 'high' ? 0.4 : 0.58, 1);
   const kinds = [['rubble', 0.62, 0.35, 'rock'], ['rock', 0.8, 0.5, 'rock'], ['tent', 0.92, 0.6, 'rock'], ['jars', 0.7, 0.6, 'rock'], ['house', 0.95, 0.5, 'rock'], ['cairn', 0.9, 0.7, 'rock'], ['palm', 0.2, 1, 'tree'], ['acacia', 0.22, 1, 'tree']];
   for (const [name, foot, hk, type] of kinds) { const im = M[name]; if (im) { im.geometry.computeBoundingBox(); SHD.stat.push({ im, foot, hk, type, bb: im.geometry.boundingBox }); } }
   SHD.ready = true; shadowStatics(); updateShadows();
@@ -2456,16 +2465,16 @@ const PROC_PLAN = [ // role, metres ahead of you on the ring, metres out from it
   ['soldier', -25.2, -1.1, [-15.6, 52.2], -3.0, 19.4, [-10.6, 1.6], false],
   ['soldier', -25.7, 1.1, [17.4, 51.6], 3.2, 20, [-9.0, 5.6], false],
 ];
-function procExtra() { // the rest of the host, about three times the first company: more ranks of armed men ahead, the seven priests with their horns complete, and the people and the rear guard behind (Joshua 6:4–9)
-  let q = 7; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }, rows = [];
-  for (let i = 0; i < 7; i++) for (const l of [-1.2, 0, 1.2]) rows.push(['soldier', 26.6 + i * 1.25 + rnd() * 0.3, l + (rnd() - 0.5) * 0.25, i === 0]);
+function procExtra() { // the rest of the host, about 150 in all: ranks of armed men ahead, the seven priests with their horns, then the people and the rear guard behind (Joshua 6:4–9, 13). The forty thousand armed men of 4:13 can only be hinted at; this many keeps a phone walking
+  let q = 7; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; }, rows = [], L4 = [-2.4, -0.8, 0.8, 2.4]; // four abreast with room between, a stride and more between ranks
+  for (let i = 0; i < 12; i++) for (let k = 0; k < 4; k++) rows.push(['soldier', 28 + i * 1.75 + rnd() * 0.3, L4[k] + (rnd() - 0.5) * 0.2, (i + k) % 2 === 0]); // the armed men go first (6:9)
   for (const [s, l, lo] of [[16.9, 0.85, true], [16.9, -0.85, false], [18.1, 0.05, true], [12.5, -0.3, false]]) rows.push(['horn', s, l, lo]); // seven priests, seven horns (6:4)
-  for (let i = 0; i < 14; i++) rows.push([i % 2 ? 'elder' : 'woman', -11.4 - i * 1.15 - rnd() * 0.4, [-1.35, 0.15, 1.45][i % 3] + (rnd() - 0.5) * 0.3, i % 4 === 0]);
-  for (let i = 0; i < 6; i++) rows.push(['soldier', -27.4 - Math.floor(i / 2) * 1.3, (i % 2 ? 1.1 : -1.1) + (rnd() - 0.5) * 0.2, i < 2]);
-  const spots = []; for (const r of [56.6, 58.4, 60.2, 62, 63.8]) for (let x = -25; x <= 25; x += 1.55) if (Math.abs(x) > 2.8) spots.push([x + (rnd() - 0.5) * 0.5, r + (rnd() - 0.5) * 0.5]);
+  for (let i = 0; i < 13; i++) for (let k = 0; k < 4; k++) rows.push([(i + k) % 3 === 0 ? 'elder' : (i + k) % 3 === 1 ? 'woman' : 'soldier', -11 - i * 1.6 - rnd() * 0.3, L4[k] + (rnd() - 0.5) * 0.25, (i + k) % 2 === 0]); // the people, with men among them
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) rows.push(['soldier', -33 - i * 1.7, L4[k] + (rnd() - 0.5) * 0.2, (i + k) % 2 === 0]); // the rear guard comes after (6:9)
+  const spots = []; for (let r = 56.4; r < 74; r += 1.7) for (let x = -27; x <= 27; x += 1.5) if (Math.abs(x) > 2.8) spots.push([x + (rnd() - 0.5) * 0.5, r + (rnd() - 0.5) * 0.5]);
   spots.sort((a, b) => a[1] - b[1] + (Math.abs(a[0]) - Math.abs(b[0])) * 0.05);
-  return rows.map(([role, s, l, lo], i) => { const g = spots[i * 2 + (i % 2)], a = (i * 2.399) % TAU, rr = 9.5 + (i % 5) * 1.3 + rnd(); let ang = a; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.4) ang += 0.8; // in the city they gather round the stones, leaving the road to the cairn clear
-    return [role, s, l, g, clamp(g[0] * 0.14 + (rnd() - 0.5) * 1.4, -3.2, 3.2), 5 + i * 0.72, [Math.sin(ang) * rr, Math.cos(ang) * rr], lo, true]; });
+  return rows.map(([role, s, l, lo], i) => { const g = spots[i % spots.length], a = (i * 2.399) % TAU, rr = 9 + (i % 9) * 1.15 + rnd(); let ang = a; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.4) ang += 0.8; // in the city they gather round the stones, leaving the road to the cairn clear
+    return [role, s, l, g, clamp(g[0] * 0.12 + (rnd() - 0.5) * 1.6, -3.2, 3.2), 4 + i * 0.45, [Math.sin(ang) * rr, Math.cos(ang) * rr], lo, true]; });
 }
 const PROC_ARM = (side) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((b) => side + b);
 function mergeGeos(list, colors) { // plain merged geometry: positions and normals, and one flat colour per part when colours are given
@@ -2599,7 +2608,7 @@ function showProcession(snap) {
   const hi = QL.tier === 'high'; PROC.on = true; PROC.want = null;
   if (snap) { const raw = Math.atan2(P.x - CFG.cx, P.z - CFG.cz), goal = G.stage >= 4 ? TAU : (G.day * TAU) / 7; PROC.pa = raw + Math.round((goal - raw) / TAU) * TAU; PROC.th = G.stage >= 4 ? TAU : PROC.pa; PROC.call = G.now + 7; }
   for (const w of PROC.walkers) {
-    w.on = hi || w.lo;
+    w.on = hi || w.lo || w.extra; // the whole host on every phone: far walkers are posed less often instead
     if (w.role === 'ark') { w.mesh.visible = w.on; for (const b of w.bearers) { b.on = w.on; b.holder.visible = w.on; } }
     else { w.holder.visible = w.on; if (w.spear) { w.spear.visible = w.on; w.shield.visible = w.on; } if (w.horn) w.horn.visible = w.on; }
     if (!w.on || (!snap && w.set)) continue; // (one that only now comes into view is set in its place too)
@@ -2647,16 +2656,16 @@ function updateProcession(dt) {
       if (w.dodge && w.dodgeT > now) { ux += -uz * w.dodge * 0.9; uz += (dx / dist) * w.dodge * 0.9; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } // blocked a while: try a step to the side of the line
       const steer = (ox0, oz0, R, look, k) => { const hx = ox0 - w.x, hz = oz0 - w.z, along = hx * ux + hz * uz, side = hx * uz - hz * ux; // someone stands in the way: step to one side and walk on past, keeping to the side chosen (no dithering left and right)
         if (along > 0 && along < look + R && Math.abs(side) < R + 0.35) { if (!w.sd) w.sd = {}; const m = w.sd[k]; const sg = m && m.t > now ? m.s : side >= 0 ? 1 : -1; w.sd[k] = { s: sg, t: now + 1.4 }; const k2 = Math.max(0.35, 1 - (sg * side) / (R + 0.35)) * 1.4, ox = ux; ux -= sg * uz * k2; uz += sg * ox * k2; const L = Math.hypot(ux, uz) || 1; ux /= L; uz /= L; } };
-      steer(P.x, P.z, w.role === 'ark' ? 1.9 : 0.95, 3.2, 'p');
+      if (!WP.through) steer(P.x, P.z, w.role === 'ark' ? 1.9 : 0.95, 3.2, 'p'); // on the way in they keep their line; the pilgrim is eased aside instead (no circling)
       if (BIGCOL.n === COL.length) for (let i = 0; i < BIGCOL.list.length; i++) { const c = BIGCOL.list[i]; if (Math.abs(c.x - w.x) < c.r + 3 && Math.abs(c.z - w.z) < c.r + 3) steer(c.x, c.z, c.r + (w.role === 'ark' ? 1.2 : 0.32) - 0.2, 1.6, i); } // a boulder or a palm in the line: go round it rather than lean on it
       if (w.role !== 'ark' && ark && ark.on && ark !== w) steer(ark.x, ark.z, 1.75, 2.4, 'a'); // and round the ark and its bearers, never through them
       if (w.role !== 'ark') { let slow = 1; for (const o of PROC.people) { if (o === w || !o.on) continue; const hx = o.x - w.x, hz = o.z - w.z, along = hx * ux + hz * uz; if (along <= 0 || along > 1.3) continue; const side = Math.abs(hx * uz - hz * ux); if (side < 0.5) slow = Math.min(slow, clamp((along - 0.62) / 0.6, 0, 1)); }
-        { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
+        if (!WP.through) { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
         if (ark && ark.on && ark !== w) { const hx = ark.x - w.x, hz = ark.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 2.6 && Math.abs(hx * uz - hz * ux) < 1.1) slow = Math.min(slow, clamp((along - 2.05) / 0.5, 0, 1)); }
         sp *= slow; } // wait behind the one in front rather than push into him
       const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = Math.max(sp, 0.5) / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
-    { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
+    if (!WP.through) { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
     if (w.role !== 'ark' && ark && ark.on) arkOut(w, ark);
     { const v = dt > 0 ? Math.hypot(w.x - x0, w.z - z0) / dt : 0; w.spd = damp(w.spd || 0, v, 8, dt); // a walker that is held up stands still instead of treading on the spot
@@ -2694,12 +2703,13 @@ function updateProcession(dt) {
   }
   { const L = PROC.walkers.filter((w) => w.on && w.role !== 'ark'); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], ex = b.x - a.x, ez = b.z - a.z, d = Math.hypot(ex, ez); if (d < 0.62 && d > 1e-3) { const k = (0.62 - d) / d * 0.3; a.x -= ex * k; a.z -= ez * k; b.x += ex * k; b.z += ez * k; } } } // and not through each other
   const apart = (c, x, z, min) => { const ex = c.x - x, ez = c.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-3) { const k = ((min - d) / d) * 0.6; c.x += ex * k; c.z += ez * k; } };
+  if (!RIDE.on && !G.kneel) procBlock(); // standing still, the pilgrim is eased aside too, so nobody walks through anybody
   for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) arkOut(c, ark); } // those who walk with you make room for the host
 }
 function procBlock() { // you cannot walk through them either
   if (!PROC.on) return;
   const out = (x, z, min) => { const ex = P.x - x, ez = P.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-4) { const k = min / d; P.x = x + ex * k; P.z = z + ez * k; } };
-  for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) out(a.x, a.z, 1.2);
+  for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) arkOut(P, a);
 }
 
 const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
@@ -2735,12 +2745,58 @@ function updateWallHouses(force) {
   WH.im.instanceMatrix.needsUpdate = true; WH.dirty = col;
 }
 
+// ── the wider host (Joshua 6:3, 9, 13): from the fourth day on, more of Israel walks with you, ranks of plain figures beyond the near walkers;
+// cheap instanced bodies so a phone keeps up. Day 4: about 100, day 5: 250, days 6–7: 400, and on the seventh they stand massed before the gate.
+const HOST = { mesh: null, spear: null, n: 0, list: [], beat: 0, loop: null, loop2: null };
+function hostSetup() {
+  if (HOST.mesh) return; const MAX = 420, P5 = [-3, -1.8, -0.6, 0.6, 1.8, 3.0];
+  const body = new THREE.CylinderGeometry(0.16, 0.25, 1.18, 6, 1); body.translate(0, 0.59, 0); const head = new THREE.SphereGeometry(0.13, 6, 4); head.translate(0, 1.32, 0); const cloak = new THREE.ConeGeometry(0.3, 0.7, 6, 1, true); cloak.translate(0, 1.0, 0);
+  const g = mergeGeos([body, head, cloak], [0xffffff, 0xc49a74, 0xe8dcc8]);
+  HOST.mesh = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, vertexColors: true }), MAX); HOST.mesh.castShadow = false; HOST.mesh.frustumCulled = false; HOST.mesh.count = 0; HOST.mesh.visible = false;
+  const sp = new THREE.CylinderGeometry(0.02, 0.02, 2.3, 4, 1); sp.translate(0.28, 1.15, 0.05); HOST.spear = new THREE.InstancedMesh(sp, new THREE.MeshStandardMaterial({ color: 0x6b5236, roughness: 0.9 }), MAX); HOST.spear.frustumCulled = false; HOST.spear.count = 0; HOST.spear.visible = false;
+  scene.add(HOST.mesh, HOST.spear); let q = 11; const rnd = () => { q = (q * 16807) % 2147483647; return (q - 1) / 2147483646; };
+  const tones = [0xa8875f, 0x8c6d4c, 0xb89c74, 0x7a6248, 0xc2ab88, 0x6f5a44, 0x9a8466, 0xd4c3a2]; const col = new THREE.Color();
+  for (let i = 0; i < MAX; i++) { // alternate: a rank ahead of the armed men, a rank behind the rear guard, so the host grows at both ends
+    const ahead = i % 5 < 2, k = Math.floor(i / 5) * (ahead ? 2 : 3) + (ahead ? i % 5 : (i % 5) - 2), row = Math.floor(k / 6), lane = P5[k % 6];
+    const s = ahead ? 50 + row * 1.6 + rnd() * 0.4 : -46 - row * 1.55 - rnd() * 0.4, armed = ahead || rnd() < 0.45;
+    HOST.list.push({ s, l: lane + (rnd() - 0.5) * 0.3, ph: rnd() * 6.3, sc: 0.92 + rnd() * 0.16, armed, gx: (rnd() - 0.5) * 92, gz: 75 + rnd() * 6.5 });
+    col.setHex(tones[Math.floor(rnd() * tones.length)]).multiplyScalar(0.85 + rnd() * 0.2); HOST.mesh.setColorAt(i, col); }
+  HOST.mesh.instanceColor.needsUpdate = true;
+}
+const HOST_M = new THREE.Matrix4(), HOST_R = new THREE.Matrix4(), HOST_Q = new THREE.Quaternion(), HOST_V = new THREE.Vector3(), HOST_S = new THREE.Vector3(), HOST_UP = new THREE.Vector3(0, 1, 0);
+function hostCount() { if (G.stage === 4 && !G.collapsed) return 420; if (G.stage !== 3 || !PROC.on) return 0; return G.day >= 5 ? 400 : G.day === 4 ? 250 : G.day === 3 ? 100 : 0; }
+function updateHost(dt) {
+  const want = hostCount(); if (want && !HOST.mesh) hostSetup(); if (!HOST.mesh) return;
+  const on = want > 0; HOST.mesh.visible = HOST.spear.visible = on; hostSound(on && G.stage === 3, dt); if (!on) return;
+  if (QL.tier !== 'high' && (G.frames & 1)) return; // half rate on the lighter tier
+  const cx = CFG.cx, cz = CFG.cz, R0 = CFG.beaconR, t = G.now, moving = G.stage === 3 && P.moving; let ns = 0;
+  for (let i = 0; i < want; i++) { const h = HOST.list[i]; let x, z, yaw;
+    if (G.stage === 4) { x = cx + h.gx; z = cz + h.gz; yaw = Math.atan2(cx - x, cz - z); }
+    else { const a = PROC.th + h.s / R0, r = R0 + h.l; x = cx + Math.sin(a) * r; z = cz + Math.cos(a) * r; yaw = a + Math.PI / 2; }
+    const bob = moving ? Math.abs(Math.sin(t * 5.6 + h.ph)) * 0.06 : 0, sway = moving ? Math.sin(t * 2.8 + h.ph) * 0.05 : 0;
+    HOST_Q.setFromAxisAngle(HOST_UP, yaw); HOST_V.set(x, groundY(x, z) + bob, z); HOST_S.set(h.sc, h.sc, h.sc); HOST_M.compose(HOST_V, HOST_Q, HOST_S);
+    if (sway) HOST_M.multiply(HOST_R.makeRotationZ(sway));
+    HOST.mesh.setMatrixAt(i, HOST_M); if (h.armed) HOST.spear.setMatrixAt(ns++, HOST_M); }
+  HOST.mesh.count = want; HOST.spear.count = ns; HOST.mesh.instanceMatrix.needsUpdate = true; HOST.spear.instanceMatrix.needsUpdate = true;
+}
+function hostSound(on, dt) { // the tramp of the host grows day by day: more feet, heavier, and on the fifth day a low thud under every step (still no shout: 6:10)
+  if (!SND.ctx) return; if (!HOST.loop) { HOST.loop = mkLoop('steps', 0, null, 0.86); HOST.loop2 = mkLoop('steps', 0, null, 0.71); }
+  const d = G.day, walk = on && P.moving && G.phase === 'play', v1 = walk ? [0, 0, 0, 0.18, 0.28, 0.38, 0.45][Math.min(6, d)] : 0, v2 = walk && d >= 4 ? (d >= 5 ? 0.34 : 0.18) : 0;
+  HOST.loop.gain.value = damp(HOST.loop.gain.value, v1, 3, dt); HOST.loop2.gain.value = damp(HOST.loop2.gain.value, v2, 3, dt);
+  if (walk && d >= 4) { HOST.beat += dt; const period = 60 / 104; if (HOST.beat > period) { HOST.beat -= period; drum(d >= 5 ? 0.22 : 0.12); } } else HOST.beat = 0;
+}
+function hostShout() { // the great shout of the seventh day (6:20): thousands of voices, so the one recording laid over itself, lower and higher, a breath apart
+  play('shout', 0.95); const a = play('shout', 0.7); if (a) a.s.playbackRate.value = 0.84; setTimeout(() => { const b = play('shout', 0.55); if (b) b.s.playbackRate.value = 1.12; }, 90); setTimeout(() => { const c = play('shout', 0.5); if (c) c.s.playbackRate.value = 0.93; }, 220);
+}
+
 // ── audio: music, ambience, effects, narration ────────────────────────────
 const SND = { ctx: null, master: null, music: null, sfx: null, vo: null, raw: {}, buf: {}, wait: {}, voNow: null };
 const LOOPS = {};
 const VO_KEYS = ['intro', 'crossed', 'face', 'choose', 'march', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'fallen1', 'fallen2', 'reflect', 'cairn', 'again', 'ending', 'gauto', 'guide', 'lost', 'blow'];
-function fetchAudio(n) { fetch(`/assets/audio/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { SND.raw[n] = b; if (SND.ctx) decode(n); }).catch(() => {}); }
-if (!LAB) { ['m_fear', 'm_hope', 'shofar', 'collapse', 'steps', 'river', 'chime', 'shout', 'birds', 'fire'].forEach(fetchAudio); VO_KEYS.forEach((k) => fetchAudio('vo_' + k)); }
+function fetchAudio(n, file = n) { fetch(`/assets/audio/${file}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => { SND.raw[n] = b; if (SND.ctx) decode(n); }).catch(() => {}); }
+const VO_LANGS = ['en', 'zh', 'ja', 'vi', 'tl', 'fr', 'de', 'es', 'ur', 'ar']; // recorded narration besides Korean (Higgsfield, ElevenLabs v4); the rest read the subtitle
+const VO_DIR = LANG === 'ko' ? '' : VO_LANGS.includes(LANG) ? LANG + '/' : null;
+if (!LAB) { ['m_fear', 'm_hope', 'shofar', 'collapse', 'steps', 'river', 'chime', 'shout', 'birds', 'fire'].forEach(fetchAudio); if (VO_DIR !== null) VO_KEYS.forEach((k) => fetchAudio('vo_' + k, VO_DIR + 'vo_' + k)); }
 function decode(n) {
   const raw = SND.raw[n]; if (!raw) return; delete SND.raw[n];
   SND.ctx.decodeAudioData(raw, (b) => { SND.buf[n] = b; (SND.wait[n] || []).forEach((f) => f()); SND.wait[n] = []; }, () => {});
@@ -2778,7 +2834,7 @@ function drum(vol = 0.7) { // a low frame-drum thump, synthesised
   o.connect(g); g.connect(SND.sfx); o.start(t); o.stop(t + 1);
 }
 function speak(key) { // narration; ducks the music while it talks
-  if (LANG !== 'ko') return 0; // recorded voices are Korean; other languages read the subtitle
+  if (VO_DIR === null) return 0; // no recorded voice in this language: the subtitle is read
   if (!SND.ctx || !SET.voice) return 0; const b = SND.buf['vo_' + key]; if (!b) return 0;
   if (SND.voNow) { try { SND.voNow.stop(); } catch { /* already ended */ } }
   const s = SND.ctx.createBufferSource(); s.buffer = b; s.connect(SND.vo); s.start(); SND.voNow = s;
@@ -2847,7 +2903,7 @@ const TAP = { id: null, x: 0, y: 0, t: 0 };
 function pointerEnd(e) { if (e.pointerId === input.joyId) endJoy(); if (e.pointerId === input.lookId) input.lookId = null; }
 canvas.addEventListener('pointerup', (e) => { // a short tap on the light itself goes straight there
   const tap = e.pointerId === TAP.id && performance.now() - TAP.t < 650 && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) < 26; TAP.id = null;
-  pointerEnd(e); if (!tap) return; { const now = performance.now(), dbl = now - (TAP.lastUp || 0) < 320 && Math.hypot(e.clientX - (TAP.lx || 0), e.clientY - (TAP.ly || 0)) < 60; TAP.lastUp = dbl ? 0 : now; TAP.lx = e.clientX; TAP.ly = e.clientY; if (dbl && G.phase === 'play') { jump(); return; } } const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitHouseItem(e.clientX, e.clientY)) lookItem(hitHouseItem(e.clientX, e.clientY)); else if (hitPalm(e.clientX, e.clientY)) eatDate(hitPalm(e.clientX, e.clientY)); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
+  pointerEnd(e); if (!tap) return; { const now = performance.now(), dbl = now - (TAP.lastUp || 0) < 320 && Math.hypot(e.clientX - (TAP.lx || 0), e.clientY - (TAP.ly || 0)) < 60; TAP.lastUp = dbl ? 0 : now; TAP.lx = e.clientX; TAP.ly = e.clientY; if (dbl && G.phase === 'play') { jump(); return; } } const c = hitNpc(e.clientX, e.clientY); if (c) { stat('인물 탭:' + (c.role || 'npc')); if (c.role === 'horn') hornCall(c); else npcTalk(c); } else if (hitHero(e.clientX, e.clientY)) { stat('주인공 탭'); heroTalk(); } else if (tapAnimal(e.clientX, e.clientY)) { /* it answered */ } else if (hitStone(e.clientX, e.clientY)) tapStone(); else if (hitHouseItem(e.clientX, e.clientY)) lookItem(hitHouseItem(e.clientX, e.clientY)); else if (hitPortal(e.clientX, e.clientY)) hitPortal(e.clientX, e.clientY)(); else if (hitPalm(e.clientX, e.clientY)) walkToPalm(hitPalm(e.clientX, e.clientY)); else if (hitLight(e.clientX, e.clientY)) jumpToLight();
 });
 canvas.addEventListener('pointercancel', (e) => { TAP.id = null; pointerEnd(e); });
 const AX = { x: 0, y: 0, run: false };
@@ -3125,7 +3181,7 @@ function startCollapse() {
   W.active = true; W.t = 0; GATE.t = 0; wordPlane.visible = false; G.shake = 1; startDust(); later(1.6, () => { WORLD.gateProps.visible = false; }); buzz([80, 40, 300, 60, 500]);
   if (!CALM) { G.slow = 0.4; later(0.55, () => { G.slow = 1; }); }
   const fl = $('#flash'); fl.style.transition = 'none'; fl.style.opacity = 0.7; requestAnimationFrame(() => requestAnimationFrame(() => { fl.style.transition = 'opacity 2.4s'; fl.style.opacity = 0; }));
-  play('shout', 0.9); play('collapse', 1); later(1.5, () => play('collapse', 0.9)); later(3.2, () => play('collapse', 0.55));
+  hostShout(); play('collapse', 1); later(1.5, () => play('collapse', 0.9)); later(3.2, () => play('collapse', 0.55));
   G.hopeStart = G.now + 2; fade(LOOPS.fear, 0, 4); LOOPS.hope = mkLoop('m_hope', 0, SND.music); later(2.6, () => fade(LOOPS.hope, 0.85, 6));
   LOOPS.birds = mkLoop('birds', 0); later(7, () => fade(LOOPS.birds, 0.45, 5));
   for (let i = 0; i < RB.n; i++) RB.start[i] = G.now + 1.4 + R() * 2.8;
@@ -3288,7 +3344,7 @@ const RT = { // the road's line: it bends left and right and rises and falls, fl
   h: (x, z) => { const d = Math.abs(x - RT.x(z)), k = Math.max(0, d - 5.2); return RT.y(z) + Math.min(7, 0.035 * Math.pow(k, 1.45)) * (0.75 + 0.25 * Math.sin(x * 0.09 + z * 0.05)); },
   yaw: (z) => Math.atan2(-(RT.x(z - 0.5) - RT.x(z + 0.5)), 1) + Math.PI, // facing down the road
 };
-const RUN_DOORS = [1, 6]; // the houses whose doors open onto the road
+const RUN_DOORS = [1]; // the house whose door opens onto the road (one door: the race is one game)
 function runDoor(p) { const H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = 0.265 * H, hz = 0.51 * H; return { H, c, s, lx, hz, at: (x, z) => [p[0] + x * c + z * s, p[1] - x * s + z * c] }; }
 function runBuild() {
   if (RUN.built) return; RUN.built = true;
@@ -3321,7 +3377,7 @@ function runBuild() {
   }
   RUN.icons = {};
   for (const k of RUN_FRUIT.concat('horn')) { const t = texLoader.load(`/assets/run/${k}.png`); t.colorSpace = THREE.SRGBColorSpace; RUN.icons[k] = t; } // the produce of the land and the horn, made with Higgsfield
-  RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div>'; document.body.append(RUN.ui);
+  RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div><button class="gback" type="button"></button>'; document.body.append(RUN.ui); { const b = RUN.ui.querySelector('.gback'); b.textContent = '‹ ' + RS.back; b.addEventListener('click', (e) => { e.stopPropagation(); stat('런게임 중간에 나감'); runExit(); }); }
   RUN.panel = document.createElement('div'); RUN.panel.id = 'runPanel'; RUN.panel.className = 'modal'; RUN.panel.hidden = true; RUN.panel.innerHTML = '<div class="panel"></div>'; document.body.append(RUN.panel);
   addEventListener('keydown', (e) => { if (!RUN.on) return; e.stopImmediatePropagation(); if (RUN.mode !== 'go') return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') runLane(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') runLane(1); else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (!e.repeat) runJump(); e.preventDefault(); } }, true);
   addEventListener('keyup', (e) => { if (RUN.on) e.stopImmediatePropagation(); }, true);
@@ -3348,7 +3404,7 @@ function runCourse() { // the same road for everyone: stones and low walls to le
   while (z > -RUN.LEN + 20) {
     const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 15 : sec === 1 ? 12 : 13, k = i % 9, lane = (i * 5 + Math.floor(i / 3)) % 3, f0 = (i * 3) % RUN_FRUIT.length, other = (lane + 1 + (i % 2)) % 3;
     if (sec >= 1 && (k === 3 || k === 7)) { const kind = k === 3 ? 'sheep' : 'goat'; add(kind, lane, z); add(kind, (lane + 1) % 3, z - 1.4); }
-    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 && sec > 0; add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 2.9 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
+    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 && sec > 0; add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 2.65 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
     else if (k === 4 || k === 8) add('wall', lane, z);
     else if (k === 2 || k === 5) add('thorn', lane, z);
     else add('stone', lane, z);
@@ -3361,8 +3417,10 @@ function runCourse() { // the same road for everyone: stones and low walls to le
 }
 function runPlace(o) { const x = RT.x(o.z) + o.lx, y = RT.h(x, o.z); o.m.position.set(x, y + (o.type === 'stone' ? -0.05 : o.h), o.z); }
 function runHud() {
-  const u = RUN.ui; u.querySelector('.rb').innerHTML = [0, 1, 2].map((i) => `<i class="${i < RUN.burden ? 'on' : ''}"></i>`).join('');
-  u.querySelector('.rl').textContent = `${RS.left} ${Math.max(0, Math.round(RUN.LEN + RUN.z))} m`; u.querySelector('.rf').textContent = RUN.fruit ? `${RS.fruit} ${RUN.fruit}` : '';
+  const u = RUN.ui, ko = LANG === 'ko'; // one quiet card: the burdens still carried, and the produce gathered with its own picture
+  u.querySelector('.rb').innerHTML = `<span>${ko ? '짐' : 'Burdens'}</span>` + [0, 1, 2].map((i) => `<i class="${i < RUN.burden ? 'on' : ''}"></i>`).join('');
+  u.querySelector('.rl').textContent = `${RS.left} ${Math.max(0, Math.round(RUN.LEN + RUN.z))} m`;
+  const rf = u.querySelector('.rf'); if (RUN.fruit !== rf.n) { rf.n = RUN.fruit; rf.innerHTML = `<img src="/assets/run/fig.png" alt=""><b>${RUN.fruit}</b><span>${ko ? '거둔 열매' : 'gathered'}</span>`; rf.classList.remove('pop'); void rf.offsetWidth; if (RUN.fruit) rf.classList.add('pop'); }
 }
 function runToast(t, sec = 2.4) { const m = RUN.ui.querySelector('.rm'); m.textContent = t; m.classList.add('on'); clearTimeout(RUN.tt); RUN.tt = setTimeout(() => m.classList.remove('on'), sec * 1000); }
 function runPanel(html, buttons) {
@@ -3383,7 +3441,7 @@ function runReset() {
 function runGo() { (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }).plays++; RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
 function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
 function runJump() { // tap once to leap; tap again in the air to leap once more, higher
-  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.max(RUN.jv, 0) + 6.6; buzz([8, 20, 12]); stat('런게임 두 번 뛰기'); }
+  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.max(RUN.jv, 4.6); buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
 }
 function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
 function runUpdate(dt) {
@@ -3400,7 +3458,7 @@ function runUpdate(dt) {
       const dz = Math.abs(o.z - RUN.z), same = Math.abs(o.lx - RUN.x) < 0.85;
       if (o.type === 'cairn') { if (o.z >= RUN.z) { o.done = true; if (RUN.burden > 0) { RUN.burden--; runToast(RS.drop); play('chime', 0.55); stat('런게임 짐 내려놓음'); } } continue; }
       if (dz > 0.8 || !same) continue;
-      if (RUN_FRUIT.includes(o.type)) { if (RUN.jh < o.h - 1.3) continue; o.done = true; o.m.visible = false; RUN.fruit++; play('chime', 0.12); continue; }
+      if (RUN_FRUIT.includes(o.type)) { if (RUN.jh < o.h - 1.3) continue; o.done = true; o.m.visible = false; RUN.fruit++; sfxPick(); continue; }
       if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); play('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'wall', 'thorn', 'sheep', 'goat'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
       if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.6)) continue;
       if (RUN.safe > 0 || RUN.fallT > 0) continue;
@@ -3444,7 +3502,8 @@ function runExit() { // back out of the same door, into the ruins
 }
 const RUN_GLOW = [];
 function alphaTex(N, fn) { const a = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1, o = (y * N + x) * 4; a[o] = a[o + 1] = a[o + 2] = 255; a[o + 3] = Math.max(0, Math.min(255, Math.round(fn(u, v) * 255 + (Math.random() - 0.5) * 2))); } const t = new THREE.DataTexture(a, N, N); t.needsUpdate = true; t.magFilter = t.minFilter = THREE.LinearFilter; return t; }
-function makePortal() { // a round gate of light standing before the doorway: a glowing rim, a slow swirl inside, motes drifting round it
+const PORTAL_TINT = { race: [0xffc978, 0xffe2a8, 0xfff1d2, 0xffd58a, 0xffe6b0], stones: [0xd99a52, 0xe8b884, 0xf2d4ae, 0xdc9a50, 0xeec08a], horn: [0xfff6e4, 0xfffbf2, 0xfffef9, 0xfff3d8, 0xfffaf0], cord: [0xf2a07a, 0xf6c0a0, 0xfad8c4, 0xee8c6a, 0xf6b898], order: [0xb8c48a, 0xd2dcae, 0xe8eed2, 0xb0be7c, 0xd6e0b2] }; // each game its own light: gold for the race, ochre for the stones, near white for the horns, a scarlet warmth for Rahab's cord
+function makePortal(k = 'race') { // a round gate of light standing before the doorway: a glowing rim, a slow swirl inside, motes drifting round it
   const g = new THREE.Group(), add = (m) => { m.renderOrder = 7; g.add(m); return m; }, mat = (map, color, op) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
   if (!RUN.ptex) RUN.ptex = {
     halo: alphaTex(128, (u, v) => { const r = Math.hypot(u, v); return Math.pow(Math.max(0, 1 - r), 2) * 0.9; }),
@@ -3452,13 +3511,14 @@ function makePortal() { // a round gate of light standing before the doorway: a 
     swirl: alphaTex(256, (u, v) => { const r = Math.hypot(u, v), a = Math.atan2(v, u), s = 0.5 + 0.5 * Math.sin(a * 3 + r * 9); return r > 0.8 ? 0 : (0.25 + 0.55 * s * s) * Math.pow(r / 0.8, 0.8) * (1 - Math.pow(r / 0.8, 6)) + Math.max(0, 1 - r / 0.35) * 0.25; }),
   };
   const T = RUN.ptex;
-  g.userData.halo = add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), mat(T.halo, 0xffc978, 0.55)));
-  g.userData.swirl = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, 0xffe2a8, 0.75))); g.userData.swirl.position.z = 0.02;
-  g.userData.swirl2 = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, 0xfff1d2, 0.4))); g.userData.swirl2.position.z = 0.03;
-  g.userData.rim = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.rim, 0xffd58a, 1))); g.userData.rim.position.z = 0.04;
-  const n = 46, pos = new Float32Array(n * 3); g.userData.mote = []; for (let i = 0; i < n; i++) g.userData.mote.push([Math.random() * TAU, 1.05 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.6]);
+  g.userData.halo = add(new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), mat(T.halo, (PORTAL_TINT[k] || PORTAL_TINT.race)[0], 0.55)));
+  g.userData.swirl = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, (PORTAL_TINT[k] || PORTAL_TINT.race)[1], 0.75))); g.userData.swirl.position.z = 0.02;
+  g.userData.swirl2 = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, (PORTAL_TINT[k] || PORTAL_TINT.race)[2], 0.4))); g.userData.swirl2.position.z = 0.03;
+  g.userData.rim = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.rim, (PORTAL_TINT[k] || PORTAL_TINT.race)[3], 1))); g.userData.rim.position.z = 0.04;
+  const n = 20, pos = new Float32Array(n * 3); g.userData.mote = []; for (let i = 0; i < n; i++) g.userData.mote.push([Math.random() * TAU, 1.05 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.6]);
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.userData.pts = add(new THREE.Points(pg, new THREE.PointsMaterial({ map: T.halo, color: 0xffe6b0, size: 0.16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  g.userData.pts = add(new THREE.Points(pg, new THREE.PointsMaterial({ map: T.halo, color: (PORTAL_TINT[k] || PORTAL_TINT.race)[4], size: 0.16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  const shape = { race: [1, 1], stones: [0.86, 1.22], horn: [1.12, 0.9], cord: [0.72, 1.3], order: [1.04, 1.04] }[k] || [1, 1]; g.scale.set(shape[0] * 0.82, shape[1] * 0.82, 1); g.userData.base = shape; // a round gate for the race, a tall arch for the stones, a wide one for the horns, a narrow one for the cord
   scene.add(g); return g;
 }
 function animPortal(g, t) {
@@ -3468,7 +3528,7 @@ function animPortal(g, t) {
 function runDoors() { // after the fall: a round gate of light before two doorways; walk into it to run
   if (!G.collapsed || G.phase !== 'play' || RUN.on || G.stage < 5) { RUN_GLOW.forEach((s) => { s.visible = false; }); return; }
   const spots = WORLD.houseSpots || [];
-  if (!RUN_GLOW.length) RUN_DOORS.forEach(() => RUN_GLOW.push(makePortal()));
+  if (!RUN_GLOW.length) RUN_DOORS.forEach(() => RUN_GLOW.push(makePortal('race')));
   let inZone = null;
   RUN_DOORS.forEach((k, i) => {
     const p = spots[k], s = RUN_GLOW[i]; if (!p) return; const d = runDoor(p), [x, z] = d.at(d.lx, d.hz + 0.45); s.position.set(x, groundY(x, z) + 1.35, z); s.rotation.y = p[2]; s.visible = true; animPortal(s, G.now + i * 3);
@@ -3505,7 +3565,18 @@ function lookItem(it) {
   it.t0 = G.now; const m = it.m, s0 = m.scale.x; let k = 0; const up = () => { k += 1; m.scale.setScalar(s0 * (1 + 0.25 * Math.sin((k / 18) * Math.PI))); if (k < 18) requestAnimationFrame(up); else m.scale.setScalar(s0); }; up();
 }
 // date palms: tap one near you and a ripe date drops into your hand (Joshua 5:12: that year they ate of the fruit of the land of Canaan)
-const DATES = { t: 0, sp: null, a: null };
+const DATES = { t: 0, sp: null, a: null, go: null };
+function walkToPalm(p) { // tap a palm: the pilgrim walks over to it, stops under the fronds, and a date drops into the hand
+  if (G.phase !== 'play' || RIDE.on || G.kneel || ACT.going) return; if (AUTO.on) setAuto(false, true);
+  const dx = P.x - p[0], dz = P.z - p[1], d = Math.hypot(dx, dz) || 1, r = 1.25;
+  DATES.go = { p, x: p[0] + (dx / d) * r, z: p[1] + (dz / d) * r, until: G.now + 3 + d / CFG.speed * 1.6 }; buzz(6); stat('대추야자로 걸어가기');
+  if (d < r + 0.35) { DATES.go = null; eatDate(p); }
+}
+function palmSteer() { // called from the movement step: returns the way to walk, or null
+  const g = DATES.go; if (!g) return null; if (G.now > g.until) { DATES.go = null; eatDate(g.p); return null; }
+  const dx = g.x - P.x, dz = g.z - P.z, d = Math.hypot(dx, dz); if (d < 0.3) { DATES.go = null; P.heading = Math.atan2(g.p[0] - P.x, g.p[1] - P.z); eatDate(g.p); return null; }
+  return [dx / d, dz / d];
+}
 function ripenDates(im) { // the clusters ripen from yellow to the deep red of the dates of the plain of Jericho
   if (!im) return; const m = im.material, prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -3516,7 +3587,7 @@ function ripenDates(im) { // the clusters ripen from yellow to the deep red of t
 function hitPalm(sx, sy) {
   if (!WORLD.palms || !M.palm || (G.phase !== 'play' && G.phase !== 'beat') || RUN.on) return null; let best = null, bd = 1e9;
   WORLD.palms.forEach((p, i) => {
-    if (i >= M.palm.count) return; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 12) return; const y0 = groundY(p[0], p[1]);
+    if (i >= M.palm.count) return; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 26) return; const y0 = groundY(p[0], p[1]);
     for (let k = 0; k <= 6; k++) { V1.set(p[0], y0 + 0.6 + k * 1.1 * p[3], p[1]).project(camera); if (V1.z > 1) continue; const e = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy) - (k >= 5 ? 45 : 0); if (e < 42 && e + d * 2 < bd) { bd = e + d * 2; best = p; } }
   });
   return best;
@@ -3525,7 +3596,7 @@ function eatDate(p) {
   if (G.now < DATES.t) return; DATES.t = G.now + 1.8;
   if (!DATES.sp) { const t = texLoader.load('/assets/run/date.png'); t.colorSpace = THREE.SRGBColorSpace; DATES.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); DATES.sp.renderOrder = 6; scene.add(DATES.sp); }
   const s = p[3], y0 = groundY(p[0], p[1]), from = new THREE.Vector3(p[0] + Math.sin(P.heading) * 0.3, y0 + 5.6 * s, p[1] + Math.cos(P.heading) * 0.3), sp = DATES.sp, t0 = G.now;
-  if (!P.moving) P.heading = Math.atan2(p[0] - P.x, p[1] - P.z);
+  P.heading = Math.atan2(p[0] - P.x, p[1] - P.z);
   sp.visible = true; sp.scale.setScalar(0.17); buzz(8); stat('대추야자 먹기');
   const T = LANG === 'ko' ? '대추야자 한 알, 달고 부드러워요.\n"그 해에 가나안 땅의 소출을 먹었더라" (수 5:12)' : 'A date, soft and sweet.\n"They did eat of the fruit of the land of Canaan that year." (Josh 5:12)';
   const step = () => {
@@ -3535,6 +3606,19 @@ function eatDate(p) {
     sp.visible = false; DATES.said = false;
   };
   step();
+}
+
+// little synthesised sounds for the race: a bright double pluck when produce is gathered, a breath of air on a jump (higher and with a glint on the second)
+function sfxPick() {
+  if (!SND.ctx || !SET.sound) return; const c = SND.ctx, t = c.currentTime;
+  [[784, 0], [1175, 0.06]].forEach(([f, d]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(f * 1.02, t + d + 0.2);
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.28); o.connect(g); g.connect(SND.sfx); o.start(t + d); o.stop(t + d + 0.3); });
+}
+function sfxJump(high) {
+  if (!SND.ctx || !SET.sound) return; const c = SND.ctx, t = c.currentTime, n = Math.round(c.sampleRate * 0.35), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.3; f.frequency.setValueAtTime(high ? 900 : 500, t); f.frequency.exponentialRampToValueAtTime(high ? 2600 : 1500, t + 0.25);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(high ? 0.32 : 0.26, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); s.connect(f); f.connect(g); g.connect(SND.sfx); s.start(t); s.stop(t + 0.36);
+  if (high) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1568, t + 0.05); h.gain.setValueAtTime(0.0001, t + 0.05); h.gain.exponentialRampToValueAtTime(0.1, t + 0.06); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(h); h.connect(SND.sfx); o.start(t + 0.05); o.stop(t + 0.42); }
 }
 
 // ── post: bloom, filmic tone curve, grade, vignette, grain (high tier only) ─
@@ -3643,6 +3727,326 @@ function renderFrame() {
   q.material = POST.fin; renderer.setRenderTarget(null); renderer.render(POST.scene, POST.cam);
 }
 
+// ── three more doorways in the fallen city, three small games drawn on a canvas ─────────────
+// 기억의 돌 (Joshua 4:3–7): twelve stones from the dry bed of the Jordan, stacked one on another; say aloud what you thank God for and it is carved on the stone; then answer the child's question (4:6). A memorial, not a wishing cairn.
+// 일곱 번의 나팔 (Joshua 6:4–16): blow with the priests in time, keep the silence you were told to keep, and on the seventh day the long blast and the shout.
+// 라합의 붉은 줄 (Joshua 2:15–21): let the two men down the wall by the scarlet cord while the watchmen's torches pass, then tie the cord in the window.
+const MG = { on: false, game: null, armed: true, door: null, cv: null, cx: null, w: 0, h: 0, dpr: 1, t: 0, down: false, S: null, glow: [] };
+const MG_DOORS = [[3, 'stones'], [8, 'horn'], [4, 'cord'], [6, 'order']]; // which fallen house leads to which game
+const MGT = {
+  ko: {
+    back: '돌아가기', start: '시작', again: '다시 하기',
+    stones: { title: '기억의 돌', ref: '여호수아 4:3–7', verse: '“이 돌들은 이스라엘 자손에게\n영원한 기념이 되리라”', how: '요단을 건너게 하신 하나님을 기억하며 돌을 쌓습니다. 흔들리는 돌을 눌러 떨어뜨리세요. 놓기 전에 마이크를 누르고 감사한 일이나 건너온 일을 말하면, 그 말이 돌에 새겨집니다.', mic: '말하기', listening: '듣고 있어요…', type: '글로 쓰기', placeholder: '기억하고 싶은 은혜', ok: '새기기', nomic: '이 브라우저는 음성 입력을 지원하지 않아요. 글로 써 주세요', fell: '돌이 미끄러졌어요. 다시 놓아 보세요', perfect: '꼭 맞았어요', done: '열두 돌이 섰습니다', res: ['쌓은 돌', '꼭 맞은 돌', '새긴 기억'], note: '말한 내용은 이 화면에만 새겨지고 저장되지 않아요.', ask: '훗날 아이가 묻습니다.\n“이 돌들은 무슨 뜻이에요?”', askRef: '여호수아 4:6–7', answers: [['요단 물이 끊어져, 우리가 마른 땅으로 건넜단다', true], ['소원을 빌면 이루어지는 돌이란다', false], ['우리가 힘이 세서 쌓은 탑이란다', false]], right: '맞아요. 돌은 소원을 비는 것이 아니라, 하나님이 하신 일을 기억하고 다음 세대에 말해 주기 위한 것입니다.', wrong: '여호수아는 이렇게 답하라고 했어요. “요단 물이 언약궤 앞에서 끊어졌다.” 돌은 소원이 아니라 기억입니다.', tribes: ['르우벤', '시므온', '유다', '잇사갈', '스불론', '에브라임', '므낫세', '베냐민', '단', '아셀', '갓', '납달리'] },
+    horn: { title: '일곱 번의 나팔', ref: '여호수아 6:4–16', verse: '“너희는 외치지 말며 …\n내가 너희에게 외치라 하는 날에 외칠지니라”', how: '원이 나팔에 닿을 때 누르세요. 긴 띠는 끝날 때까지 누르고 있으세요. 회색 ‘침묵’ 구간에서는 아무것도 누르지 마세요.', day: (n) => `${['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째'][n]} 날`, silence: '침묵', shout: '외치라!', shoutBtn: '외치기', res: ['맞춘 나팔', '지킨 침묵', '정확도'], done: '성벽이 무너져 내렸습니다', great: '좋아요', good: '맞아요', miss: '놓쳤어요', broke: '쉿 — 아직 외칠 때가 아니에요' },
+    cord: { title: '라합의 붉은 줄', ref: '여호수아 2:15–21', verse: '“붉은 줄을 창문에 매고 …\n라합이 붉은 줄을 창문에 매니라”', how: '누르고 있는 동안 줄을 내려요. 파수꾼의 횃불이 다가오면 손을 떼고 기다리세요. 빛 속에서 움직이면 들킵니다.', caught: '들켰어요! 조금 끌어올려요', safe: '내려섰어요 — 산으로, 사흘 동안 숨으세요', tie: '창문을 눌러 붉은 줄을 매세요', res: ['내려보낸 사람', '들킨 횟수', '걸린 시간'], done: '붉은 줄이 창문에 매였습니다' },
+    order: { title: '행렬을 세우라', ref: '여호수아 6:6–9', verse: '“무장한 자들은 나팔 부는 제사장들 앞에서 행진하며\n후군은 궤 뒤를 따르며”', how: '첫째, 성을 도는 행렬의 순서를 말씀대로 세우세요. 카드를 누르면 맨 앞자리부터 채워지고, 놓인 카드를 누르면 빠집니다. 둘째, 길 조각을 눌러 돌려 진영에서 성까지 길을 이으세요.', cards: ['무장한 선봉', '나팔 부는 제사장 일곱', '언약궤', '후군'], front: '앞', rear: '뒤', p1: '1. 행렬 순서', p2: '2. 길 잇기', wrong: '순서가 아직 달라요. 위의 말씀을 다시 읽어 보세요', hint: '궤 앞에 나팔, 나팔 앞에 무장한 자', right: '말씀대로 섰습니다', camp: '진영', city: '여리고', walk: '행렬이 걷습니다', done: '행렬이 성을 돌았습니다', res: ['순서 시도', '돌린 횟수', '걸린 시간'], sec: '초' },
+  },
+  en: {
+    back: 'Back', start: 'Start', again: 'Again',
+    stones: { title: 'Stones of Remembrance', ref: 'Joshua 4:3–7', verse: '“These stones shall be for a memorial\nunto the children of Israel for ever”', how: 'Stack stones to remember the God who brought you over the Jordan. Tap to drop the swinging stone. Before you drop it, press the mic and say something you are thankful for: your words are carved on the stone.', mic: 'Speak', listening: 'Listening…', type: 'Write', placeholder: 'A grace to remember', ok: 'Carve', nomic: 'This browser has no voice input. Please write it instead', fell: 'The stone slid off. Try again', perfect: 'A perfect fit', done: 'Twelve stones stand', res: ['Stones laid', 'Perfect fits', 'Memories carved'], note: 'What you say stays on this screen and is not saved.', ask: 'One day a child asks,\n“What do these stones mean?”', askRef: 'Joshua 4:6–7', answers: [['The waters of the Jordan were cut off, and we crossed on dry ground', true], ['They are lucky stones that grant wishes', false], ['We were strong, so we built a tower', false]], right: 'Yes. The stones are not for making wishes: they are for remembering what God did, and telling the next generation.', wrong: 'Joshua told them to answer: “The waters of Jordan were cut off before the ark.” The stones are a memory, not a wish.', tribes: ['Reuben', 'Simeon', 'Judah', 'Issachar', 'Zebulun', 'Ephraim', 'Manasseh', 'Benjamin', 'Dan', 'Asher', 'Gad', 'Naphtali'] },
+    horn: { title: 'Seven Trumpets', ref: 'Joshua 6:4–16', verse: '“Ye shall not shout … until the day I bid you shout;\nthen shall ye shout”', how: 'Tap as each ring reaches the horn. Hold through the long bands. In the grey silence, press nothing.', day: (n) => `Day ${n + 1}`, silence: 'Silence', shout: 'Shout!', shoutBtn: 'Shout', res: ['Blasts in time', 'Silences kept', 'Accuracy'], done: 'The wall fell down flat', great: 'Great', good: 'Good', miss: 'Missed', broke: 'Hush — not yet the time to shout' },
+    cord: { title: 'The Scarlet Cord', ref: 'Joshua 2:15–21', verse: '“Thou shalt bind this line of scarlet thread in the window …\nand she bound the scarlet line in the window”', how: 'Hold to let the cord down. When a watchman’s torch comes near, let go and wait. Moving in the light gives you away.', caught: 'Seen! Pull up a little', safe: 'Down safe — to the mountain, hide three days', tie: 'Tap the window to bind the scarlet cord', res: ['Men let down', 'Times seen', 'Time'], done: 'The scarlet cord is bound in the window' },
+    order: { title: 'Set the Procession', ref: 'Joshua 6:6–9', verse: '“The armed men went before the priests that blew with the trumpets,\nand the rearward came after the ark”', how: 'First, put the procession round the city in the order the Word gives. Tap a card to fill the front place first; tap a placed card to take it back. Then tap the road pieces to turn them and join the camp to the city.', cards: ['Armed vanguard', 'Seven priests with horns', 'The ark', 'Rear guard'], front: 'Front', rear: 'Rear', p1: '1. The order', p2: '2. The road', wrong: 'Not yet the right order. Read the verse above again', hint: 'Horns before the ark, armed men before the horns', right: 'Set as the Word says', camp: 'Camp', city: 'Jericho', walk: 'The procession walks', done: 'The procession went round the city', res: ['Tries at the order', 'Turns', 'Time'], sec: 's' },
+  },
+};
+const MS = () => MGT[LANG] || MGT.en;
+
+function mgSetup() {
+  if (MG.cv) return;
+  const wrap = document.createElement('div'); wrap.id = 'mg'; wrap.hidden = true;
+  wrap.innerHTML = '<canvas></canvas><div class="mgTop"><span class="a"></span><span class="b"></span></div><div class="mgToast"></div><div class="mgBar"></div><button class="gback" type="button"></button><div id="mgPanel" class="modal" hidden><div class="panel"></div></div>';
+  document.body.append(wrap); MG.wrap = wrap; MG.cv = wrap.querySelector('canvas'); MG.cx = MG.cv.getContext('2d'); MG.panel = wrap.querySelector('#mgPanel'); MG.bar = wrap.querySelector('.mgBar'); MG.top = wrap.querySelector('.mgTop'); MG.toastEl = wrap.querySelector('.mgToast');
+  { const b = wrap.querySelector('.gback'); b.textContent = '‹ ' + MS().back; b.addEventListener('click', (e) => { e.stopPropagation(); stat('미니게임 중간에 나감:' + MG.game); mgExit(); }); }
+  const size = () => { MG.dpr = Math.min(2, window.devicePixelRatio || 1); MG.w = innerWidth; MG.h = innerHeight; MG.cv.width = MG.w * MG.dpr; MG.cv.height = MG.h * MG.dpr; }; size(); addEventListener('resize', size);
+  const down = (e) => { if (!MG.on || !MG.panel.hidden) return; e.preventDefault(); MG.down = true; MG.S && MG.S.press && MG.S.press(e.clientX, e.clientY); };
+  const up = () => { if (!MG.on) return; MG.down = false; MG.S && MG.S.release && MG.S.release(); };
+  MG.cv.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  addEventListener('keydown', (e) => { if (!MG.on) return; e.stopImmediatePropagation(); if (e.code === 'Escape') { mgExit(); return; } if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && MG.panel.hidden && document.activeElement?.tagName !== 'INPUT') { e.preventDefault(); MG.down = true; MG.S && MG.S.press && MG.S.press(MG.w / 2, MG.h / 2); } }, true);
+  addEventListener('keyup', (e) => { if (!MG.on) return; if (e.code === 'Space' || e.code === 'Enter') { MG.down = false; MG.S && MG.S.release && MG.S.release(); } }, true);
+}
+function mgPanel(html, buttons) {
+  const p = MG.panel.querySelector('.panel'); p.innerHTML = html; const row = document.createElement('div'); row.className = 'row';
+  for (const [label, fn, ghost] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (ghost ? ' ghost' : ''); b.textContent = label; b.addEventListener('click', fn); row.append(b); }
+  p.append(row); MG.panel.hidden = false;
+}
+function mgToast(t, sec = 1.8) { const m = MG.toastEl; m.textContent = t; m.classList.add('on'); clearTimeout(MG.tt); MG.tt = setTimeout(() => m.classList.remove('on'), sec * 1000); }
+function mgTop(a, b) { MG.top.querySelector('.a').textContent = a || ''; MG.top.querySelector('.b').textContent = b || ''; }
+function mgEnter(game, door) {
+  mgSetup(); MG.on = true; MG.game = game; MG.door = door; MG.armed = false; G.phase = 'mini'; dropInput(); if (AUTO.on) setAuto(false, true);
+  document.body.classList.add('running'); MG.wrap.hidden = false; MG.bar.innerHTML = ''; mgTop('', ''); stat('미니게임 입장:' + game);
+  ({ stones: ['bg_stones.jpg', 'st1.webp', 'st2.webp', 'st3.webp'], horn: ['bg_horn.jpg'], cord: ['bg_cord.jpg', 'spy.webp'], order: ['bg_order.jpg', 'pc0.webp', 'pc1.webp', 'pc2.webp', 'pc3.webp'] }[game] || []).forEach(mgImg);
+  const T = MS()[game]; MG.S = MG_GAMES[game](); MG.S.intro = true;
+  mgPanel(`<small class="rcap">${T.ref}</small><h2>${T.title}</h2><p class="rverse">${T.verse.replace('\n', '<br>')}</p><p>${T.how}</p>`, [[MS().back, mgExit, true], [MS().start, () => { MG.panel.hidden = true; MG.S.intro = false; MG.S.start && MG.S.start(); stat('미니게임 시작:' + game); play('chime', 0.35); }]]);
+}
+function mgExit() {
+  if (MG.rec) { try { MG.rec.abort(); } catch { /* fine */ } MG.rec = null; }
+  MG.on = false; MG.S = null; MG.wrap.hidden = true; MG.panel.hidden = true; document.body.classList.remove('running'); G.phase = 'play';
+}
+function mgEnd(stats, msg) {
+  const T = MS()[MG.game]; stat('미니게임 완료:' + MG.game);
+  mgPanel(`<small class="rcap">${T.ref}</small><h2>${msg}</h2><div class="rres">${stats.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>${MG.game === 'stones' ? `<p style="font-size:13px;opacity:.7">${T.note}</p>` : ''}`, [[MS().back, mgExit, true], [MS().again, () => { MG.panel.hidden = true; MG.S = MG_GAMES[MG.game](); MG.S.start && MG.S.start(); }]]);
+}
+function mgUpdate(dt) {
+  MG.t += dt; const c = MG.cx; c.setTransform(MG.dpr, 0, 0, MG.dpr, 0, 0);
+  if (MG.S) { if (!MG.S.intro && MG.panel.hidden) MG.S.step(dt); MG.S.draw(c, MG.w, MG.h); }
+}
+function mgDoors() { // the portals for these three doors: drawn and entered like the race's
+  if (!G.collapsed || G.phase !== 'play' || RUN.on || MG.on || G.stage < 5) { MG.glow.forEach((s) => { s.visible = false; }); return; }
+  const spots = WORLD.houseSpots || []; if (!MG.glow.length) MG_DOORS.forEach(([, game]) => MG.glow.push(makePortal(game)));
+  let hit = null;
+  MG_DOORS.forEach(([k, game], i) => {
+    const p = spots[k], s = MG.glow[i]; if (!p) return; const d = runDoor(p), [x, z] = d.at(d.lx, d.hz + 0.45); s.position.set(x, groundY(x, z) + 1.35, z); s.rotation.y = p[2]; s.visible = true; animPortal(s, G.now + i * 2 + 7);
+    const dx = P.x - p[0], dz = P.z - p[1], lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx - d.lx) < 1.0 && lz > d.hz - 1.2 && lz < d.hz + 0.75) hit = [game, k];
+  });
+  if (!hit) MG.armed = true; else if (MG.armed) mgEnter(hit[0], hit[1]);
+}
+
+// small drawing helpers; the paintings and sprites were made with Higgsfield
+const MGI = {}; function mgImg(n) { if (!MGI[n]) { const im = new Image(); im.src = `/assets/mg/${n}`; MGI[n] = im; } return MGI[n]; }
+function mgCover(c, n, W, H) { // a painted background filling the screen like CSS cover; returns where it was drawn so things can sit on it
+  const im = mgImg(n), iw = im.naturalWidth || 864, ih = im.naturalHeight || 1536, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k, x = (W - w) / 2, y = (H - h) / 2;
+  if (im.complete && im.naturalWidth) c.drawImage(im, x, y, w, h); else { c.fillStyle = '#2a2420'; c.fillRect(0, 0, W, H); }
+  return { x, y, w, h, at: (u, v) => [x + u * w, y + v * h] };
+}
+const mgR = (a, b) => a + Math.random() * (b - a);
+function mgSky(c, w, h, top, mid, bot) { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(0.55, mid); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+function mgStoneShape(seed, w, h) { // an irregular river stone as a closed path of points
+  const pts = [], n = 11; let q = seed * 9301 + 49297; const r = () => { q = (q * 9301 + 49297) % 233280; return q / 233280; };
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, k = 0.86 + r() * 0.16; pts.push([Math.cos(a) * w * 0.5 * k, Math.sin(a) * h * 0.5 * (0.9 + r() * 0.12)]); }
+  return pts;
+}
+function mgDrawStone(c, x, y, s, label, glow) {
+  c.save(); c.translate(x, y); c.rotate(s.rot || 0);
+  const im = mgImg(s.img); c.shadowColor = glow ? 'rgba(255,214,140,.85)' : 'rgba(0,0,0,.45)'; c.shadowBlur = glow ? 24 : 10; c.shadowOffsetY = glow ? 0 : 4;
+  if (im.complete && im.naturalWidth) c.drawImage(im, -s.w / 2, -s.h / 2, s.w, s.h); c.shadowColor = 'transparent';
+  if (label) { c.font = `600 ${Math.max(13, Math.min(18, s.h * 0.32))}px var(--serif), serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const t = label.length > 16 ? label.slice(0, 15) + '…' : label; c.fillStyle = 'rgba(255,250,238,.45)'; c.fillText(t, 0, 1.3); c.fillStyle = 'rgba(46,34,24,.88)'; c.fillText(t, 0, 0); } // carved: a dark cut with a light lip under it
+  c.restore();
+}
+
+// ── 1. 기억의 돌 ─────────────────────────────────────────
+function mgStones() {
+  const T = MS().stones, S = { stack: [], cur: null, fall: null, n: 0, perfect: 0, carved: 0, camY: 0, done: false, words: [] };
+  const mk = (i) => { const w = mgR(122, 156), h = w * mgR(0.5, 0.6), tone = mgR(0, 1); return { w, h, img: ['st1.webp', 'st2.webp', 'st3.webp'][i % 3], rot: 0, c1: `hsl(${32 + tone * 10},${14 + tone * 10}%,${70 - tone * 8}%)`, c2: `hsl(${28 + tone * 8},${16 + tone * 8}%,${46 - tone * 8}%)`, flecks: Array.from({ length: 26 }, () => [mgR(-w / 2, w / 2), mgR(-h / 2, h / 2), mgR(-1.6, 1.6)]), label: T.tribes[i], own: false }; };
+  const bar = () => { MG.bar.innerHTML = ''; const b1 = document.createElement('button'), b2 = document.createElement('button'); b1.className = 'mgb'; b2.className = 'mgb ghost'; b1.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2Z" fill="currentColor"/></svg><span>${T.mic}</span>`; b2.textContent = T.type; b1.addEventListener('click', listen); b2.addEventListener('click', write); MG.bar.append(b1, b2); };
+  const carve = (t) => { t = (t || '').trim(); if (!t || !S.cur) return; S.cur.label = t.slice(0, 40); S.cur.own = true; S.words.push(t); stat('기억의 돌 감사 새김'); mgToast('“' + t.slice(0, 40) + '”', 2.6); };
+  const listen = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { mgToast(T.nomic, 3); write(); return; }
+    if (MG.rec) { try { MG.rec.stop(); } catch { /* fine */ } return; }
+    const r = new SR(); MG.rec = r; r.lang = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP', vi: 'vi-VN', tl: 'fil-PH', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', ur: 'ur-PK', ar: 'ar-SA' }[LANG] || 'en-US'; r.interimResults = true; r.maxAlternatives = 1;
+    const b = MG.bar.querySelector('.mgb'); b.classList.add('rec'); b.querySelector('span').textContent = T.listening; stat('기억의 돌 음성 사용');
+    let last = ''; r.onresult = (e) => { last = Array.from(e.results).map((x) => x[0].transcript).join(' '); if (S.cur) S.cur.label = last.slice(0, 40); };
+    r.onerror = () => { mgToast(T.nomic, 3); }; r.onend = () => { MG.rec = null; b.classList.remove('rec'); b.querySelector('span').textContent = T.mic; if (last) carve(last); };
+    try { r.start(); } catch { MG.rec = null; mgToast(T.nomic, 3); write(); }
+  };
+  const write = () => { MG.bar.innerHTML = ''; const f = document.createElement('form'); f.className = 'mgw'; f.innerHTML = `<input maxlength="40" placeholder="${T.placeholder}"><button class="mgb" type="submit">${T.ok}</button>`; f.addEventListener('submit', (e) => { e.preventDefault(); carve(f.querySelector('input').value); bar(); }); MG.bar.append(f); setTimeout(() => f.querySelector('input').focus(), 30); };
+  S.start = () => { S.stack = []; S.n = 0; S.perfect = 0; S.carved = 0; S.words = []; S.done = false; S.cur = mk(0); S.camY = 0; S.hx = MG.w / 2; S.hy = MG.h * 0.84 - 150; bar(); mgTop(`${T.title}`, `1 / 12`); };
+  S.press = () => { if (!S.cur || S.fall || S.done || !Number.isFinite(S.hx)) return; S.fall = { s: S.cur, x: S.hx, y: S.hy, vy: 0 }; S.cur = null; buzz(6); };
+  S.step = (dt) => {
+    const W = MG.w, H = MG.h, ground = H * 0.84, top = S.stack.length ? S.stack[S.stack.length - 1] : null, topY = top ? top.y - top.s.h / 2 : ground;
+    S.camY = damp(S.camY, Math.max(0, H * 0.62 - topY + 0), 4, dt); // the view rises with the pile
+    if (S.cur) { const sp = 1.3 + S.n * 0.07; S.hx = W / 2 + Math.sin(MG.t * sp) * Math.min(W * 0.32, 170); S.hy = topY - 150 - S.camY * 0; }
+    const f = S.fall; if (f) { f.vy += 1800 * dt; f.y += f.vy * dt; const land = topY - f.s.h / 2;
+      if (f.y >= land) { const tx = top ? top.x : W / 2, half = (f.s.w + (top ? top.s.w : f.s.w * 2)) / 2, ov = 1 - Math.abs(f.x - tx) / half;
+        if (top && ov < 0.42) { f.slide = (f.slide || 0) + dt; f.x += Math.sign(f.x - tx) * 260 * dt; f.s.rot += Math.sign(f.x - tx) * 2.4 * dt; if (f.y > H + 200 - S.camY) { S.fall = null; S.cur = f.s; f.s.rot = 0; mgToast(T.fell); stat('기억의 돌 미끄러짐'); } }
+        else { f.y = land; const off = top ? f.x - tx : 0; if (Math.abs(off) < 9) { S.perfect++; mgToast(T.perfect, 1.2); sfxPick(); } else drum(0.5); f.s.rot = (top ? Math.max(-0.08, Math.min(0.08, off / 600)) : 0); S.stack.push({ s: f.s, x: f.x, y: f.y }); if (f.s.own) S.carved++; S.fall = null; S.n++; buzz(12);
+          if (S.n >= 12) { S.done = true; MG.bar.innerHTML = ''; play('chime', 0.6); setTimeout(() => mgAsk(T, () => mgEnd([[T.res[0], 12], [T.res[1], S.perfect], [T.res[2], S.carved]], T.done)), 1400); } else { S.cur = mk(S.n); mgTop(T.title, `${S.n + 1} / 12`); } } }
+    }
+  };
+  S.draw = (c, W, H) => {
+    c.save(); c.translate(0, S.camY * 0.35); mgCover(c, 'bg_stones.jpg', W, H + 2); c.restore(); // the painted riverbed drifts down a little as the pile rises
+    if (S.camY > 0) { c.fillStyle = `rgba(30,24,30,${Math.min(0.3, S.camY / 1200)})`; c.fillRect(0, 0, W, H); }
+    for (const st of S.stack) mgDrawStone(c, st.x, st.y + S.camY, st.s, st.s.label, false);
+    if (S.fall) mgDrawStone(c, S.fall.x, S.fall.y + S.camY, S.fall.s, S.fall.s.label, true);
+    if (S.cur && !S.done) { c.strokeStyle = 'rgba(255,240,210,.18)'; c.lineWidth = 1; c.setLineDash([3, 6]); c.beginPath(); c.moveTo(S.hx, S.hy + S.camY + 30); c.lineTo(S.hx, H); c.stroke(); c.setLineDash([]); mgDrawStone(c, S.hx, S.hy + S.camY, S.cur, S.cur.label, true); }
+  };
+  return S;
+}
+
+// ── 2. 일곱 번의 나팔 ─────────────────────────────────────
+function mgHorn() {
+  const T = MS().horn, BEAT = 60 / 88, S = { notes: [], t: -2, hit: 0, total: 0, kept: 0, quiet: 0, acc: [], fx: [], day: 0, end: 0, shout: false, walls: 1, cur: null };
+  const build = () => { // seven days: a few blasts and then a stretch of silence; the seventh, seven rounds, then the long blast
+    let at = 0; S.notes = []; S.days = [];
+    for (let d = 0; d < 7; d++) {
+      S.days.push(at); const n = d < 6 ? 4 + d : 12;
+      for (let i = 0; i < n; i++) { const long = i % 4 === 3 || (d === 6 && i === n - 1); S.notes.push({ t: at, len: long ? (d === 6 && i === n - 1 ? 3.2 : 1.6) * BEAT : 0, done: false, ok: null }); at += (long ? 2.2 : 1) * BEAT; }
+      if (d < 6) { S.notes.push({ t: at + BEAT * 0.5, quiet: true, len: BEAT * 3, broke: false }); at += BEAT * 4.5; }
+    }
+    S.endAt = at + BEAT; S.total = S.notes.filter((n) => !n.quiet).length; S.quiet = S.notes.filter((n) => n.quiet).length;
+  };
+  const blast = (long) => { const h = play('shofar', long ? 0.55 : 0.4); if (h) { h.s.playbackRate.value = long ? 1 : 1.12 + Math.random() * 0.06; if (!long) h.g.gain.setTargetAtTime(0, SND.ctx.currentTime + 0.22, 0.05); } return h; };
+  S.start = () => { build(); S.t = -2.2; S.hit = 0; S.kept = 0; S.acc = []; S.fx = []; S.end = 0; S.shout = false; S.walls = 1; MG.bar.innerHTML = ''; mgTop(T.day(0), ''); };
+  S.press = () => {
+    if (S.shout) return; const n = S.notes.find((x) => !x.done && !x.quiet && Math.abs(x.t - S.t) < 0.26);
+    const q = S.notes.find((x) => x.quiet && S.t > x.t && S.t < x.t + x.len); if (q && !q.broke) { q.broke = true; mgToast(T.broke, 1.6); buzz([20, 30, 20]); return; }
+    if (!n) return; const e = Math.abs(n.t - S.t); n.done = true; n.ok = e < 0.11 ? 2 : 1; S.acc.push(e); S.hit++; S.fx.push({ t: 0, txt: n.ok === 2 ? T.great : T.good }); buzz(8);
+    if (n.len) { S.cur = n; S.curH = blast(true); } else blast(false);
+  };
+  S.release = () => { if (S.cur) { const n = S.cur; S.cur = null; if (S.curH) S.curH.g.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.06); if (S.t < n.t + n.len - 0.25) { n.ok = 1; } } };
+  S.step = (dt) => {
+    if (S.end) { S.end += dt; S.walls = Math.max(0, 1 - S.end / 2.2); return; }
+    S.t += dt; for (const n of S.notes) { if (!n.done && !n.quiet && S.t - n.t > 0.26) { n.done = true; n.ok = 0; S.fx.push({ t: 0, txt: T.miss }); } if (n.quiet && !n.counted && S.t > n.t + n.len) { n.counted = true; if (!n.broke) S.kept++; } }
+    const d = S.days.filter((x) => S.t >= x - 0.5).length - 1; if (d !== S.day && d >= 0) { S.day = d; mgTop(T.day(d), ''); }
+    if (S.cur && S.t > S.cur.t + S.cur.len && S.curH) { S.curH.g.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.1); S.cur = null; }
+    S.fx = S.fx.filter((f) => (f.t += dt) < 0.8);
+    if (S.t > S.endAt && !S.shout) { S.shout = true; MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb big'; b.textContent = T.shoutBtn; b.addEventListener('click', () => { MG.bar.innerHTML = ''; play('shout', 0.9); play('collapse', 1); buzz([80, 40, 300]); S.end = 0.001; stat('나팔 게임 외침'); const acc = S.acc.length ? Math.round((S.acc.filter((e) => e < 0.11).length * 100 + S.acc.filter((e) => e >= 0.11).length * 60) / S.total) : 0; setTimeout(() => mgEnd([[T.res[0], `${S.hit} / ${S.total}`], [T.res[1], `${S.kept} / ${S.quiet}`], [T.res[2], `${acc}%`]], T.done), 2600); }); MG.bar.append(b); mgToast(T.shout, 3); }
+  };
+  S.draw = (c, W, H) => {
+    const sh = S.end ? Math.sin(S.end * 60) * 5 * S.walls : 0; c.save(); c.translate(sh, 0); const R = mgCover(c, 'bg_horn.jpg', W, H); c.restore();
+    if (S.end) { const [wx, wy] = R.at(0.5, 0.44), k = Math.min(1, S.end / 1.6); // the wall goes down in a rolling cloud of dust
+      for (let i = 0; i < 7; i++) { const x = wx + (i - 3) * W * 0.17, r = (60 + i * 7) * (0.6 + k * 1.4), gr = c.createRadialGradient(x, wy, 4, x, wy, r); gr.addColorStop(0, `rgba(214,182,140,${0.85 * k})`); gr.addColorStop(1, 'rgba(214,182,140,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, wy - k * 20, r, 0, 7); c.fill(); } }
+    const ly = H * 0.72, hx = 70, pxs = Math.min(190, W * 0.38); // the lane: rings fly in from the right to the horn on the left
+    c.fillStyle = 'rgba(20,16,12,.32)'; c.fillRect(0, ly - 34, W, 68);
+    for (const n of S.notes) { const x = hx + (n.t - S.t) * pxs; if (x > W + 80 || x + (n.len || 0) * pxs < -40) continue;
+      if (n.quiet) { c.fillStyle = n.broke ? 'rgba(190,90,70,.35)' : 'rgba(230,224,214,.22)'; c.fillRect(x, ly - 30, n.len * pxs, 60); c.fillStyle = 'rgba(255,250,240,.7)'; c.font = '600 13px var(--sans), sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(T.silence, x + 10, ly); continue; }
+      if (n.len) { c.fillStyle = n.ok === 0 ? 'rgba(120,100,80,.35)' : 'rgba(241,211,156,.45)'; c.fillRect(x, ly - 9, n.len * pxs, 18); }
+      if (!n.done || n.len) { c.beginPath(); c.arc(x, ly, 17, 0, 7); c.fillStyle = n.done ? (n.ok ? 'rgba(255,236,190,.35)' : 'rgba(120,100,80,.4)') : '#f1d39c'; c.fill(); c.beginPath(); c.arc(x, ly, 9, 0, 7); c.fillStyle = 'rgba(120,80,30,.55)'; c.fill(); } }
+    const pulse = MG.down ? 1.12 : 1; c.save(); c.translate(hx, ly); c.scale(pulse, pulse); c.beginPath(); c.arc(0, 0, 26, 0, 7); c.fillStyle = 'rgba(255,240,205,.22)'; c.fill(); c.restore();
+    if (!MG.hornImg) { MG.hornImg = new Image(); MG.hornImg.src = '/assets/run/horn.png'; } if (MG.hornImg.complete) c.drawImage(MG.hornImg, hx - 30, ly - 30, 60, 60);
+    for (const f of S.fx) { c.globalAlpha = 1 - f.t / 0.8; c.fillStyle = '#fff3da'; c.font = '700 16px var(--sans), sans-serif'; c.textAlign = 'center'; c.fillText(f.txt, hx, ly - 48 - f.t * 30); c.globalAlpha = 1; }
+    const pr = Math.max(0, Math.min(1, S.t / S.endAt)); c.fillStyle = 'rgba(255,240,210,.18)'; c.fillRect(20, H - 26, W - 40, 4); c.fillStyle = '#f1d39c'; c.fillRect(20, H - 26, (W - 40) * pr, 4);
+  };
+  return S;
+}
+
+// ── 3. 라합의 붉은 줄 ─────────────────────────────────────
+function mgCord() {
+  const T = MS().cord, S = { men: 0, y: 0, seen: 0, t: 0, held: false, freeze: 0, done: false, tie: false, tied: 0, torches: [], stars: Array.from({ length: 70 }, () => [Math.random(), Math.random() * 0.5, Math.random()]) };
+  S.start = () => { S.men = 0; S.y = 0; S.seen = 0; S.t = 0; S.done = false; S.tie = false; S.tied = 0; S.freeze = 0; S.torches = [{ ph: 0, sp: 0.42, amp: 0.38 }, { ph: 2.4, sp: 0.31, amp: 0.3 }]; mgTop(T.title, '0 / 2'); MG.bar.innerHTML = ''; };
+  const geo = (W, H) => { const im = mgImg('bg_cord.jpg'), iw = im.naturalWidth || 864, ih = im.naturalHeight || 1536, k = Math.max(W / iw, H / ih), ox = (W - iw * k) / 2, oy = (H - ih * k) / 2; return { x: ox + 0.553 * iw * k, top: oy + 0.29 * ih * k, bot: oy + 0.9 * ih * k }; }; // the window sill in the painting, and the foot of the wall
+  const torchAt = (tr, W, H) => { const g = geo(W, H); return [g.x + Math.sin(MG.t * tr.sp + tr.ph) * W * tr.amp, g.top + 40 + (0.5 + 0.5 * Math.sin(MG.t * tr.sp * 1.7 + tr.ph * 2)) * (g.bot - g.top - 60)]; };
+  S.press = (x, y) => { if (S.tie) { const g = geo(MG.w, MG.h); if (Math.hypot(x - g.x, y - (g.top - 20)) < 110) { S.tie = false; S.tied = 0.001; play('chime', 0.6); buzz(20); stat('라합 붉은 줄 맴'); setTimeout(() => mgEnd([[T.res[0], 2], [T.res[1], S.seen], [T.res[2], Math.round(S.t) + 's']], T.done), 1800); } } };
+  S.step = (dt) => {
+    const W = MG.w, H = MG.h, g = geo(W, H); if (S.tied) { S.tied += dt; return; } if (S.done) return; S.t += dt;
+    if (S.freeze > 0) { S.freeze -= dt; return; }
+    const moving = MG.down && !S.tie; if (moving) S.y = Math.min(1, S.y + dt * 0.16);
+    const py = g.top + 30 + S.y * (g.bot - g.top - 30);
+    for (const tr of S.torches) { const [tx, ty] = torchAt(tr, W, H), r = Math.min(W, H) * 0.13; if (moving && Math.hypot(tx - g.x, ty - py) < r) { S.seen++; S.y = Math.max(0, S.y - 0.18); S.freeze = 1.1; mgToast(T.caught, 1.5); buzz([30, 30, 60]); stat('라합 게임 들킴'); break; } }
+    if (S.y >= 1) { S.men++; mgTop(T.title, `${S.men} / 2`); mgToast(T.safe, 2.4); sfxPick(); S.y = 0; S.freeze = 1.4; if (S.men >= 2) { S.done = true; setTimeout(() => { S.tie = true; mgToast(T.tie, 4); }, 1500); } }
+  };
+  S.draw = (c, W, H) => {
+    const g = geo(W, H); mgCover(c, 'bg_cord.jpg', W, H);
+    for (const tr of S.torches) { const [tx, ty] = torchAt(tr, W, H), r = Math.min(W, H) * 0.13, gr = c.createRadialGradient(tx, ty, 4, tx, ty, r); gr.addColorStop(0, 'rgba(255,196,120,.5)'); gr.addColorStop(0.6, 'rgba(255,170,80,.16)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); c.fillStyle = gr; c.beginPath(); c.arc(tx, ty, r, 0, 7); c.fill(); c.fillStyle = '#ffe2a8'; c.beginPath(); c.arc(tx, ty, 3.5 + Math.sin(MG.t * 20) * 0.6, 0, 7); c.fill(); }
+    const py = g.top + 30 + S.y * (g.bot - g.top - 30), cordTo = S.tied ? g.top + 70 : S.done ? g.top + 4 : py - 10;
+    c.strokeStyle = S.tied ? `rgba(220,40,40,${0.8 + 0.2 * Math.sin(MG.t * 4)})` : '#b8262a'; c.lineWidth = S.tied ? 5 : 3; c.beginPath(); c.moveTo(g.x + 14, g.top); c.lineTo(g.x + 14, cordTo); c.stroke();
+    if (S.tied) { const gr = c.createRadialGradient(g.x, g.top - 20, 6, g.x, g.top - 20, 90 + S.tied * 30); gr.addColorStop(0, 'rgba(240,70,60,.35)'); gr.addColorStop(1, 'rgba(240,70,60,0)'); c.fillStyle = gr; c.beginPath(); c.arc(g.x, g.top - 20, 90 + S.tied * 30, 0, 7); c.fill(); }
+    const spy = mgImg('spy.webp'), sh2 = Math.min(110, H * 0.13), sw = sh2 * 0.67;
+    if (!S.done && S.men < 2 && spy.complete) c.drawImage(spy, g.x + 14 - sw * 0.553, py - sh2 * 0.45, sw, sh2);
+    for (let i = 0; i < S.men; i++) { if (!spy.complete) break; c.globalAlpha = 0.85; c.drawImage(spy, W * 0.06 + i * sw * 0.7, g.bot - sh2 * 0.95, sw * 0.8, sh2 * 0.8); c.globalAlpha = 1; }
+    if (S.tie) { const a = 0.35 + 0.3 * Math.sin(MG.t * 5), gr = c.createRadialGradient(g.x, g.top - 20, 10, g.x, g.top - 20, 70); gr.addColorStop(0, `rgba(255,226,170,${a})`); gr.addColorStop(1, 'rgba(255,226,170,0)'); c.fillStyle = gr; c.beginPath(); c.arc(g.x, g.top - 20, 70, 0, 7); c.fill(); }
+  };
+  return S;
+}
+
+
+// the child's question (Joshua 4:6–7): what the stones mean, answered before the result
+function mgAsk(T, next) {
+  const opts = T.answers.map((a, i) => [a, i]).sort(() => Math.random() - 0.5);
+  mgPanel(`<small class="rcap">${T.askRef}</small><h2 style="font-size:20px">${T.ask.replace('\n', '<br>')}</h2>`, []);
+  const row = MG.panel.querySelector('.row'); row.style.flexDirection = 'column'; row.style.gap = '8px';
+  for (const [[text, ok]] of opts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ghost'; b.style.whiteSpace = 'normal'; b.style.lineHeight = '1.35'; b.textContent = text;
+    b.addEventListener('click', () => { stat('기억의 돌 아이 질문:' + (ok ? '맞음' : '다름')); if (ok) { play('chime', 0.5); sfxPick(); } else drum(0.4);
+      mgPanel(`<small class="rcap">${T.askRef}</small><h2 style="font-size:19px">${ok ? '✓' : ''} ${T.answers[0][0]}</h2><p>${ok ? T.right : T.wrong}</p>`, [['→', next]]); });
+    row.append(b); }
+}
+
+// ── 4. 행렬을 세우라 (Joshua 6:6–9): set the procession in order, then turn road pieces to join the camp to the city ──
+function mgOrder() {
+  const T = MS().order, N = 5, S = { phase: 1, slots: [null, null, null, null], deck: [], tries: 0, turns: 0, t0: 0, shake: 0, grid: [], lit: new Set(), walk: -1, path: [], done: false, pop: [] };
+  const R = (m) => ((m << 1) | (m >> 3)) & 15, DIR = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]]; // N E S W: row step, col step, my bit, its bit
+  const makeGrid = () => { // a winding road from the camp (below the bottom-left piece) to the city (above the top-right), the rest random pieces, all turned at random
+    let path = null; for (let tries = 0; tries < 200 && !path; tries++) { const seen = new Set(), st = [[N - 1, 0]]; const go = (r, c) => { if (r === 0 && c === N - 1) return true; for (const d of DIR.slice().sort(() => Math.random() - 0.5)) { const nr = r + d[0], nc = c + d[1], k = nr * N + nc; if (nr < 0 || nc < 0 || nr >= N || nc >= N || seen.has(k)) continue; seen.add(k); st.push([nr, nc]); if (go(nr, nc)) return true; st.pop(); } return false; }; seen.add((N - 1) * N); if (go(N - 1, 0) && st.length >= N * 2 + 1 && st.length <= 15) path = st; }
+    if (!path) path = [[4, 0], [3, 0], [2, 0], [1, 0], [0, 0], [0, 1], [0, 2], [0, 3], [0, 4]];
+    const m = Array(N * N).fill(0), on = new Set();
+    path.forEach(([r, c], i) => { let b = 0; const nb = (q) => { const [qr, qc] = q; DIR.forEach((d) => { if (r + d[0] === qr && c + d[1] === qc) b |= d[2]; }); }; if (i === 0) b |= 4; else nb(path[i - 1]); if (i === path.length - 1) b |= 1; else nb(path[i + 1]); m[r * N + c] = b; on.add(r * N + c); });
+    for (let k = 0; k < N * N; k++) if (!on.has(k)) m[k] = Math.random() < 0.5 ? 5 : 3;
+    S.grid = m.map((b) => { let x = b; const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) x = R(x); return { b: x, rot: 0, ang: 0 }; }); S.sol = path; light();
+  };
+  const light = () => { // which pieces the road reaches from the camp
+    S.lit = new Set(); const st = []; if (S.grid[(N - 1) * N].b & 4) { st.push((N - 1) * N); S.lit.add((N - 1) * N); }
+    while (st.length) { const k = st.pop(), r = Math.floor(k / N), c = k % N, b = S.grid[k].b; for (const d of DIR) { if (!(b & d[2])) continue; const nr = r + d[0], nc = c + d[1]; if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue; const q = nr * N + nc; if (S.lit.has(q) || !(S.grid[q].b & d[3])) continue; S.lit.add(q); st.push(q); } }
+    S.won = S.lit.has(N - 1) && (S.grid[N - 1].b & 1);
+  };
+  const lay = (W, H) => { // where things sit on this screen
+    const top = 112, slotW = Math.min(W * 0.21, 110), gap = Math.min(10, W * 0.02), x0 = (W - (slotW * 4 + gap * 3)) / 2;
+    const cardW = Math.min(W * 0.4, 190), cy = top + slotW + 120;
+    const gs = Math.min(W * 0.88, H - 260, 460), gx = (W - gs) / 2, gy = Math.max(150, (H - gs) / 2 + 20);
+    return { slotW, gap, x0, top, cardW, cy, gs, gx, gy, ts: gs / N };
+  };
+  S.start = () => { S.phase = 1; S.slots = [null, null, null, null]; S.deck = [0, 1, 2, 3].sort(() => Math.random() - 0.5); if (S.deck.join() === '0,1,2,3') S.deck.reverse(); S.tries = 0; S.turns = 0; S.t0 = MG.t; S.done = false; S.walk = -1; mgTop(T.title, T.p1); MG.bar.innerHTML = ''; };
+  const check = () => { S.tries++; if (S.slots.every((v, i) => v === i)) { play('chime', 0.5); sfxPick(); mgToast(T.right, 1.6); stat('행렬 순서 맞춤:' + S.tries); setTimeout(() => { S.phase = 2; makeGrid(); mgTop(T.title, T.p2); }, 1300); }
+    else { S.shake = 0.5; drum(0.4); buzz(30); mgToast(S.tries >= 2 ? T.hint : T.wrong, 2.4); setTimeout(() => { S.slots.forEach((v, i) => { if (v !== i && v != null) { S.deck.push(v); S.slots[i] = null; } }); }, 600); } };
+  S.press = (x, y) => {
+    const L = lay(MG.w, MG.h);
+    if (S.phase === 1) {
+      for (let i = 0; i < 4; i++) { const sx = L.x0 + i * (L.slotW + L.gap); if (x > sx && x < sx + L.slotW && y > L.top && y < L.top + L.slotW && S.slots[i] != null) { S.deck.push(S.slots[i]); S.slots[i] = null; buzz(6); return; } }
+      S.deck.forEach((v, j) => { const [cx, cy] = cardAt(L, j); if (Math.abs(x - cx) < L.cardW / 2 && Math.abs(y - cy) < L.cardW / 2) { const e = S.slots.indexOf(null); if (e < 0) return; S.slots[e] = v; S.deck.splice(j, 1); drum(0.3); buzz(8); if (S.slots.every((q) => q != null)) setTimeout(check, 350); } });
+      return;
+    }
+    if (S.phase === 2 && S.walk < 0) { const c = Math.floor((x - L.gx) / L.ts), r = Math.floor((y - L.gy) / L.ts); if (c < 0 || r < 0 || c >= N || r >= N) return; const g = S.grid[r * N + c]; g.b = R(g.b); g.rot += Math.PI / 2; S.turns++; buzz(5); drum(0.18); light();
+      if (S.won) { S.walk = 0; S.path = trace(); play('shofar', 0.45); mgToast(T.walk, 2); stat('행렬 길 이음:' + S.turns); } }
+  };
+  const trace = () => { // the road from the camp to the city, piece by piece, for the procession to walk
+    const out = [], seen = new Set(); let k = (N - 1) * N, from = 4; while (k != null && !seen.has(k)) { seen.add(k); out.push(k); const r = Math.floor(k / N), c = k % N, b = S.grid[k].b; let nx = null; for (const d of DIR) { if (d[2] === from || !(b & d[2])) continue; const nr = r + d[0], nc = c + d[1]; if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue; const q = nr * N + nc; if (S.lit.has(q) && !seen.has(q) && (S.grid[q].b & d[3])) { nx = q; from = d[3]; break; } } k = nx; } return out; };
+  const cardAt = (L, j) => { const col = j % 2, row = Math.floor(j / 2); return [MG.w / 2 + (col - 0.5) * (L.cardW + 14), L.cy + row * (L.cardW + 34)]; };
+  S.step = (dt) => { if (S.shake > 0) S.shake -= dt; S.grid.forEach((g) => { g.ang = damp(g.ang, g.rot, 14, dt); }); if (S.walk >= 0 && !S.done) { S.walk += dt * 2.2; if (S.walk > S.path.length + 1.5) { S.done = true; play('chime', 0.6); mgEnd([[T.res[0], S.tries], [T.res[1], S.turns], [T.res[2], Math.round(MG.t - S.t0) + T.sec]], T.done); } } };
+  const card = (c, v, x, y, w, alpha = 1) => { const im = mgImg('pc' + v + '.webp'); c.save(); c.globalAlpha = alpha; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 12; c.shadowOffsetY = 4; c.fillStyle = '#efe2c6'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2, w, w, 12); else c.rect(x - w / 2, y - w / 2, w, w); c.fill(); c.shadowColor = 'transparent'; c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, x - w / 2, y - w / 2, w, w);
+    c.fillStyle = 'rgba(30,22,14,.62)'; c.fillRect(x - w / 2, y + w / 2 - Math.max(22, w * 0.2), w, Math.max(22, w * 0.2)); c.fillStyle = '#f6e7c8'; c.font = `600 ${Math.max(11, Math.min(15, w * 0.085))}px Pretendard, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(T.cards[v], x, y + w / 2 - Math.max(11, w * 0.1)); c.restore(); };
+  S.draw = (c, W, H) => {
+    mgCover(c, 'bg_order.jpg', W, H); c.fillStyle = 'rgba(24,18,14,.38)'; c.fillRect(0, 0, W, H); const L = lay(W, H);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(246,231,200,.9)'; c.font = '500 13px Pretendard, sans-serif';
+    if (S.phase === 1) {
+      c.fillText(T.verse.replace('\n', ' ').replace(/[“”]/g, ''), W / 2, L.top - 26, W - 30);
+      const sh = S.shake > 0 ? Math.sin(S.shake * 60) * 6 : 0;
+      for (let i = 0; i < 4; i++) { const sx = L.x0 + i * (L.slotW + L.gap) + (S.slots[i] != null && S.slots[i] !== i ? sh : 0); c.fillStyle = 'rgba(246,231,200,.12)'; c.beginPath(); if (c.roundRect) c.roundRect(sx, L.top, L.slotW, L.slotW, 12); else c.rect(sx, L.top, L.slotW, L.slotW); c.fill();
+        if (S.slots[i] != null) card(c, S.slots[i], sx + L.slotW / 2, L.top + L.slotW / 2, L.slotW); else { c.fillStyle = 'rgba(246,231,200,.5)'; c.font = '700 22px Pretendard, sans-serif'; c.fillText(String(i + 1), sx + L.slotW / 2, L.top + L.slotW / 2); } }
+      c.font = '600 12px Pretendard, sans-serif'; c.fillStyle = 'rgba(246,231,200,.8)'; c.fillText('← ' + T.front, L.x0 + 22, L.top + L.slotW + 16); c.fillText(T.rear + ' →', L.x0 + L.slotW * 4 + L.gap * 3 - 22, L.top + L.slotW + 16);
+      S.deck.forEach((v, j) => { const [x, y] = cardAt(L, j); card(c, v, x, y, L.cardW); });
+      return;
+    }
+    // phase 2: the road pieces
+    const { gx, gy, ts, gs } = L; c.fillStyle = 'rgba(20,16,12,.35)'; c.beginPath(); if (c.roundRect) c.roundRect(gx - 8, gy - 8, gs + 16, gs + 16, 16); else c.rect(gx - 8, gy - 8, gs + 16, gs + 16); c.fill();
+    const lab = (t, x, y) => { c.font = '700 14px Pretendard, sans-serif'; c.fillStyle = '#f6e7c8'; c.fillText(t, x, y); };
+    lab('⛺ ' + T.camp, gx + ts / 2, gy + gs + 26); lab('🏰 ' + T.city, gx + gs - ts / 2, gy - 26);
+    for (let k = 0; k < N * N; k++) { const r = Math.floor(k / N), cc = k % N, g = S.grid[k], x = gx + cc * ts + ts / 2, y = gy + r * ts + ts / 2, on = S.lit.has(k);
+      c.save(); c.translate(x, y); c.fillStyle = on ? 'rgba(232,206,150,.92)' : 'rgba(214,190,150,.78)'; c.beginPath(); if (c.roundRect) c.roundRect(-ts / 2 + 3, -ts / 2 + 3, ts - 6, ts - 6, 9); else c.rect(-ts / 2 + 3, -ts / 2 + 3, ts - 6, ts - 6); c.fill();
+      c.rotate(g.ang - g.rot); // ease the turn
+      const b = g.b; c.lineCap = 'round'; c.strokeStyle = on ? '#8a5a22' : '#7a6650'; c.lineWidth = ts * 0.26; c.beginPath(); for (const [dx, dy, bit] of [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]]) if (b & bit) { c.moveTo(0, 0); c.lineTo(dx * ts / 2, dy * ts / 2); } c.stroke();
+      if (on) { c.strokeStyle = 'rgba(255,226,150,.55)'; c.lineWidth = ts * 0.08; c.stroke(); }
+      c.restore(); }
+    if (S.walk >= 0) { // the procession: four small figures walking the road in order
+      for (let j = 0; j < 4; j++) { const f = S.walk - j * 0.55; if (f < 0 || f > S.path.length - 0.01) continue; const i = Math.floor(f), u = f - i, a = S.path[i], b2 = S.path[Math.min(S.path.length - 1, i + 1)], ax = gx + (a % N) * ts + ts / 2, ay = gy + Math.floor(a / N) * ts + ts / 2, bx = gx + (b2 % N) * ts + ts / 2, by = gy + Math.floor(b2 / N) * ts + ts / 2;
+        c.fillStyle = ['#c9a36a', '#f4efe2', '#3b5f9e', '#a88a5e'][j]; c.beginPath(); c.arc(ax + (bx - ax) * u, ay + (by - ay) * u, ts * 0.13, 0, 7); c.fill(); c.strokeStyle = 'rgba(40,28,16,.7)'; c.lineWidth = 2; c.stroke(); } }
+  };
+  return S;
+}
+const MG_GAMES = { stones: mgStones, horn: mgHorn, cord: mgCord, order: mgOrder };
+
+// tap a glowing doorway anywhere on screen and you go straight in: no need to walk up to it
+function hitPortal(sx, sy) {
+  if (G.phase !== 'play' || !G.collapsed || G.stage < 5) return null; let best = null, bd = 80;
+  const test = (s, fn) => { if (!s || !s.visible) return; const d3 = Math.hypot(s.position.x - P.x, s.position.z - P.z); if (d3 > 45) return; V1.copy(s.position).project(camera); if (V1.z > 1) return; const d = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy); if (d < bd) { bd = d; best = fn; } };
+  RUN_GLOW.forEach((s, i) => test(s, () => { const p = (WORLD.houseSpots || [])[RUN_DOORS[i]]; if (p) { stat('포탈 탭:race'); runEnter(p); } }));
+  MG.glow.forEach((s, i) => test(s, () => { const [k, game] = MG_DOORS[i]; stat('포탈 탭:' + game); mgEnter(game, k); }));
+  return best;
+}
+
+// a painted clay plaque over each game's doorway, with the game's name under it, so the houses can be told apart
+const PLAQ = { made: false, list: [] }, PLAQ_SIZE = { race: [1.0, 1.04], stones: [0.64, 1.15], horn: [0.42, 1.3], cord: [1.38, 0.96], order: [1.14, 1.03] };
+function housePlaques() {
+  const show = !!G.collapsed && G.phase !== 'title'; if (!PLAQ.made) { if (!show || !WORLD.houseSpots) return; PLAQ.made = true;
+    const names = { race: RS.title, stones: MS().stones.title, horn: MS().horn.title, cord: MS().cord.title, order: MS().order.title };
+    const doors = RUN_DOORS.map((k) => [k, 'race']).concat(MG_DOORS);
+    for (const [k, game] of doors) { const p = WORLD.houseSpots[k]; if (!p) continue; const d = runDoor(p), [x, z] = d.at(d.lx, d.hz + 0.16), gy = groundY(x, z), g = new THREE.Group();
+      const t = texLoader.load(`/assets/mg/em_${game}.webp?v=2`); t.colorSpace = THREE.SRGBColorSpace;
+      const [ew, eh] = PLAQ_SIZE[game] || [1, 1]; // each plaque its own shape: a round gold medallion, an arched stele, a tall ivory pennant, a wide clay lintel, a faience triangle
+      const em = new THREE.Mesh(new THREE.PlaneGeometry(ew, eh), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.9, side: THREE.DoubleSide })); em.position.y = 0.04 + eh / 2; g.add(em);
+      const lt = canvasTex(512, 112, (c, w, h) => { c.font = '700 54px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(20,16,12,.55)'; c.beginPath(); if (c.roundRect) c.roundRect(16, 10, w - 32, h - 20, 46); else c.rect(16, 10, w - 32, h - 20); c.fill(); c.fillStyle = '#f6e7c8'; c.fillText(names[game], w / 2, h / 2 + 2); });
+      const lb = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.37), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, side: THREE.DoubleSide })); lb.position.y = -0.18; g.add(lb);
+      g.position.set(x, gy + Math.max(2.75, 0.6 * d.H), z); g.rotation.y = p[2]; g.visible = false; scene.add(g); PLAQ.list.push(g); } }
+  for (const g of PLAQ.list) g.visible = show;
+}
+
 // ── per-frame simulation ───────────────────────────────────────────────────
 const RUB = { ray: null, v: null, d: null, t: 0, x: 0, z: 0, y: null };
 function rubbleTop(x, z) { // the height of the fallen wall's blocks right under a point (or null)
@@ -3713,6 +4117,7 @@ function update(dt) {
     const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
     let mx = fx * AX.y + rx * AX.x, mz = fz * AX.y + rz * AX.x, m = Math.hypot(mx, mz);
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
+    if (DATES.go) { if (m > 0.25) DATES.go = null; else { const u = palmSteer(); if (u) { mx = u[0]; mz = u[1]; m = 1; } else { mx = mz = m = 0; } } } // walking over to a date palm that was tapped
     if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
     if (m > 0.08) {
       P.running = AX.run && m > 0.5; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1); P.moving = true;
@@ -3728,7 +4133,7 @@ function update(dt) {
       if (G.frames % 5 === 0) {
         const ang = Math.atan2(dx * rx + dz * rz, dx * fx + dz * fz), off = !AUTO.on && Math.abs(ang) > 1.05, tn = $('#turn');
         $('#dist').textContent = Math.round(d) + ' m'; $('#needle svg').style.transform = `rotate(${ang}rad)`;
-        tn.hidden = !off; if (off) tn.className = ang > 0 ? 'right' : 'left'; $('#warp').hidden = d < (G.target.r || CFG.reach) + 6;
+        tn.hidden = !off; if (off) tn.className = ang > 0 ? 'right' : 'left'; $('#warp').hidden = d < (G.target.r || CFG.reach) + 0.5; // the 'to the light' button stays until you are there
       }
       if (d < (G.target.r || CFG.reach)) onReach();
       else if (!AUTO.on && !subsOff) { // gentle help when someone seems lost
@@ -3744,8 +4149,9 @@ function update(dt) {
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
-  { const f = P.floor != null ? Math.max(groundY(P.x, P.z), P.floor) : groundY(P.x, P.z); if (P.jh > 0.001 && f > P.y) { const top = P.y + P.jh; P.y = Math.min(f, top); P.jh = Math.max(0, top - P.y); } else if (f < P.y - 0.35 && !(P.jh > 0.001)) { P.jh = P.y - f; P.y = f; P.jv = 0; } else P.y = damp(P.y, f, 16, dt); } // step off a block: fall hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
-  updateCompanions(dt); updateProcession(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
+  { const f = P.floor != null ? Math.max(groundY(P.x, P.z), P.floor) : groundY(P.x, P.z); if (P.jh > 0.001 && f > P.y) { const top = P.y + P.jh; P.y = Math.min(f, top); P.jh = Math.max(0, top - P.y); } else if (f < P.y - 0.35 && !(P.jh > 0.001)) { P.jh = P.y - f; P.y = f; P.jv = 0; } else P.y = damp(P.y, f, 16, dt); } // step off a block: fall
+  hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
+  updateCompanions(dt); updateProcession(dt); updateHost(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
     if (ACT.going && HERO.bones.Head) {
@@ -3757,7 +4163,7 @@ function update(dt) {
       horn.rotation.set(0.35, G.now * 1.1, 0);
     }
   }
-  updateWall(dt); updateDust(dt); runDoors(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
+  updateWall(dt); updateDust(dt); runDoors(); mgDoors(); housePlaques(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
   const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
   updateFires(dt);
@@ -3784,6 +4190,7 @@ function frame(t) {
   const raw = Math.min(0.05, (t - last) / 1000); last = t;
   if (G.frozen || document.hidden) return;
   if (RUN.on) { if (!G.paused) runUpdate(raw); renderFrame(); return; }
+  if (MG.on) { if (!G.paused) mgUpdate(raw); return; } // a canvas game covers the screen: the 3D world rests
   if (!G.lab && !G.paused) for (let i = 0; i < TS; i++) update(raw * G.slow);
   renderFrame();
   if (SET.quality === 'auto' && QL.tier === 'high' && G.phase === 'play' && !G.paused) { QL.acc += raw; if (++QL.n >= 220) { if (QL.acc / QL.n > 1 / 26) applyQuality('low'); QL.acc = 0; QL.n = 0; } }
@@ -3869,7 +4276,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  window.__g = { HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before

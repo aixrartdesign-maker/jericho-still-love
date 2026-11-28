@@ -362,13 +362,41 @@
       #survey #svDone { color:#8e2219 !important; text-align:center; }
       body.running #hud, body.running #joy, body.running #act, body.running #turn, body.running #auto, body.running #warp, body.running #jumpBtn, body.running #hint, body.running #npcSay, body.running #subBand, body.running #subs, body.running #menuBtn, body.running #compass { display:none !important; }
       #runHud { position:fixed; inset:0; pointer-events:none; z-index:6; }
-      #runHud .rb { position:absolute; top:calc(18px + var(--sat)); left:calc(20px + var(--sal)); display:flex; gap:7px; }
-      #runHud .rb i { width:22px; height:18px; border-radius:7px 7px 9px 9px; background:rgba(239,230,210,.22); }
-      #runHud .rb i.on { background:#b98b52; box-shadow:0 2px 6px rgba(0,0,0,.35); }
-      #runHud .rl { position:absolute; top:calc(18px + var(--sat)); right:calc(20px + var(--sar)); font:600 14px/1 var(--sans); color:var(--cream); text-shadow:0 1px 6px rgba(0,0,0,.5); }
-      #runHud .rf { position:absolute; top:calc(44px + var(--sat)); left:calc(20px + var(--sal)); font:500 13px/1 var(--sans); color:var(--cream); text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      #runHud .rb { position:absolute; top:calc(16px + var(--sat)); left:calc(16px + var(--sal)); display:flex; align-items:center; gap:6px; padding:8px 12px 8px 12px; border-radius:16px 16px 0 0; background:rgba(20,17,14,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+      #runHud .rb span { font:600 12px/1 var(--sans); color:rgba(239,230,210,.8); margin-right:3px; letter-spacing:.02em; }
+      #runHud .rb i { width:16px; height:16px; border-radius:50% 50% 42% 42%; background:rgba(239,230,210,.16); }
+      #runHud .rb i.on { background:radial-gradient(circle at 40% 35%, #d8ad74, #9a6c3a); box-shadow:0 1px 4px rgba(0,0,0,.35); }
+      #runHud .rl { position:absolute; top:calc(16px + var(--sat)); right:calc(16px + var(--sar)); padding:8px 12px; border-radius:16px; background:rgba(20,17,14,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font:600 14px/1 var(--sans); color:var(--cream); }
+      #runHud .rf { position:absolute; top:calc(48px + var(--sat)); left:calc(16px + var(--sal)); display:flex; align-items:center; gap:6px; padding:4px 12px 8px 10px; border-radius:0 0 16px 16px; background:rgba(20,17,14,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--cream); }
+      #runHud .rb, #runHud .rf { min-width:128px; box-sizing:border-box; }
+      #runHud .rf img { width:24px; height:24px; object-fit:contain; }
+      #runHud .rf b { font:700 18px/1 var(--sans); color:#f1d39c; }
+      #runHud .rf span { font:500 12px/1 var(--sans); color:rgba(239,230,210,.75); }
+      #runHud .rf.pop img { animation:rfpop .35s ease-out; }
+      @keyframes rfpop { 0% { transform:scale(1.6); } 100% { transform:scale(1); } }
       #runHud .rm { position:absolute; left:50%; bottom:calc(70px + var(--sab)); transform:translateX(-50%); width:min(88vw,460px); text-align:center; font:400 17px/1.5 var(--serif); color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6); opacity:0; transition:opacity .5s; }
       #runHud .rm.on { opacity:1; }
+      #mg { position:fixed; inset:0; z-index:28; background:#14110e; touch-action:none; }
+      #mg canvas { position:absolute; inset:0; width:100%; height:100%; }
+      #mg .mgTop { position:absolute; top:calc(16px + var(--sat)); left:calc(16px + var(--sal)); right:calc(16px + var(--sar)); display:flex; justify-content:space-between; pointer-events:none; }
+      #mg .mgTop span:not(:empty) { padding:8px 12px; border-radius:16px; background:rgba(20,17,14,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); font:600 14px/1 var(--sans); color:var(--cream); }
+      #mg .mgToast { position:absolute; left:50%; top:calc(70px + var(--sat)); transform:translateX(-50%); width:min(88vw,460px); text-align:center; font:400 17px/1.5 var(--serif); color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6); opacity:0; transition:opacity .4s; pointer-events:none; }
+      #mg .mgToast.on { opacity:1; }
+      #mg .mgBar { position:absolute; left:0; right:0; bottom:calc(22px + var(--sab)); display:flex; justify-content:center; gap:10px; }
+      #mg .mgb { display:inline-flex; align-items:center; gap:7px; border:0; border-radius:999px; padding:12px 18px; font:600 15px/1 var(--sans); color:#241a08; background:linear-gradient(180deg,#ecc874,#d9a94a); box-shadow:0 6px 18px rgba(0,0,0,.3); }
+      #mg .mgb.ghost { background:rgba(20,17,14,.5); color:var(--cream); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+      #mg .mgb.rec { background:linear-gradient(180deg,#f08a6a,#d4583a); color:#fff; animation:mgrec 1s ease-in-out infinite; }
+      #mg .mgb.big { padding:18px 34px; font-size:20px; }
+      @keyframes mgrec { 50% { transform:scale(1.06); } }
+      #mg .mgw { display:flex; gap:8px; width:min(92vw,440px); }
+      #mg .mgw input { flex:1; min-width:0; border:0; border-radius:999px; padding:12px 16px; font:500 16px/1 var(--sans); background:rgba(255,250,240,.92); color:#2a2016; }
+      #mgPanel { z-index:31; }
+      #mgPanel .rcap { display:block; font:600 11px/1 var(--sans); letter-spacing:.3em; color:var(--gold); margin-bottom:12px; }
+      #mgPanel .rverse { font:400 15px/1.75 var(--serif) !important; color:rgba(239,230,210,.86) !important; }
+      #mgPanel .rres { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; text-align:left; margin:4px auto 22px; width:max-content; max-width:100%; font:400 14px/1.4 var(--sans); }
+      #mgPanel .rres span { color:rgba(239,230,210,.6); } #mgPanel .rres b { font-weight:600; color:var(--cream); }
+      .gback { position:absolute; left:calc(16px + var(--sal)); bottom:calc(22px + var(--sab)); pointer-events:auto; border:0; border-radius:999px; padding:11px 16px; font:600 14px/1 var(--sans); color:var(--cream); background:rgba(20,17,14,.5); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:2; }
+      #mg .mgBar { left:120px; right:16px; }
       #runPanel { z-index:30; }
       #runPanel .rcap { display:block; font:600 11px/1 var(--sans); letter-spacing:.3em; color:var(--gold); margin-bottom:12px; }
       #runPanel .rverse { font:400 15px/1.75 var(--serif) !important; color:rgba(239,230,210,.86) !important; }

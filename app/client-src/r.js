@@ -17,7 +17,7 @@ const RT = { // the road's line: it bends left and right and rises and falls, fl
   h: (x, z) => { const d = Math.abs(x - RT.x(z)), k = Math.max(0, d - 5.2); return RT.y(z) + Math.min(7, 0.035 * Math.pow(k, 1.45)) * (0.75 + 0.25 * Math.sin(x * 0.09 + z * 0.05)); },
   yaw: (z) => Math.atan2(-(RT.x(z - 0.5) - RT.x(z + 0.5)), 1) + Math.PI, // facing down the road
 };
-const RUN_DOORS = [1, 6]; // the houses whose doors open onto the road
+const RUN_DOORS = [1]; // the house whose door opens onto the road (one door: the race is one game)
 function runDoor(p) { const H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = 0.265 * H, hz = 0.51 * H; return { H, c, s, lx, hz, at: (x, z) => [p[0] + x * c + z * s, p[1] - x * s + z * c] }; }
 function runBuild() {
   if (RUN.built) return; RUN.built = true;
@@ -50,7 +50,7 @@ function runBuild() {
   }
   RUN.icons = {};
   for (const k of RUN_FRUIT.concat('horn')) { const t = texLoader.load(`/assets/run/${k}.png`); t.colorSpace = THREE.SRGBColorSpace; RUN.icons[k] = t; } // the produce of the land and the horn, made with Higgsfield
-  RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div>'; document.body.append(RUN.ui);
+  RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div><button class="gback" type="button"></button>'; document.body.append(RUN.ui); { const b = RUN.ui.querySelector('.gback'); b.textContent = '‹ ' + RS.back; b.addEventListener('click', (e) => { e.stopPropagation(); stat('런게임 중간에 나감'); runExit(); }); }
   RUN.panel = document.createElement('div'); RUN.panel.id = 'runPanel'; RUN.panel.className = 'modal'; RUN.panel.hidden = true; RUN.panel.innerHTML = '<div class="panel"></div>'; document.body.append(RUN.panel);
   addEventListener('keydown', (e) => { if (!RUN.on) return; e.stopImmediatePropagation(); if (RUN.mode !== 'go') return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') runLane(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') runLane(1); else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { if (!e.repeat) runJump(); e.preventDefault(); } }, true);
   addEventListener('keyup', (e) => { if (RUN.on) e.stopImmediatePropagation(); }, true);
@@ -77,7 +77,7 @@ function runCourse() { // the same road for everyone: stones and low walls to le
   while (z > -RUN.LEN + 20) {
     const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 15 : sec === 1 ? 12 : 13, k = i % 9, lane = (i * 5 + Math.floor(i / 3)) % 3, f0 = (i * 3) % RUN_FRUIT.length, other = (lane + 1 + (i % 2)) % 3;
     if (sec >= 1 && (k === 3 || k === 7)) { const kind = k === 3 ? 'sheep' : 'goat'; add(kind, lane, z); add(kind, (lane + 1) % 3, z - 1.4); }
-    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 && sec > 0; add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 2.9 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
+    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 && sec > 0; add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 2.65 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
     else if (k === 4 || k === 8) add('wall', lane, z);
     else if (k === 2 || k === 5) add('thorn', lane, z);
     else add('stone', lane, z);
@@ -90,8 +90,10 @@ function runCourse() { // the same road for everyone: stones and low walls to le
 }
 function runPlace(o) { const x = RT.x(o.z) + o.lx, y = RT.h(x, o.z); o.m.position.set(x, y + (o.type === 'stone' ? -0.05 : o.h), o.z); }
 function runHud() {
-  const u = RUN.ui; u.querySelector('.rb').innerHTML = [0, 1, 2].map((i) => `<i class="${i < RUN.burden ? 'on' : ''}"></i>`).join('');
-  u.querySelector('.rl').textContent = `${RS.left} ${Math.max(0, Math.round(RUN.LEN + RUN.z))} m`; u.querySelector('.rf').textContent = RUN.fruit ? `${RS.fruit} ${RUN.fruit}` : '';
+  const u = RUN.ui, ko = LANG === 'ko'; // one quiet card: the burdens still carried, and the produce gathered with its own picture
+  u.querySelector('.rb').innerHTML = `<span>${ko ? '짐' : 'Burdens'}</span>` + [0, 1, 2].map((i) => `<i class="${i < RUN.burden ? 'on' : ''}"></i>`).join('');
+  u.querySelector('.rl').textContent = `${RS.left} ${Math.max(0, Math.round(RUN.LEN + RUN.z))} m`;
+  const rf = u.querySelector('.rf'); if (RUN.fruit !== rf.n) { rf.n = RUN.fruit; rf.innerHTML = `<img src="/assets/run/fig.png" alt=""><b>${RUN.fruit}</b><span>${ko ? '거둔 열매' : 'gathered'}</span>`; rf.classList.remove('pop'); void rf.offsetWidth; if (RUN.fruit) rf.classList.add('pop'); }
 }
 function runToast(t, sec = 2.4) { const m = RUN.ui.querySelector('.rm'); m.textContent = t; m.classList.add('on'); clearTimeout(RUN.tt); RUN.tt = setTimeout(() => m.classList.remove('on'), sec * 1000); }
 function runPanel(html, buttons) {
@@ -112,7 +114,7 @@ function runReset() {
 function runGo() { (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }).plays++; RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
 function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
 function runJump() { // tap once to leap; tap again in the air to leap once more, higher
-  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.max(RUN.jv, 0) + 6.6; buzz([8, 20, 12]); stat('런게임 두 번 뛰기'); }
+  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.max(RUN.jv, 4.6); buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
 }
 function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
 function runUpdate(dt) {
@@ -129,7 +131,7 @@ function runUpdate(dt) {
       const dz = Math.abs(o.z - RUN.z), same = Math.abs(o.lx - RUN.x) < 0.85;
       if (o.type === 'cairn') { if (o.z >= RUN.z) { o.done = true; if (RUN.burden > 0) { RUN.burden--; runToast(RS.drop); play('chime', 0.55); stat('런게임 짐 내려놓음'); } } continue; }
       if (dz > 0.8 || !same) continue;
-      if (RUN_FRUIT.includes(o.type)) { if (RUN.jh < o.h - 1.3) continue; o.done = true; o.m.visible = false; RUN.fruit++; play('chime', 0.12); continue; }
+      if (RUN_FRUIT.includes(o.type)) { if (RUN.jh < o.h - 1.3) continue; o.done = true; o.m.visible = false; RUN.fruit++; sfxPick(); continue; }
       if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); play('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'wall', 'thorn', 'sheep', 'goat'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
       if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.6)) continue;
       if (RUN.safe > 0 || RUN.fallT > 0) continue;
@@ -173,7 +175,8 @@ function runExit() { // back out of the same door, into the ruins
 }
 const RUN_GLOW = [];
 function alphaTex(N, fn) { const a = new Uint8Array(N * N * 4); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = (x + 0.5) / N * 2 - 1, v = (y + 0.5) / N * 2 - 1, o = (y * N + x) * 4; a[o] = a[o + 1] = a[o + 2] = 255; a[o + 3] = Math.max(0, Math.min(255, Math.round(fn(u, v) * 255 + (Math.random() - 0.5) * 2))); } const t = new THREE.DataTexture(a, N, N); t.needsUpdate = true; t.magFilter = t.minFilter = THREE.LinearFilter; return t; }
-function makePortal() { // a round gate of light standing before the doorway: a glowing rim, a slow swirl inside, motes drifting round it
+const PORTAL_TINT = { race: [0xffc978, 0xffe2a8, 0xfff1d2, 0xffd58a, 0xffe6b0], stones: [0xd99a52, 0xe8b884, 0xf2d4ae, 0xdc9a50, 0xeec08a], horn: [0xfff6e4, 0xfffbf2, 0xfffef9, 0xfff3d8, 0xfffaf0], cord: [0xf2a07a, 0xf6c0a0, 0xfad8c4, 0xee8c6a, 0xf6b898], order: [0xb8c48a, 0xd2dcae, 0xe8eed2, 0xb0be7c, 0xd6e0b2] }; // each game its own light: gold for the race, ochre for the stones, near white for the horns, a scarlet warmth for Rahab's cord
+function makePortal(k = 'race') { // a round gate of light standing before the doorway: a glowing rim, a slow swirl inside, motes drifting round it
   const g = new THREE.Group(), add = (m) => { m.renderOrder = 7; g.add(m); return m; }, mat = (map, color, op) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
   if (!RUN.ptex) RUN.ptex = {
     halo: alphaTex(128, (u, v) => { const r = Math.hypot(u, v); return Math.pow(Math.max(0, 1 - r), 2) * 0.9; }),
@@ -181,13 +184,14 @@ function makePortal() { // a round gate of light standing before the doorway: a 
     swirl: alphaTex(256, (u, v) => { const r = Math.hypot(u, v), a = Math.atan2(v, u), s = 0.5 + 0.5 * Math.sin(a * 3 + r * 9); return r > 0.8 ? 0 : (0.25 + 0.55 * s * s) * Math.pow(r / 0.8, 0.8) * (1 - Math.pow(r / 0.8, 6)) + Math.max(0, 1 - r / 0.35) * 0.25; }),
   };
   const T = RUN.ptex;
-  g.userData.halo = add(new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), mat(T.halo, 0xffc978, 0.55)));
-  g.userData.swirl = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, 0xffe2a8, 0.75))); g.userData.swirl.position.z = 0.02;
-  g.userData.swirl2 = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, 0xfff1d2, 0.4))); g.userData.swirl2.position.z = 0.03;
-  g.userData.rim = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.rim, 0xffd58a, 1))); g.userData.rim.position.z = 0.04;
-  const n = 46, pos = new Float32Array(n * 3); g.userData.mote = []; for (let i = 0; i < n; i++) g.userData.mote.push([Math.random() * TAU, 1.05 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.6]);
+  g.userData.halo = add(new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), mat(T.halo, (PORTAL_TINT[k] || PORTAL_TINT.race)[0], 0.55)));
+  g.userData.swirl = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, (PORTAL_TINT[k] || PORTAL_TINT.race)[1], 0.75))); g.userData.swirl.position.z = 0.02;
+  g.userData.swirl2 = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.swirl, (PORTAL_TINT[k] || PORTAL_TINT.race)[2], 0.4))); g.userData.swirl2.position.z = 0.03;
+  g.userData.rim = add(new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), mat(T.rim, (PORTAL_TINT[k] || PORTAL_TINT.race)[3], 1))); g.userData.rim.position.z = 0.04;
+  const n = 20, pos = new Float32Array(n * 3); g.userData.mote = []; for (let i = 0; i < n; i++) g.userData.mote.push([Math.random() * TAU, 1.05 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5, 0.3 + Math.random() * 0.6]);
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.userData.pts = add(new THREE.Points(pg, new THREE.PointsMaterial({ map: T.halo, color: 0xffe6b0, size: 0.16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  g.userData.pts = add(new THREE.Points(pg, new THREE.PointsMaterial({ map: T.halo, color: (PORTAL_TINT[k] || PORTAL_TINT.race)[4], size: 0.16, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  const shape = { race: [1, 1], stones: [0.86, 1.22], horn: [1.12, 0.9], cord: [0.72, 1.3], order: [1.04, 1.04] }[k] || [1, 1]; g.scale.set(shape[0] * 0.82, shape[1] * 0.82, 1); g.userData.base = shape; // a round gate for the race, a tall arch for the stones, a wide one for the horns, a narrow one for the cord
   scene.add(g); return g;
 }
 function animPortal(g, t) {
@@ -197,7 +201,7 @@ function animPortal(g, t) {
 function runDoors() { // after the fall: a round gate of light before two doorways; walk into it to run
   if (!G.collapsed || G.phase !== 'play' || RUN.on || G.stage < 5) { RUN_GLOW.forEach((s) => { s.visible = false; }); return; }
   const spots = WORLD.houseSpots || [];
-  if (!RUN_GLOW.length) RUN_DOORS.forEach(() => RUN_GLOW.push(makePortal()));
+  if (!RUN_GLOW.length) RUN_DOORS.forEach(() => RUN_GLOW.push(makePortal('race')));
   let inZone = null;
   RUN_DOORS.forEach((k, i) => {
     const p = spots[k], s = RUN_GLOW[i]; if (!p) return; const d = runDoor(p), [x, z] = d.at(d.lx, d.hz + 0.45); s.position.set(x, groundY(x, z) + 1.35, z); s.rotation.y = p[2]; s.visible = true; animPortal(s, G.now + i * 3);
@@ -234,7 +238,18 @@ function lookItem(it) {
   it.t0 = G.now; const m = it.m, s0 = m.scale.x; let k = 0; const up = () => { k += 1; m.scale.setScalar(s0 * (1 + 0.25 * Math.sin((k / 18) * Math.PI))); if (k < 18) requestAnimationFrame(up); else m.scale.setScalar(s0); }; up();
 }
 // date palms: tap one near you and a ripe date drops into your hand (Joshua 5:12: that year they ate of the fruit of the land of Canaan)
-const DATES = { t: 0, sp: null, a: null };
+const DATES = { t: 0, sp: null, a: null, go: null };
+function walkToPalm(p) { // tap a palm: the pilgrim walks over to it, stops under the fronds, and a date drops into the hand
+  if (G.phase !== 'play' || RIDE.on || G.kneel || ACT.going) return; if (AUTO.on) setAuto(false, true);
+  const dx = P.x - p[0], dz = P.z - p[1], d = Math.hypot(dx, dz) || 1, r = 1.25;
+  DATES.go = { p, x: p[0] + (dx / d) * r, z: p[1] + (dz / d) * r, until: G.now + 3 + d / CFG.speed * 1.6 }; buzz(6); stat('대추야자로 걸어가기');
+  if (d < r + 0.35) { DATES.go = null; eatDate(p); }
+}
+function palmSteer() { // called from the movement step: returns the way to walk, or null
+  const g = DATES.go; if (!g) return null; if (G.now > g.until) { DATES.go = null; eatDate(g.p); return null; }
+  const dx = g.x - P.x, dz = g.z - P.z, d = Math.hypot(dx, dz); if (d < 0.3) { DATES.go = null; P.heading = Math.atan2(g.p[0] - P.x, g.p[1] - P.z); eatDate(g.p); return null; }
+  return [dx / d, dz / d];
+}
 function ripenDates(im) { // the clusters ripen from yellow to the deep red of the dates of the plain of Jericho
   if (!im) return; const m = im.material, prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -245,7 +260,7 @@ function ripenDates(im) { // the clusters ripen from yellow to the deep red of t
 function hitPalm(sx, sy) {
   if (!WORLD.palms || !M.palm || (G.phase !== 'play' && G.phase !== 'beat') || RUN.on) return null; let best = null, bd = 1e9;
   WORLD.palms.forEach((p, i) => {
-    if (i >= M.palm.count) return; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 12) return; const y0 = groundY(p[0], p[1]);
+    if (i >= M.palm.count) return; const d = Math.hypot(p[0] - P.x, p[1] - P.z); if (d > 26) return; const y0 = groundY(p[0], p[1]);
     for (let k = 0; k <= 6; k++) { V1.set(p[0], y0 + 0.6 + k * 1.1 * p[3], p[1]).project(camera); if (V1.z > 1) continue; const e = Math.hypot((V1.x * 0.5 + 0.5) * innerWidth - sx, (-V1.y * 0.5 + 0.5) * innerHeight - sy) - (k >= 5 ? 45 : 0); if (e < 42 && e + d * 2 < bd) { bd = e + d * 2; best = p; } }
   });
   return best;
@@ -254,7 +269,7 @@ function eatDate(p) {
   if (G.now < DATES.t) return; DATES.t = G.now + 1.8;
   if (!DATES.sp) { const t = texLoader.load('/assets/run/date.png'); t.colorSpace = THREE.SRGBColorSpace; DATES.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); DATES.sp.renderOrder = 6; scene.add(DATES.sp); }
   const s = p[3], y0 = groundY(p[0], p[1]), from = new THREE.Vector3(p[0] + Math.sin(P.heading) * 0.3, y0 + 5.6 * s, p[1] + Math.cos(P.heading) * 0.3), sp = DATES.sp, t0 = G.now;
-  if (!P.moving) P.heading = Math.atan2(p[0] - P.x, p[1] - P.z);
+  P.heading = Math.atan2(p[0] - P.x, p[1] - P.z);
   sp.visible = true; sp.scale.setScalar(0.17); buzz(8); stat('대추야자 먹기');
   const T = LANG === 'ko' ? '대추야자 한 알, 달고 부드러워요.\n"그 해에 가나안 땅의 소출을 먹었더라" (수 5:12)' : 'A date, soft and sweet.\n"They did eat of the fruit of the land of Canaan that year." (Josh 5:12)';
   const step = () => {
@@ -264,4 +279,17 @@ function eatDate(p) {
     sp.visible = false; DATES.said = false;
   };
   step();
+}
+
+// little synthesised sounds for the race: a bright double pluck when produce is gathered, a breath of air on a jump (higher and with a glint on the second)
+function sfxPick() {
+  if (!SND.ctx || !SET.sound) return; const c = SND.ctx, t = c.currentTime;
+  [[784, 0], [1175, 0.06]].forEach(([f, d]) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(f * 1.02, t + d + 0.2);
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.28); o.connect(g); g.connect(SND.sfx); o.start(t + d); o.stop(t + d + 0.3); });
+}
+function sfxJump(high) {
+  if (!SND.ctx || !SET.sound) return; const c = SND.ctx, t = c.currentTime, n = Math.round(c.sampleRate * 0.35), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.3; f.frequency.setValueAtTime(high ? 900 : 500, t); f.frequency.exponentialRampToValueAtTime(high ? 2600 : 1500, t + 0.25);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(high ? 0.32 : 0.26, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32); s.connect(f); f.connect(g); g.connect(SND.sfx); s.start(t); s.stop(t + 0.36);
+  if (high) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1568, t + 0.05); h.gain.setValueAtTime(0.0001, t + 0.05); h.gain.exponentialRampToValueAtTime(0.1, t + 0.06); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(h); h.connect(SND.sfx); o.start(t + 0.05); o.stop(t + 0.42); }
 }
