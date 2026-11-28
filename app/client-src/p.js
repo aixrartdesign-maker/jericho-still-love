@@ -86,8 +86,9 @@ function setPost(on) {
   postSize();
 }
 function renderFrame() {
-  if (!POST.on) { renderer.render(scene, camera); return; }
-  renderer.setRenderTarget(POST.rt); renderer.render(scene, camera);
+  const sc = RUN.on ? RUN.scene : scene;
+  if (!POST.on) { renderer.render(sc, camera); return; }
+  renderer.setRenderTarget(POST.rt); renderer.render(sc, camera);
   const q = POST.quad, ac = renderer.autoClear;
   q.material = POST.down; let src = POST.rt.texture, sw = POST.w, sh = POST.h;
   POST.mips.forEach((m, i) => {

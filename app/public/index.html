@@ -361,6 +361,20 @@
       #survey #svSend { background:#8e2219 !important; color:#f6e6cf; box-shadow:0 6px 16px rgba(110,30,20,.3); }
       #survey #svSkip { background:none !important; color:#6b5438; box-shadow:none; }
       #survey #svDone { color:#8e2219 !important; text-align:center; }
+      body.running #hud, body.running #joy, body.running #act, body.running #turn, body.running #auto, body.running #warp, body.running #jumpBtn, body.running #hint, body.running #npcSay, body.running #subBand, body.running #subs, body.running #menuBtn, body.running #compass { display:none !important; }
+      #runHud { position:fixed; inset:0; pointer-events:none; z-index:6; }
+      #runHud .rb { position:absolute; top:calc(18px + var(--sat)); left:calc(20px + var(--sal)); display:flex; gap:7px; }
+      #runHud .rb i { width:22px; height:18px; border-radius:7px 7px 9px 9px; background:rgba(239,230,210,.22); }
+      #runHud .rb i.on { background:#b98b52; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+      #runHud .rl { position:absolute; top:calc(18px + var(--sat)); right:calc(20px + var(--sar)); font:600 14px/1 var(--sans); color:var(--cream); text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      #runHud .rf { position:absolute; top:calc(44px + var(--sat)); left:calc(20px + var(--sal)); font:500 13px/1 var(--sans); color:var(--cream); text-shadow:0 1px 6px rgba(0,0,0,.5); }
+      #runHud .rm { position:absolute; left:50%; bottom:calc(70px + var(--sab)); transform:translateX(-50%); width:min(88vw,460px); text-align:center; font:400 17px/1.5 var(--serif); color:var(--cream); text-shadow:0 2px 12px rgba(0,0,0,.6); opacity:0; transition:opacity .5s; }
+      #runHud .rm.on { opacity:1; }
+      #runPanel { z-index:30; }
+      #runPanel .rcap { display:block; font:600 11px/1 var(--sans); letter-spacing:.3em; color:var(--gold); margin-bottom:12px; }
+      #runPanel .rverse { font:400 15px/1.75 var(--serif) !important; color:rgba(239,230,210,.86) !important; }
+      #runPanel .rres { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; text-align:left; margin:4px auto 22px; width:max-content; max-width:100%; font:400 14px/1.4 var(--sans); }
+      #runPanel .rres span { color:rgba(239,230,210,.6); } #runPanel .rres b { font-weight:600; color:var(--cream); }
     </style>
   </head>
   <body>

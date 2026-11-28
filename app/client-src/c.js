@@ -238,7 +238,7 @@ function houseWalls(p) { // the four walls as a fence of small posts, open at th
 }
 // each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
 // a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
-const HX = { group: null, col: [] };
+const HX = { group: null, col: [] }, YARD = { walls: [], ovens: [] };
 function buildHouseExtras(spots) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
   const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
@@ -249,12 +249,10 @@ function buildHouseExtras(spots) {
     const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
     const v = k % 6;
     if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
-    if (v === 1 || v === 5) { // a walled yard in front, open in the middle, with a domed bread oven (tabun)
-      const d = 3.2, ox = -hx * 0.55;
-      for (const sx of [-1, 1]) { block(0.35, 1.1, d, sx * (hx + 0.2), 0, hz + d / 2, mud); for (let i = 0; i < 4; i++) solid(sx * (hx + 0.2), hz + 0.4 + i * 0.85, 0.28); }
-      for (const sx of [-1, 1]) { block(hx - 0.9, 1.1, 0.35, sx * (hx + 0.9) / 2, 0, hz + d, mud); for (let i = 0; i < 3; i++) solid(sx * (1.1 + i * (hx - 1) / 3), hz + d, 0.28); }
-      at(new THREE.SphereGeometry(0.55, 14, 10, 0, TAU, 0, Math.PI / 2).scale(1, 1.15, 1), ox, 0, hz + 1.2, CLAY); solid(ox, hz + 1.2, 0.6);
-      at(new THREE.CylinderGeometry(0.13, 0.15, 0.12, 10), ox, 0.66, hz + 1.2, 0x3b2c1e);
+    if (v === 1 || v === 5 || v === 3) { // a walled yard in front: mud brick on a stone footing, a wide gate in the middle, a clay bread oven (tabun)
+      const d = 3.4, gate = 1.3, ox = -hx * 0.55, wall = (lx0, lz0, lx1, lz1) => { const len = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(2, Math.round(len / 0.45)); YARD.walls.push({ x: p[0] + ((lx0 + lx1) / 2) * c + ((lz0 + lz1) / 2) * s, z: p[1] - ((lx0 + lx1) / 2) * s + ((lz0 + lz1) / 2) * c, ry: p[2] + Math.atan2(lz1 - lz0, lx1 - lx0) * -1, len }); for (let i = 0; i <= n; i++) solid(lx0 + ((lx1 - lx0) * i) / n, lz0 + ((lz1 - lz0) * i) / n, 0.22); };
+      for (const sx of [-1, 1]) { wall(sx * (hx + 0.25), hz + 0.1, sx * (hx + 0.25), hz + d); wall(sx * gate, hz + d, sx * (hx + 0.25), hz + d); }
+      YARD.ovens.push([p[0] + ox * c + (hz + 1.3) * s, p[1] - ox * s + (hz + 1.3) * c, p[2] + k]); solid(ox, hz + 1.3, 0.5);
     }
     if (v === 2 || v === 4 || v === 5) { // the flat roof that was: beam ends through the wall top, and the back half still roofed with reeds and clay
       for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD);
@@ -268,7 +266,18 @@ function buildHouseExtras(spots) {
   for (const [g0, hex] of parts) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); C.set(hex).convertSRGBToLinear(); const jit = 0.94 + R2() * 0.1; for (let i = 0; i < g1.attributes.position.count; i++) col.push(C.r * jit, C.g * jit, C.b * jit); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m); HX.group = m; HX.col = cols;
+  if (M.yardwall) { // generated wall segments, stretched to each run of the yard wall
+    const im = M.yardwall; im.geometry.computeBoundingBox(); const bb = im.geometry.boundingBox, alongZ = bb.max.z - bb.min.z > bb.max.x - bb.min.x, L0 = alongZ ? bb.max.z - bb.min.z : bb.max.x - bb.min.x;
+    YARD.walls.forEach((w, i) => { if (i >= im.count) return; dummy.position.set(w.x, groundY(w.x, w.z) - 0.06, w.z); dummy.rotation.set(0, w.ry + (alongZ ? Math.PI / 2 : 0), 0); const k = w.len / L0; dummy.scale.set(alongZ ? 1 : k, 0.92 + (i % 3) * 0.05, alongZ ? k : 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    for (let i = YARD.walls.length; i < im.count; i++) { dummy.position.set(0, -50, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
+    im.instanceMatrix.needsUpdate = true; im.visible = false;
+  }
+  if (M.tabun) { put(M.tabun, YARD.ovens.map(([x, z, ry]) => [x, z, ry, 1, -0.04])); M.tabun.visible = false; }
   if (M.house) { const t = new THREE.Color(); spots.forEach((p, k) => M.house.setColorAt(k, t.setHex([0xffffff, 0xe8dccb, 0xf4e6d0, 0xdccfba, 0xfff4e4][k % 5]))); if (M.house.instanceColor) M.house.instanceColor.needsUpdate = true; }
+}
+function inTent(x, z) { // standing under one of the camp's tents? returns that tent
+  for (const t of WORLD.tents || []) { const dx = x - t.x, dz = z - t.z, c = Math.cos(t.a), s = Math.sin(t.a); if (Math.abs(dx * c - dz * s) < 3.3 && Math.abs(dx * s + dz * c) < 3.3) return t; }
+  return null;
 }
 function inHouse(x, z) {
   for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
@@ -363,7 +372,12 @@ function layoutScenery() {
   const rocks = []; for (let i = 0; i < 24; i++) { if (bedStones[i]) rocks.push(bedStones[i]); rocks.push(big[i] || bedStones[0]); }
   put(M.rock, rocks);
   const tents = [[-13.5, 90, 0], [14.5, 95, 0], [-11.5, 103, 0], [17, 81.5, 0]].map(([x, z]) => [x, z, Math.atan2(-x, 84 - z) + (WORLD.tentYaw || 0), 1, -0.04, 3.2]);
-  put(M.tent, tents); tents.forEach((p) => COL.push({ x: p[0], z: p[1], r: 3.5 }));
+  put(M.tent, tents); WORLD.tents = tents.map((p) => ({ x: p[0], z: p[1], a: p[2] }));
+  tents.forEach((p) => { // a goat-hair tent open on the side that faces the camp: walk in under it. Its back and sides hold you, the front does not.
+    const c = Math.cos(p[2]), s = Math.sin(p[2]), add = (lx, lz) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r: 0.42 });
+    for (let v = -3.5; v <= 3.51; v += 0.6) { add(v, -3.45); add(-3.6, v); add(3.6, v); }
+    for (const v of [2.5, 3.1]) { add(v, 3.5); add(-v, 3.5); }
+  });
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
   WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
@@ -623,6 +637,7 @@ function setupHero(g) {
   { const rp = runPace(HERO, root); if (rp) { HERO.runNat = rp.natural; HERO.runSteps = rp.steps; CFG.run = clamp(rp.natural / CFG.speed, 2.3, 2.8); HERO.act.Run.timeScale = (CFG.run * CFG.speed) / rp.natural; } }
   for (const k in HERO.act) { HERO.w[k] = k === 'Idle' ? 1 : 0; HERO.act[k].setEffectiveWeight(HERO.w[k]); }
   HERO.mixer.update(0);
+  if (B.Hips) { hero.updateMatrixWorld(true); HERO.hipsH = B.Hips.getWorldPosition(V1).y - hero.getWorldPosition(V2).y; }
 }
 function heroAnim(dt) {
   if (!HERO.mixer) return; const A = HERO.act; let want = P.state; if (!A[want]) want = 'Idle';
@@ -633,6 +648,23 @@ function heroAnim(dt) {
   if (A.Horn) { HERO.hornK = damp(HERO.hornK, want === 'Horn' ? 1 : 0, 7, dt); A.Horn.time = HERO.hornT * HERO.hornK; }
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
+  if (RIDE.k > 0.001) seatPose(RIDE.k);
+}
+const SQ = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], SV3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function aimBone(b, child, dir, k) { // turn a bone so it points along dir (world), blended by k
+  if (!b || !child || !b.parent) return; b.parent.updateMatrixWorld(true); b.updateMatrixWorld(true);
+  const cur = SV3[2].subVectors(child.getWorldPosition(SV3[1]), b.getWorldPosition(SV3[0])).normalize();
+  SQ[0].setFromUnitVectors(cur, SV3[3].copy(dir).normalize()); b.getWorldQuaternion(SQ[1]).premultiply(SQ[0]);
+  b.parent.getWorldQuaternion(SQ[2]).invert().multiply(SQ[1]); b.quaternion.slerp(SQ[2], k); b.updateMatrixWorld(true);
+}
+function seatPose(k) { // astride a donkey: thighs forward and apart, shins hanging, hands low on the neck
+  const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.62).addScaledVector(l, sg * 0.46).addScaledVector(d, 0.52), k);
+    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.2).addScaledVector(f, -0.1), k);
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.45).addScaledVector(d, 0.85).addScaledVector(l, sg * 0.18), k * 0.85);
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.9).addScaledVector(d, 0.35).addScaledVector(l, -sg * 0.12), k * 0.85);
+  }
 }
 let horn = null;
 function setupHorn(g) {

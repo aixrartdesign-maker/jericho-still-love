@@ -1463,11 +1463,32 @@ const DUST = { n: 460, on: false, t: 0 };
   DUST.wave = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 72), new THREE.MeshBasicMaterial({ color: 0xe8d9b4, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   DUST.wave.rotation.x = -Math.PI / 2; DUST.wave.position.set(CFG.cx, 1.25, CFG.cz); DUST.wave.visible = false; scene.add(DUST.wave);
 }
+const GD = { n: 110, on: false, t: 0, list: [] }; // dust that rolls out along the ground from the foot of the falling wall
+{
+  const map = canvasTex(128, 128, (c) => { for (let i = 0; i < 7; i++) { const x = 34 + Math.random() * 60, y = 40 + Math.random() * 50, r = 26 + Math.random() * 30, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.6, 'rgba(255,255,255,.18)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); } });
+  for (let i = 0; i < GD.n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xcdb892, transparent: true, opacity: 0, depthWrite: false, fog: true })); s.visible = false; s.renderOrder = 5; scene.add(s); GD.list.push({ s, a: 0, r: 0, v: 0, y: 0, k: 0, d: 0, rot: 0 }); }
+}
+function startGroundDust() {
+  GD.list.forEach((q, i) => { q.a = (i / GD.n) * TAU + (R() - 0.5) * 0.12; q.r = CFG.wallR + (R() - 0.3) * 3; q.v = 3.5 + R() * 5.5; q.y = 0.3 + R() * 0.9; q.k = 2.6 + R() * 2.4; q.d = R() * 1.6; q.rot = (R() - 0.5) * 0.4; q.s.material.rotation = R() * TAU; q.s.visible = true; q.s.material.opacity = 0; });
+  GD.on = true; GD.t = 0;
+}
+function updateGroundDust(dt) {
+  if (!GD.on) return; GD.t += dt; let live = false;
+  for (const q of GD.list) {
+    const t = GD.t - q.d; if (t < 0) { live = true; continue; }
+    q.v *= Math.exp(-0.55 * dt); q.r += q.v * dt; const x = CFG.cx + Math.sin(q.a) * q.r, z = CFG.cz + Math.cos(q.a) * q.r, size = q.k * (1 + t * 0.85);
+    q.s.position.set(x, groundY(x, z) + q.y + size * 0.28 + t * 0.12, z); q.s.scale.set(size * 1.5, size, 1); q.s.material.rotation += q.rot * dt;
+    const o = t < 0.6 ? t / 0.6 : Math.max(0, 1 - (t - 0.6) / 8.5); q.s.material.opacity = o * 0.62; if (o > 0) live = true; else q.s.visible = false;
+  }
+  if (!live || GD.t > 12) { GD.on = false; GD.list.forEach((q) => { q.s.visible = false; }); }
+}
 function startDust() {
+  startGroundDust();
   for (let i = 0; i < DUST.n; i++) { const a = R() * TAU, r = CFG.wallR + (R() - 0.5) * 5, k = i * 3; DUST.pos[k] = CFG.cx + Math.sin(a) * r; DUST.pos[k + 1] = R() * 10; DUST.pos[k + 2] = CFG.cz + Math.cos(a) * r; DUST.vel[k] = Math.sin(a) * (1 + R() * 3.4); DUST.vel[k + 1] = 0.6 + R() * 2.2; DUST.vel[k + 2] = Math.cos(a) * (1 + R() * 3.4); }
   DUST.on = true; DUST.t = 0; DUST.pts.visible = true; DUST.wave.visible = true;
 }
 function updateDust(dt) {
+  updateGroundDust(dt);
   if (!DUST.on) return; DUST.t += dt; const p = DUST.pos, v = DUST.vel;
   for (let k = 0; k < p.length; k++) p[k] += v[k] * dt;
   DUST.pts.geometry.attributes.position.needsUpdate = true;
@@ -1715,7 +1736,7 @@ function houseWalls(p) { // the four walls as a fence of small posts, open at th
 }
 // each house of the city its own: Bronze Age Canaanite homes were mud brick on stone footings, flat roofs of beams, reeds and packed clay,
 // a stair or ladder to the roof, a walled yard with a bread oven, storage jars, a grinding stone, sometimes an upper room
-const HX = { group: null, col: [] };
+const HX = { group: null, col: [] }, YARD = { walls: [], ovens: [] };
 function buildHouseExtras(spots) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), parts = [], cols = [], C = new THREE.Color();
   const MUD = [0xd6c3a1, 0xcdb894, 0xdccaa8, 0xc8b28c], WOOD = 0x6e5236, REED = 0xb9a476, CLAY = 0xb08a62, STONE = 0x8d8478;
@@ -1726,12 +1747,10 @@ function buildHouseExtras(spots) {
     const solid = (lx, lz, r) => cols.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r });
     const v = k % 6;
     if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
-    if (v === 1 || v === 5) { // a walled yard in front, open in the middle, with a domed bread oven (tabun)
-      const d = 3.2, ox = -hx * 0.55;
-      for (const sx of [-1, 1]) { block(0.35, 1.1, d, sx * (hx + 0.2), 0, hz + d / 2, mud); for (let i = 0; i < 4; i++) solid(sx * (hx + 0.2), hz + 0.4 + i * 0.85, 0.28); }
-      for (const sx of [-1, 1]) { block(hx - 0.9, 1.1, 0.35, sx * (hx + 0.9) / 2, 0, hz + d, mud); for (let i = 0; i < 3; i++) solid(sx * (1.1 + i * (hx - 1) / 3), hz + d, 0.28); }
-      at(new THREE.SphereGeometry(0.55, 14, 10, 0, TAU, 0, Math.PI / 2).scale(1, 1.15, 1), ox, 0, hz + 1.2, CLAY); solid(ox, hz + 1.2, 0.6);
-      at(new THREE.CylinderGeometry(0.13, 0.15, 0.12, 10), ox, 0.66, hz + 1.2, 0x3b2c1e);
+    if (v === 1 || v === 5 || v === 3) { // a walled yard in front: mud brick on a stone footing, a wide gate in the middle, a clay bread oven (tabun)
+      const d = 3.4, gate = 1.3, ox = -hx * 0.55, wall = (lx0, lz0, lx1, lz1) => { const len = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(2, Math.round(len / 0.45)); YARD.walls.push({ x: p[0] + ((lx0 + lx1) / 2) * c + ((lz0 + lz1) / 2) * s, z: p[1] - ((lx0 + lx1) / 2) * s + ((lz0 + lz1) / 2) * c, ry: p[2] + Math.atan2(lz1 - lz0, lx1 - lx0) * -1, len }); for (let i = 0; i <= n; i++) solid(lx0 + ((lx1 - lx0) * i) / n, lz0 + ((lz1 - lz0) * i) / n, 0.22); };
+      for (const sx of [-1, 1]) { wall(sx * (hx + 0.25), hz + 0.1, sx * (hx + 0.25), hz + d); wall(sx * gate, hz + d, sx * (hx + 0.25), hz + d); }
+      YARD.ovens.push([p[0] + ox * c + (hz + 1.3) * s, p[1] - ox * s + (hz + 1.3) * c, p[2] + k]); solid(ox, hz + 1.3, 0.5);
     }
     if (v === 2 || v === 4 || v === 5) { // the flat roof that was: beam ends through the wall top, and the back half still roofed with reeds and clay
       for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD);
@@ -1745,7 +1764,18 @@ function buildHouseExtras(spots) {
   for (const [g0, hex] of parts) { const g1 = g0.index ? g0.toNonIndexed() : g0; g1.computeVertexNormals(); pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); C.set(hex).convertSRGBToLinear(); const jit = 0.94 + R2() * 0.1; for (let i = 0; i < g1.attributes.position.count; i++) col.push(C.r * jit, C.g * jit, C.b * jit); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.visible = false; scene.add(m); HX.group = m; HX.col = cols;
+  if (M.yardwall) { // generated wall segments, stretched to each run of the yard wall
+    const im = M.yardwall; im.geometry.computeBoundingBox(); const bb = im.geometry.boundingBox, alongZ = bb.max.z - bb.min.z > bb.max.x - bb.min.x, L0 = alongZ ? bb.max.z - bb.min.z : bb.max.x - bb.min.x;
+    YARD.walls.forEach((w, i) => { if (i >= im.count) return; dummy.position.set(w.x, groundY(w.x, w.z) - 0.06, w.z); dummy.rotation.set(0, w.ry + (alongZ ? Math.PI / 2 : 0), 0); const k = w.len / L0; dummy.scale.set(alongZ ? 1 : k, 0.92 + (i % 3) * 0.05, alongZ ? k : 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    for (let i = YARD.walls.length; i < im.count; i++) { dummy.position.set(0, -50, 0); dummy.scale.setScalar(0.0001); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }
+    im.instanceMatrix.needsUpdate = true; im.visible = false;
+  }
+  if (M.tabun) { put(M.tabun, YARD.ovens.map(([x, z, ry]) => [x, z, ry, 1, -0.04])); M.tabun.visible = false; }
   if (M.house) { const t = new THREE.Color(); spots.forEach((p, k) => M.house.setColorAt(k, t.setHex([0xffffff, 0xe8dccb, 0xf4e6d0, 0xdccfba, 0xfff4e4][k % 5]))); if (M.house.instanceColor) M.house.instanceColor.needsUpdate = true; }
+}
+function inTent(x, z) { // standing under one of the camp's tents? returns that tent
+  for (const t of WORLD.tents || []) { const dx = x - t.x, dz = z - t.z, c = Math.cos(t.a), s = Math.sin(t.a); if (Math.abs(dx * c - dz * s) < 3.3 && Math.abs(dx * s + dz * c) < 3.3) return t; }
+  return null;
 }
 function inHouse(x, z) {
   for (const p of WORLD.houseSpots || []) { const H = HOUSE_H * p[3], dx = x - p[0], dz = z - p[1], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 0.64 * H && Math.abs(lz) < 0.5 * H) return true; }
@@ -1840,7 +1870,12 @@ function layoutScenery() {
   const rocks = []; for (let i = 0; i < 24; i++) { if (bedStones[i]) rocks.push(bedStones[i]); rocks.push(big[i] || bedStones[0]); }
   put(M.rock, rocks);
   const tents = [[-13.5, 90, 0], [14.5, 95, 0], [-11.5, 103, 0], [17, 81.5, 0]].map(([x, z]) => [x, z, Math.atan2(-x, 84 - z) + (WORLD.tentYaw || 0), 1, -0.04, 3.2]);
-  put(M.tent, tents); tents.forEach((p) => COL.push({ x: p[0], z: p[1], r: 3.5 }));
+  put(M.tent, tents); WORLD.tents = tents.map((p) => ({ x: p[0], z: p[1], a: p[2] }));
+  tents.forEach((p) => { // a goat-hair tent open on the side that faces the camp: walk in under it. Its back and sides hold you, the front does not.
+    const c = Math.cos(p[2]), s = Math.sin(p[2]), add = (lx, lz) => COL.push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, r: 0.42 });
+    for (let v = -3.5; v <= 3.51; v += 0.6) { add(v, -3.45); add(-3.6, v); add(3.6, v); }
+    for (const v of [2.5, 3.1]) { add(v, 3.5); add(-v, 3.5); }
+  });
   const jars = [[5.4, 88.6], [-7.6, 95.5], [10.6, 100.5]].map(([x, z]) => [x, z, R() * TAU, 1, -0.03, 1.1]);
   put(M.jars, jars); jars.forEach((p) => COL.push({ x: p[0], z: p[1], r: 1.25 }));
   WORLD.campfire = { x: jars[0][0], z: jars[0][1], y: lowY(jars[0][0], jars[0][1], 1.1) };
@@ -2100,6 +2135,7 @@ function setupHero(g) {
   { const rp = runPace(HERO, root); if (rp) { HERO.runNat = rp.natural; HERO.runSteps = rp.steps; CFG.run = clamp(rp.natural / CFG.speed, 2.3, 2.8); HERO.act.Run.timeScale = (CFG.run * CFG.speed) / rp.natural; } }
   for (const k in HERO.act) { HERO.w[k] = k === 'Idle' ? 1 : 0; HERO.act[k].setEffectiveWeight(HERO.w[k]); }
   HERO.mixer.update(0);
+  if (B.Hips) { hero.updateMatrixWorld(true); HERO.hipsH = B.Hips.getWorldPosition(V1).y - hero.getWorldPosition(V2).y; }
 }
 function heroAnim(dt) {
   if (!HERO.mixer) return; const A = HERO.act; let want = P.state; if (!A[want]) want = 'Idle';
@@ -2110,6 +2146,23 @@ function heroAnim(dt) {
   if (A.Horn) { HERO.hornK = damp(HERO.hornK, want === 'Horn' ? 1 : 0, 7, dt); A.Horn.time = HERO.hornT * HERO.hornK; }
   if (A.Kneel) { const d = HERO.kneelGoal - HERO.kneelAt; HERO.kneelAt += clamp(d, -dt * 1.1, dt * 1.1); A.Kneel.time = HERO.kneelAt; }
   HERO.mixer.update(dt);
+  if (RIDE.k > 0.001) seatPose(RIDE.k);
+}
+const SQ = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()], SV3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+function aimBone(b, child, dir, k) { // turn a bone so it points along dir (world), blended by k
+  if (!b || !child || !b.parent) return; b.parent.updateMatrixWorld(true); b.updateMatrixWorld(true);
+  const cur = SV3[2].subVectors(child.getWorldPosition(SV3[1]), b.getWorldPosition(SV3[0])).normalize();
+  SQ[0].setFromUnitVectors(cur, SV3[3].copy(dir).normalize()); b.getWorldQuaternion(SQ[1]).premultiply(SQ[0]);
+  b.parent.getWorldQuaternion(SQ[2]).invert().multiply(SQ[1]); b.quaternion.slerp(SQ[2], k); b.updateMatrixWorld(true);
+}
+function seatPose(k) { // astride a donkey: thighs forward and apart, shins hanging, hands low on the neck
+  const B = HERO.bones, h = P.heading, f = new THREE.Vector3(Math.sin(h), 0, Math.cos(h)), l = new THREE.Vector3(Math.cos(h), 0, -Math.sin(h)), d = new THREE.Vector3(0, -1, 0), v = SV3[4];
+  for (const [side, sg] of [['Left', 1], ['Right', -1]]) {
+    aimBone(B[side + 'UpLeg'], B[side + 'Leg'], v.set(0, 0, 0).addScaledVector(f, 0.62).addScaledVector(l, sg * 0.46).addScaledVector(d, 0.52), k);
+    aimBone(B[side + 'Leg'], B[side + 'Foot'], v.set(0, 0, 0).addScaledVector(d, 0.95).addScaledVector(l, sg * 0.2).addScaledVector(f, -0.1), k);
+    aimBone(B[side + 'Arm'], B[side + 'ForeArm'], v.set(0, 0, 0).addScaledVector(f, 0.45).addScaledVector(d, 0.85).addScaledVector(l, sg * 0.18), k * 0.85);
+    aimBone(B[side + 'ForeArm'], B[side + 'Hand'], v.set(0, 0, 0).addScaledVector(f, 0.9).addScaledVector(d, 0.35).addScaledVector(l, -sg * 0.12), k * 0.85);
+  }
 }
 let horn = null;
 function setupHorn(g) {
@@ -2631,7 +2684,7 @@ function readAxes() {
 
 // ── jump, and the people walking with you ─────────────────────────────────
 function jump() {
-  if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
+  if (G.phase !== 'play' || G.paused || G.kneel || RIDE.on || ACT.going || P.jh > 0.001 || P.jv > 0) return;
   P.jv = CFG.jumpV; buzz(12); stat('점프');
 }
 function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
@@ -2675,6 +2728,21 @@ function hitHero(sx, sy) { // the pilgrim you walk as: tap anywhere on the body
   return dd < Math.max(34, L * 0.34);
 }
 const ANIMAL_H = { dog: 0.62, sheep: 0.85, goat: 0.95, donkey: 1.55, ox: 1.6, hen: 0.42, chick: 0.14 }, ANIMAL_N = { dog: 2 }, ANIMAL_BUF = {};
+const RIDE = { on: false, a: null, t: 0, k: 0, lift: 0 }; // up on the donkey, sit a while, and down again
+function rideStart(a) {
+  if (RIDE.on || G.phase !== 'play' || G.kneel || ACT.going) return; if (AUTO.on) setAuto(false, true); dropInput();
+  a.look = 0; Object.assign(RIDE, { on: true, a, t: 0, x0: P.x, z0: P.z }); stat('나귀 타기'); buzz(14);
+}
+function rideUpdate(dt) {
+  if (!RIDE.on) { RIDE.k = 0; RIDE.lift = 0; return; }
+  const a = RIDE.a, ax = a.px ?? a.x, az = a.pz ?? a.z, ry = a.ryNow ?? a.ry, T = (RIDE.t += dt), up = 0.9, stay = 5.2, down = 0.9;
+  const back = groundY(ax, az) + 1.04 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.1);
+  const lx = Math.cos(ry), lz = -Math.sin(ry), sx = ax + lx * 1.05, sz = az + lz * 1.05; let e;
+  if (T < up) { e = smooth(T / up); P.x = lerp(RIDE.x0, ax, e); P.z = lerp(RIDE.z0, az, e); RIDE.k = e; RIDE.lift = L * Math.min(1, e * 1.3); P.heading = lerpAngle(P.heading, ry, e); }
+  else if (T < up + stay) { P.x = ax; P.z = az; P.heading = ry; RIDE.k = 1; RIDE.lift = L + Math.sin((T - up) * 5.2) * 0.012; }
+  else if (T < up + stay + down) { e = smooth((T - up - stay) / down); P.x = lerp(ax, sx, e); P.z = lerp(az, sz, e); RIDE.k = 1 - e; RIDE.lift = L * Math.max(0, 1 - e * 1.3); P.heading = ry; }
+  else { RIDE.on = false; RIDE.k = 0; RIDE.lift = 0; P.x = sx; P.z = sz; }
+}
 function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, and turns to look
   if ((G.phase !== 'play' && G.phase !== 'beat') || typeof ANIMALS === 'undefined') return false;
   let best = null, bd = 1e9;
@@ -2685,7 +2753,7 @@ function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, a
     const d = Math.hypot(sx - ax, sy - (ay + by) / 2); if (d < r && d < bd) { bd = d; best = a; }
   }
   if (!best) return false;
-  best.look = G.now + 2.6; buzz(8); stat('동물 탭:' + best.kind);
+  if (!RIDE.on) best.look = G.now + 2.6; buzz(8); stat('동물 탭:' + best.kind);
   if (SND.ctx && SET.sound) {
     if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
     const key = best.kind + '_' + (1 + Math.floor(Math.random() * (ANIMAL_N[best.kind] || 1))), dist = Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z);
@@ -2693,6 +2761,7 @@ function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, a
     if (ANIMAL_BUF[key]) go(ANIMAL_BUF[key]);
     else fetch(`/assets/audio/animal_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => SND.ctx.decodeAudioData(ab)).then((b) => { ANIMAL_BUF[key] = b; go(b); }).catch(() => {});
   }
+  if (best.kind === 'donkey' && Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z) < 7) rideStart(best);
   return true;
 }
 const HERO_TALK = { x: 0, y: 0, z: 0, holder: null, role: 'self' };
@@ -2860,7 +2929,7 @@ function reachDay() {
   } else later(4.7, () => { cine(false); resumePlay(); setTarget(beaconPos(d + 1)); });
 }
 function openCity() { // what the fallen wall reveals
-  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); }
+  if (M.house) M.house.visible = true; if (M.cairn) M.cairn.visible = true; if (HX.group) { HX.group.visible = true; COL.push(...HX.col); } if (M.yardwall) M.yardwall.visible = true; if (M.tabun) M.tabun.visible = true;
   (WORLD.houseSpots || []).forEach(houseWalls); COL.push({ x: CFG.cx, z: CFG.cz, r: 1.45 });
 }
 function startCollapse() {
@@ -2994,6 +3063,173 @@ function saveCard() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'jericho-card.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, 'image/png');
 }
+// ── the race of faith: a one-minute run from a door in the fallen city (Hebrews 12:1–2) ──
+// No lives and no game over: a fall is met by a companion's hand (Proverbs 24:16). The burdens you carry are laid down at the
+// cairns by the road (Joshua 4), you gather the produce of the land (Joshua 5:11–12, Deuteronomy 8:8), and the last stretch
+// runs into the sunrise faster, not slower (Isaiah 40:31).
+const RUNSTR = {
+  ko: { title: '믿음의 경주', verse: '“인내로써 우리 앞에 당한 경주를 경주하며\n믿음의 주요 또 온전하게 하시는 이인 예수를 바라보자”', ref: '히브리서 12:1–2', howT: '좌우로 밀어 길을 바꾸고, 눌러서 뛰어넘으세요', howK: '← → 길 바꾸기 · 스페이스 뛰기', start: '달리기 시작', back: '돌아가기', again: '다시 달리기', left: '남은 길', drop: '무거운 짐을 내려놓았습니다', fell: (n) => `${n}이(가) 손을 내밀어 일으켜 줍니다`, line: { priest: '괜찮아요. 함께 갑시다.', woman: '넘어져도 괜찮아요. 일어나요.', elder: '천천히, 다시 가면 됩니다.' }, horn: '나팔 소리 — 길이 열립니다', done: '해가 떠오릅니다', burdens: '내려놓은 짐', ran: '함께 달린 사람', fruit: '거둔 열매', nobody: '홀로 끝까지', names: { priest: '제사장', woman: '여인', elder: '노인' }, door: '문 안에서 빛이 새어 나옵니다' },
+  en: { title: 'The Race of Faith', verse: '“Let us run with endurance the race that is set before us,\nlooking unto Jesus, the author and finisher of our faith”', ref: 'Hebrews 12:1–2', howT: 'Swipe to change path, tap to leap', howK: '← → change path · Space leap', start: 'Start running', back: 'Go back', again: 'Run again', left: 'To go', drop: 'You laid a burden down', fell: (n) => `The ${n} reaches out a hand and lifts you up`, line: { priest: 'It is all right. We go together.', woman: 'You fell — that is all right. Get up.', elder: 'Slowly now. Just go on again.' }, horn: 'The horn sounds — the way opens', done: 'The sun is rising', burdens: 'Burdens laid down', ran: 'Ran with you', fruit: 'Fruit gathered', nobody: 'Alone to the end', names: { priest: 'priest', woman: 'woman', elder: 'elder' }, door: 'Light spills from the doorway' },
+};
+const RS = RUNSTR[LANG] || RUNSTR.en;
+const RUN = { on: false, scene: null, built: false, LEN: 520, lanes: [-1.9, 0, 1.9] };
+const RUN_DOORS = [1, 6]; // the houses whose doors open onto the road
+function runDoor(p) { const H = HOUSE_H * p[3], c = Math.cos(p[2]), s = Math.sin(p[2]), lx = 0.265 * H, hz = 0.51 * H; return { H, c, s, lx, hz, at: (x, z) => [p[0] + x * c + z * s, p[1] - x * s + z * c] }; }
+function runBuild() {
+  if (RUN.built) return; RUN.built = true;
+  const S = (RUN.scene = new THREE.Scene()); S.background = new THREE.Color(0x6f7f9a); S.fog = new THREE.Fog(0x6f7f9a, 26, 150);
+  RUN.hemi = new THREE.HemisphereLight(0xdfe6f0, 0x8a6f4c, 0.9); S.add(RUN.hemi);
+  RUN.sun = new THREE.DirectionalLight(0xffe2b0, 1.2); RUN.sun.position.set(-20, 30, -60); S.add(RUN.sun); S.add(RUN.sun.target);
+  const L = RUN.LEN + 200, sand = tex('sand', [28, 160]), ground = new THREE.Mesh(new THREE.PlaneGeometry(160, L).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: sand, color: 0xe2cfa8, roughness: 1 }));
+  ground.position.set(0, 0, -L / 2 + 60); S.add(ground);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(6.6, L).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex('path', [2, 150]), color: 0xf3e2c0, roughness: 1 }));
+  path.position.set(0, 0.02, -L / 2 + 60); S.add(path);
+  const rnd = (() => { let a = 1234567; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+  const side = (im, n, x0, x1, sc0, sc1, y = 0) => { if (!im) return; const m = new THREE.InstancedMesh(im.geometry, im.material, n), d = new THREE.Object3D(); for (let i = 0; i < n; i++) { const sg = rnd() < 0.5 ? -1 : 1; d.position.set(sg * (x0 + rnd() * (x1 - x0)), y, 40 - rnd() * (RUN.LEN + 120)); d.rotation.set(0, rnd() * TAU, 0); d.scale.setScalar(sc0 + rnd() * (sc1 - sc0)); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } m.castShadow = false; S.add(m); };
+  side(M.palm, 46, 7, 34, 0.8, 1.3, -1.1); side(M.acacia, 34, 8, 40, 0.7, 1.2); side(M.rock, 60, 4.6, 30, 0.4, 1.4, -0.15);
+  { // the barley of Gilgal, ripe at Passover (Joshua 5:10–12): golden tufts beside the middle stretch
+    const g = new THREE.ConeGeometry(0.22, 0.95, 5); g.translate(0, 0.47, 0); const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: 0xd9b25e, roughness: 1 }), 900), d = new THREE.Object3D();
+    for (let i = 0; i < 900; i++) { const sg = rnd() < 0.5 ? -1 : 1; d.position.set(sg * (3.8 + rnd() * 26), 0, -150 - rnd() * 200); d.rotation.set((rnd() - 0.5) * 0.3, 0, (rnd() - 0.5) * 0.3); d.scale.setScalar(0.7 + rnd() * 0.7); d.updateMatrix(); m.setMatrixAt(i, d.matrix); m.setColorAt(i, new THREE.Color().setHSL(0.11 + rnd() * 0.02, 0.55, 0.5 + rnd() * 0.12)); }
+    S.add(m);
+  }
+  RUN.sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,246,220,1)'); g.addColorStop(0.25, 'rgba(255,220,150,.9)'); g.addColorStop(1, 'rgba(255,190,110,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, fog: false }));
+  RUN.sunDisc.scale.set(60, 60, 1); S.add(RUN.sunDisc);
+  RUN.icons = {};
+  const draw = { // the produce of the land and the horn, drawn as small round tokens
+    barley: (c) => { c.strokeStyle = '#b8892c'; c.lineWidth = 5; c.beginPath(); c.moveTo(64, 112); c.lineTo(64, 30); c.stroke(); c.fillStyle = '#e8c160'; for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { c.beginPath(); c.ellipse(64 + s * 11, 36 + i * 10, 9, 5, s * 0.6, 0, TAU); c.fill(); } },
+    fig: (c) => { c.fillStyle = '#6b3a5a'; c.beginPath(); c.moveTo(64, 26); c.bezierCurveTo(98, 50, 104, 104, 64, 106); c.bezierCurveTo(24, 104, 30, 50, 64, 26); c.fill(); c.fillStyle = '#8c5876'; c.beginPath(); c.ellipse(52, 70, 10, 20, 0.3, 0, TAU); c.fill(); },
+    pomegranate: (c) => { c.fillStyle = '#b8322a'; c.beginPath(); c.arc(64, 70, 36, 0, TAU); c.fill(); c.fillStyle = '#8f2119'; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(50 + i * 7, 38); c.lineTo(53 + i * 7, 24); c.lineTo(57 + i * 7, 38); c.fill(); } c.fillStyle = 'rgba(255,220,200,.35)'; c.beginPath(); c.ellipse(52, 58, 10, 7, -0.5, 0, TAU); c.fill(); },
+    date: (c) => { c.fillStyle = '#7a4520'; for (const [x, y] of [[48, 52], [70, 46], [58, 74], [80, 70], [66, 96]]) { c.beginPath(); c.ellipse(x, y, 11, 17, 0.2, 0, TAU); c.fill(); } },
+    horn: (c) => { c.strokeStyle = '#e9d8b0'; c.lineCap = 'round'; c.lineWidth = 18; c.beginPath(); c.moveTo(26, 96); c.quadraticCurveTo(70, 96, 96, 34); c.stroke(); c.strokeStyle = '#a8865a'; c.lineWidth = 7; c.beginPath(); c.moveTo(30, 96); c.quadraticCurveTo(70, 92, 94, 38); c.stroke(); },
+  };
+  for (const k in draw) RUN.icons[k] = canvasTex(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 20, 64, 64, 64); g.addColorStop(0, 'rgba(255,244,214,.95)'); g.addColorStop(0.7, 'rgba(255,236,190,.55)'); g.addColorStop(1, 'rgba(255,230,180,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); draw[k](c); });
+  RUN.ui = document.createElement('div'); RUN.ui.id = 'runHud'; RUN.ui.innerHTML = '<div class="rb"></div><div class="rl"></div><div class="rf"></div><div class="rm"></div>'; document.body.append(RUN.ui);
+  RUN.panel = document.createElement('div'); RUN.panel.id = 'runPanel'; RUN.panel.className = 'modal'; RUN.panel.hidden = true; RUN.panel.innerHTML = '<div class="panel"></div>'; document.body.append(RUN.panel);
+  addEventListener('keydown', (e) => { if (!RUN.on) return; e.stopImmediatePropagation(); if (RUN.mode !== 'go') return; if (e.code === 'ArrowLeft' || e.code === 'KeyA') runLane(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') runLane(1); else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { runJump(); e.preventDefault(); } }, true);
+  addEventListener('keyup', (e) => { if (RUN.on) e.stopImmediatePropagation(); }, true);
+  addEventListener('pointerdown', (e) => { if (!RUN.on || e.target.closest('#runPanel')) return; e.stopImmediatePropagation(); RUN.px = e.clientX; RUN.py = e.clientY; RUN.pt = performance.now(); RUN.swiped = false; }, true);
+  addEventListener('pointermove', (e) => { if (!RUN.on || RUN.px == null || RUN.mode !== 'go') return; e.stopImmediatePropagation(); const dx = e.clientX - RUN.px; if (!RUN.swiped && Math.abs(dx) > 34) { RUN.swiped = true; runLane(dx > 0 ? 1 : -1); } }, true);
+  addEventListener('pointerup', (e) => { if (!RUN.on || e.target.closest('#runPanel')) return; e.stopImmediatePropagation(); if (RUN.mode === 'go' && !RUN.swiped && RUN.px != null) runJump(); RUN.px = null; }, true);
+}
+function runCourse() { // the same road for everyone: stones to leap, thorns and a crossing flock to step round, fruit, three cairns and the horn
+  for (const o of RUN.objs || []) RUN.scene.remove(o.m); RUN.objs = [];
+  const add = (type, lane, z) => {
+    let m;
+    if (type === 'stone') { m = new THREE.Mesh(M.rock ? M.rock.geometry : new THREE.DodecahedronGeometry(0.5), M.rock ? M.rock.material : new THREE.MeshStandardMaterial({ color: 0x9a8a72 })); m.scale.set(0.42, 0.36, 0.42); }
+    else if (type === 'thorn') { m = new THREE.Mesh(M.acacia ? M.acacia.geometry : new THREE.ConeGeometry(0.6, 1.4, 6), M.acacia ? M.acacia.material : new THREE.MeshStandardMaterial({ color: 0x6c6a3a })); m.scale.set(0.36, 0.24, 0.36); }
+    else if (type === 'sheep') { m = new THREE.Mesh(M.sheep ? M.sheep.geometry : new THREE.BoxGeometry(0.6, 0.7, 1), M.sheep ? M.sheep.material : new THREE.MeshStandardMaterial({ color: 0xeeeeee })); m.scale.setScalar(1.05); }
+    else if (type === 'cairn') { m = new THREE.Mesh(M.cairn ? M.cairn.geometry : new THREE.ConeGeometry(0.8, 1.2, 7), M.cairn ? M.cairn.material : new THREE.MeshStandardMaterial({ color: 0x9a8f80 })); m.scale.setScalar(0.85); }
+    else { m = new THREE.Sprite(new THREE.SpriteMaterial({ map: RUN.icons[type], transparent: true, depthWrite: false })); m.scale.setScalar(type === 'horn' ? 1.3 : 0.95); }
+    const x = type === 'cairn' ? 4.3 * (lane < 1 ? -1 : 1) : RUN.lanes[lane];
+    m.position.set(x, type === 'stone' ? -0.05 : type === 'sheep' ? 0 : type === 'thorn' || type === 'cairn' ? 0 : 1.05, z); if (m.isMesh) m.rotation.y = (z * 7.3) % TAU;
+    RUN.scene.add(m); RUN.objs.push({ type, lane, z, x, m, done: false, ph: (z * 3.1) % TAU });
+  };
+  const fruit = ['barley', 'fig', 'pomegranate', 'date'];
+  let z = -26, i = 0;
+  while (z > -RUN.LEN + 20) {
+    const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 17 : sec === 1 ? 13 : 15, k = i % 7, lane = (i * 5 + Math.floor(i / 3)) % 3;
+    if (sec === 1 && k === 3) { add('sheep', lane, z); add('sheep', (lane + 1) % 3, z - 1.4); }
+    else if (k === 1 || k === 4 || k === 6) add('stone', lane, z);
+    else if (k === 2 || k === 5) add('thorn', lane, z);
+    else add('stone', lane, z);
+    for (let f = 0; f < 3; f++) add(fruit[(i + f) % 4], (lane + 1 + (i % 2)) % 3, z - 4 - f * 2.2);
+    z -= gap; i++;
+  }
+  for (const cz of [-120, -280, -430]) add('cairn', (cz / -10) % 2 ? 0 : 2, cz);
+  add('horn', 1, -395);
+  RUN.objs.sort((a, b) => b.z - a.z);
+}
+function runHud() {
+  const u = RUN.ui; u.querySelector('.rb').innerHTML = [0, 1, 2].map((i) => `<i class="${i < RUN.burden ? 'on' : ''}"></i>`).join('');
+  u.querySelector('.rl').textContent = `${RS.left} ${Math.max(0, Math.round(RUN.LEN + RUN.z))} m`; u.querySelector('.rf').textContent = RUN.fruit ? `${RS.fruit} ${RUN.fruit}` : '';
+}
+function runToast(t, sec = 2.4) { const m = RUN.ui.querySelector('.rm'); m.textContent = t; m.classList.add('on'); clearTimeout(RUN.tt); RUN.tt = setTimeout(() => m.classList.remove('on'), sec * 1000); }
+function runPanel(html, buttons) {
+  const p = RUN.panel.querySelector('.panel'); p.innerHTML = html; const row = document.createElement('div'); row.className = 'row';
+  for (const [label, fn, ghost] of buttons) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (ghost ? ' ghost' : ''); b.textContent = label; b.addEventListener('click', fn); row.append(b); }
+  p.append(row); RUN.panel.hidden = false;
+}
+function runEnter(door) { // through the doorway: the intro card, every time
+  runBuild(); RUN.on = true; RUN.door = door; RUN.mode = 'intro'; G.phase = 'run'; dropInput(); if (AUTO.on) setAuto(false, true); stat('런게임 입장');
+  document.body.classList.add('running'); RUN.ui.hidden = true; runReset(); runCamera(0);
+  runPanel(`<small class="rcap">${RS.ref}</small><h2>${RS.title}</h2><p class="rverse">${RS.verse.replace('\n', '<br>')}</p><p>${COARSE ? RS.howT : RS.howK}</p>`, [[RS.back, runExit, true], [RS.start, runGo]]);
+}
+function runReset() {
+  RUN.scene.add(hero); for (const c of COMP) if (c.holder) { RUN.scene.add(c.holder); c.holder.visible = false; c.run = false; }
+  Object.assign(RUN, { z: 6, x: 0, lane: 1, jh: 0, jv: 0, sp: 0, burden: 3, fruit: 0, falls: 0, fallT: 0, safe: 0, helpers: [], t: 0, hornT: 0, endT: 0 });
+  runCourse(); runHud(); P.jh = 0; P.jv = 0; HERO.kneelGoal = 0; hero.rotation.set(0, Math.PI, 0); hero.position.set(0, 0, RUN.z);
+}
+function runGo() { RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
+function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
+function runJump() { if (RUN.fallT > 0 || RUN.jh > 0.02) return; RUN.jv = 6.2; buzz(10); }
+function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
+function runUpdate(dt) {
+  G.now += dt; for (let i = timers.length - 1; i >= 0; i--) if (timers[i].t <= G.now) { const f = timers[i].fn; timers.splice(i, 1); f(); }
+  const go = RUN.mode === 'go', end = RUN.mode === 'end';
+  if (go) {
+    RUN.t += dt; RUN.safe = Math.max(0, RUN.safe - dt);
+    const sec = -RUN.z < 170 ? 0 : -RUN.z < 350 ? 1 : 2, want = RUN.fallT > 0 ? 0 : 7.2 + (3 - RUN.burden) * 0.75 + (sec === 2 ? 1.3 : 0);
+    RUN.sp = damp(RUN.sp, want, RUN.fallT > 0 ? 9 : 2.2, dt); RUN.z -= RUN.sp * dt;
+    if (RUN.fallT > 0) { RUN.fallT -= dt; if (RUN.fallT < 0.9) HERO.kneelGoal = 0; }
+    if (RUN.jv || RUN.jh > 0) { RUN.jv -= 16 * dt; RUN.jh += RUN.jv * dt; if (RUN.jh <= 0) { RUN.jh = 0; RUN.jv = 0; } }
+    for (const o of RUN.objs) {
+      if (o.done || o.z < RUN.z - 3) continue; if (o.z > RUN.z + 2) { o.done = true; continue; }
+      const dz = Math.abs(o.z - RUN.z), same = Math.abs(o.x - RUN.x) < 0.85;
+      if (o.type === 'cairn') { if (o.z >= RUN.z) { o.done = true; if (RUN.burden > 0) { RUN.burden--; runToast(RS.drop); play('chime', 0.55); stat('런게임 짐 내려놓음'); } } continue; }
+      if (dz > 0.8 || !same) continue;
+      if (['barley', 'fig', 'pomegranate', 'date'].includes(o.type)) { o.done = true; o.m.visible = false; RUN.fruit++; play('chime', 0.12); continue; }
+      if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); play('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'thorn', 'sheep'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
+      if (o.type === 'stone' && RUN.jh > 0.45) continue;
+      if (RUN.safe > 0 || RUN.fallT > 0) continue;
+      o.done = true; RUN.falls++; RUN.fallT = 1.7; RUN.safe = 3; HERO.kneelGoal = HERO.kneelT; buzz([30, 30, 80]); stat('런게임 넘어짐');
+      const role = ['priest', 'woman', 'elder'][(RUN.falls - 1) % 3]; runJoin(role); runToast(RS.fell(RS.names[role]) + ' — “' + RS.line[role] + '”', 3.2);
+    }
+    if (sec === 2) for (const r of ['priest', 'woman', 'elder']) runJoin(r); // the last stretch: everyone runs together
+    if (RUN.z < -RUN.LEN) { RUN.mode = 'end'; RUN.endT = 0; runToast(RS.done, 3); play('shofar', 0.6); stat('런게임 완주'); later(2.6, runResult); }
+    runHud();
+  } else if (end) { RUN.endT += dt; RUN.sp = damp(RUN.sp, 0, 1.6, dt); RUN.z -= RUN.sp * dt; }
+  RUN.x = damp(RUN.x, RUN.lanes[RUN.lane], 11, dt);
+  P.jh = RUN.jh; P.jv = RUN.jv; P.heading = Math.PI;
+  P.state = RUN.fallT > 0 ? 'Kneel' : RUN.jh > 0.02 ? 'Jump' : RUN.sp > 0.6 ? 'Run' : 'Idle'; G.kneel = RUN.fallT > 0;
+  heroAnim(dt); hero.position.set(RUN.x, RUN.jh, RUN.z); hero.rotation.set(0, Math.PI + (RUN.lanes[RUN.lane] - RUN.x) * -0.12, 0);
+  for (const c of COMP) { // companions who joined run beside you
+    if (!c.run) continue; const side = RUN.helpers.indexOf(c.role), tx = [-2.6, 2.6, RUN.x < 0 ? 2.9 : -2.9][side % 3], tz = RUN.z + [-0.4, 0.3, -1.6][side % 3];
+    c.rx = damp(c.rx, tx, 3, dt); c.rz = damp(c.rz, tz, 4, dt); c.holder.position.set(c.rx, 0, c.rz); c.holder.rotation.y = Math.PI;
+    const want = RUN.sp > 0.6 ? (c.act.Run ? 'Run' : 'Walk') : 'Idle'; for (const k in c.act) { c.w[k] = damp(c.w[k] || 0, k === want ? 1 : 0, 7, dt); c.act[k].setEffectiveWeight(c.w[k]); } if (c.act.Walk) c.act.Walk.timeScale = c.stride * 1.6; c.mixer.update(dt);
+  }
+  for (const o of RUN.objs) { if (o.m.isSprite && !o.done) o.m.position.y = 1.05 + Math.sin(G.now * 3 + o.ph) * 0.12; if (o.type === 'sheep' && !o.done && o.z > RUN.z - 30) { o.x += Math.sin(G.now * 0.9 + o.ph) * 0.6 * dt; o.m.position.x = o.x; } }
+  runCamera(dt);
+}
+function runCamera(dt) {
+  const k = clamp(-RUN.z / RUN.LEN, 0, 1), S = RUN.scene, A = new THREE.Color(0x6f7f9a), B = new THREE.Color(0xe7b77a), C2 = new THREE.Color(0xf6cf96);
+  const col = k < 0.5 ? A.lerp(B, k / 0.5) : B.lerp(C2, (k - 0.5) / 0.5); S.background.copy(col); S.fog.color.copy(col);
+  RUN.sun.intensity = 0.7 + k * 1.3; RUN.hemi.intensity = 0.75 + k * 0.5; RUN.sun.position.set(-10, 6 + k * 30, RUN.z - 80); RUN.sun.target.position.set(0, 0, RUN.z);
+  RUN.sunDisc.position.set(-6, 2 + k * 26, RUN.z - 140); RUN.sunDisc.material.opacity = 0.35 + k * 0.65;
+  const fov = 58; if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  camera.position.set(RUN.x * 0.55, 3.0 + RUN.jh * 0.3, RUN.z + 6.4); camera.lookAt(RUN.x * 0.8, 1.2, RUN.z - 7);
+}
+function runResult() {
+  RUN.ui.hidden = true; const names = RUN.helpers.map((r) => RS.names[r]).join(' · ') || RS.nobody;
+  runPanel(`<small class="rcap">${RS.ref}</small><h2>${RS.title}</h2><div class="rres"><span>${RS.burdens}</span><b>${3 - RUN.burden} / 3</b><span>${RS.ran}</span><b>${names}</b><span>${RS.fruit}</span><b>${RUN.fruit}</b></div><p class="rverse">${RS.verse.replace('\n', '<br>')}</p>`, [[RS.back, runExit, true], [RS.again, () => { runReset(); runGo(); }]]);
+}
+function runExit() { // back out of the same door, into the ruins
+  RUN.panel.hidden = true; RUN.ui.hidden = true; RUN.on = false; RUN.mode = null; document.body.classList.remove('running'); G.kneel = false; HERO.kneelGoal = 0; P.jh = 0; P.jv = 0;
+  scene.add(hero); for (const c of COMP) if (c.holder) { scene.add(c.holder); c.holder.visible = c.on; c.run = false; }
+  const d = runDoor(RUN.door), [x, z] = d.at(d.lx, d.hz + 1.7); P.x = x; P.z = z; P.y = groundY(x, z); P.heading = RUN.door[2]; CAM.yaw = RUN.door[2] + Math.PI; CAM.pitch = 0.3;
+  RUN.armed = false; G.phase = 'play'; camera.fov = 58; camera.updateProjectionMatrix();
+}
+const RUN_GLOW = [];
+function runDoors() { // after the fall: a soft light inside two doorways; walk in to run
+  if (!G.collapsed || G.phase !== 'play' || RUN.on || G.stage < 5) { RUN_GLOW.forEach((s) => { s.visible = false; }); return; }
+  const spots = WORLD.houseSpots || [];
+  if (!RUN_GLOW.length) RUN_DOORS.forEach((k) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(64, 128, (c) => { const g = c.createLinearGradient(0, 128, 0, 0); g.addColorStop(0, 'rgba(255,226,160,.85)'); g.addColorStop(1, 'rgba(255,226,160,0)'); c.fillStyle = g; c.fillRect(8, 0, 48, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.set(1.1, 2.2, 1); scene.add(s); RUN_GLOW.push(s); });
+  let inZone = null;
+  RUN_DOORS.forEach((k, i) => {
+    const p = spots[k], s = RUN_GLOW[i]; if (!p) return; const d = runDoor(p), [x, z] = d.at(d.lx, d.hz - 0.35); s.position.set(x, groundY(x, z) + 1.1, z); s.visible = true; s.material.opacity = 0.55 + Math.sin(G.now * 2) * 0.2;
+    const dx = P.x - p[0], dz = P.z - p[1], lx = dx * d.c - dz * d.s, lz = dx * d.s + dz * d.c; if (Math.abs(lx - d.lx) < 0.75 && lz > d.hz - 1.3 && lz < d.hz - 0.1) inZone = p;
+  });
+  if (!inZone) RUN.armed = true; else if (RUN.armed !== false) runEnter(inZone);
+}
 
 // ── post: bloom, filmic tone curve, grade, vignette, grain (high tier only) ─
 // The scene renders into a multisampled half-float target; a short bloom chain
@@ -3082,8 +3318,9 @@ function setPost(on) {
   postSize();
 }
 function renderFrame() {
-  if (!POST.on) { renderer.render(scene, camera); return; }
-  renderer.setRenderTarget(POST.rt); renderer.render(scene, camera);
+  const sc = RUN.on ? RUN.scene : scene;
+  if (!POST.on) { renderer.render(sc, camera); return; }
+  renderer.setRenderTarget(POST.rt); renderer.render(sc, camera);
   const q = POST.quad, ac = renderer.autoClear;
   q.material = POST.down; let src = POST.rt.texture, sw = POST.w, sh = POST.h;
   POST.mips.forEach((m, i) => {
@@ -3122,8 +3359,10 @@ function updateCamera(dt) {
     CAM.yaw = lerpAngle(CAM.yaw, Math.atan2(P.x - CFG.cx, P.z - CFG.cz), 1 - Math.exp(-1.5 * dt)); CAM.pitch = damp(CAM.pitch, 0.1, 1.5, dt);
   }
   const inside = G.collapsed && !ov && !fp && inHouse(P.x, P.z); // a roofless house: look down over its walls
-  if (inside) CAM.pitch = damp(CAM.pitch, Math.max(CAM.pitch, 0.92), 2.2, dt);
-  G.camDist = damp(G.camDist, fp ? 0.01 : ov ? ov.dist : inside ? 4.4 : G.stage === 4 && !G.collapsed ? 11 : CFG.camDist, ov ? 1.6 : G.stage === 4 ? 1.4 : 4, dt);
+  if (inside) CAM.pitch = damp(CAM.pitch, Math.max(CAM.pitch, 0.72), 2.2, dt);
+  const tent = !ov && !fp && G.stage <= 2 ? inTent(P.x, P.z) : null; // under the tent cloth: come in close and level
+  if (tent && input.lookId === null) CAM.pitch = damp(CAM.pitch, Math.min(CAM.pitch, 0.16), 2.4, dt);
+  G.camDist = damp(G.camDist, fp ? 0.01 : ov ? ov.dist : inside ? 3.6 : tent ? 2.3 : G.stage === 4 && !G.collapsed ? 11 : CFG.camDist, ov ? 1.6 : G.stage === 4 ? 1.4 : 4, dt);
   G.lookY = damp(G.lookY, ov ? ov.lookY : G.stage === 4 && !G.collapsed ? 4.3 : G.stage === 2 ? 3.6 : 2, 1.6, dt);
   if (ov) { CAM.yaw = lerpAngle(CAM.yaw, ov.yaw, 1 - Math.exp(-1.7 * dt)); CAM.pitch = damp(CAM.pitch, ov.pitch, 1.6, dt); }
   const cp = Math.cos(CAM.pitch), sh = CALM ? 0 : G.shake * G.shake * 0.5;
@@ -3131,6 +3370,7 @@ function updateCamera(dt) {
   const sx = Math.cos(CAM.yaw) * G.side, sz = -Math.sin(CAM.yaw) * G.side;
   let x = P.x + Math.sin(CAM.yaw) * cp * G.camDist, y = P.y + Math.max(0.5, 1.6 + Math.sin(CAM.pitch) * G.camDist), z = P.z + Math.cos(CAM.yaw) * cp * G.camDist;
   if (!G.collapsed) { const dx = x - CFG.cx, dz = z - CFG.cz, r = Math.hypot(dx, dz), min = CFG.keepOut - 0.5; if (r < min) { x = CFG.cx + (dx / (r || 1)) * min; z = CFG.cz + (dz / (r || 1)) * min; } }
+  if (tent) { const c = Math.cos(tent.a), s = Math.sin(tent.a), dx = x - tent.x, dz = z - tent.z, lx = clamp(dx * c - dz * s, -3.1, 3.1), lz = clamp(dx * s + dz * c, -3.1, 9); x = tent.x + lx * c + lz * s; z = tent.z - lx * s + lz * c; y = Math.min(y, P.y + 2.15); }
   y = Math.max(y, groundY(x, z) + 0.75);
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt / 6);
   if (HERO.body) HERO.body.visible = G.camDist > 0.9; HERO.blob.visible = false;
@@ -3149,7 +3389,8 @@ function update(dt) {
   readAxes();
   if (G.phase === 'intro') { G.intro += dt; if (G.intro >= 8.2) endIntro(); }
   const px = P.x, pz = P.z; P.moving = false; P.running = false;
-  if (G.phase === 'play') {
+  rideUpdate(dt);
+  if (G.phase === 'play' && !RIDE.on) {
     const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
     let mx = fx * AX.y + rx * AX.x, mz = fz * AX.y + rz * AX.x, m = Math.hypot(mx, mz);
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
@@ -3184,7 +3425,7 @@ function update(dt) {
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
   P.lean = damp(P.lean || 0, P.running && !(HERO.act && HERO.act.Run) ? 0.13 : 0, 6, dt);
-  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0), P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
+  P.y = damp(P.y, groundY(P.x, P.z), 16, dt); hero.position.set(P.x, P.y + (P.jh || 0) + RIDE.lift, P.z); hero.rotation.order = 'YXZ'; hero.rotation.set(P.lean, P.heading, 0);
   updateCompanions(dt); updateProcession(dt); updateWallHouses(); npcBubbles(dt); if (G.frames % 2 === 0) updateAnimals(dt * 2); updateShadows();
   if (horn && horn.visible) {
     const fwx = Math.sin(P.heading), fwz = Math.cos(P.heading);
@@ -3197,7 +3438,7 @@ function update(dt) {
       horn.rotation.set(0.35, G.now * 1.1, 0);
     }
   }
-  updateWall(dt); updateDust(dt); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
+  updateWall(dt); updateDust(dt); runDoors(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
   const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
   const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 0.7, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01)); st.position.y = WORLD.stoneY + (1 - k) * 0.9; st.material.emissiveIntensity = lerp(1.6, 0.35, clamp((G.now - st.userData.t) / 3, 0, 1)); }
   if (WORLD.fires) WORLD.fires.forEach((f, i) => { if (f.visible) f.scale.setScalar(f.userData.s * (0.88 + 0.16 * Math.sin(G.now * 12 + i * 2) + 0.08 * Math.sin(G.now * 29 + i))); });
@@ -3223,6 +3464,7 @@ function frame(t) {
   requestAnimationFrame(frame);
   const raw = Math.min(0.05, (t - last) / 1000); last = t;
   if (G.frozen || document.hidden) return;
+  if (RUN.on) { if (!G.paused) runUpdate(raw); renderFrame(); return; }
   if (!G.lab && !G.paused) for (let i = 0; i < TS; i++) update(raw * G.slow);
   renderFrame();
   if (SET.quality === 'auto' && QL.tier === 'high' && G.phase === 'play' && !G.paused) { QL.acc += raw; if (++QL.n >= 220) { if (QL.acc / QL.n > 1 / 26) applyQuality('low'); QL.acc = 0; QL.n = 0; } }
@@ -3278,14 +3520,14 @@ function buildOptions() {
   $('#endCard').addEventListener('click', () => { $('#card').hidden = false; });
   applyText(); buildOptions();
 }
-const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick'];
+const MODELS = ['hero', 'priest', 'woman', 'elder', 'shofar', 'rubble', 'palm', 'acacia', 'rock', 'tent', 'jars', 'house', 'cairn', 'citadel', 'sheep', 'goat', 'donkey', 'ox', 'dog', 'hen', 'chick', 'yardwall', 'tabun'];
 Promise.all(MODELS.map(glb)).then((arr) => {
   const g = Object.fromEntries(MODELS.map((n, i) => [n, arr[i]]));
   if (LAB) { lab(g); return; }
   setupHero(g.hero); setupHorn(g.shofar); addCompanions([[g.priest, 1.76], [g.woman, 1.62], [g.elder, 1.7]]);
   M.flower = buildFlowers(CFG.n.flowers[0]); M.rubble = instanced(g.rubble, CFG.n.rubble, 5.2, false);
   M.palm = instanced(g.palm, CFG.n.palms, 9.6, true, true, trimBase); M.acacia = instanced(g.acacia, CFG.n.acacia, 6.5, true); M.rock = instanced(g.rock, CFG.n.rocks, 2.6, false);
-  M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true);
+  M.tent = instanced(g.tent, 4, 8, false); M.jars = instanced(g.jars, 3, 2.7, false); M.house = instanced(g.house, CFG.n.houses, 6.2, false); M.cairn = instanced(g.cairn, 1, 1.7, true); M.yardwall = instanced(g.yardwall, 24, 3, false); M.tabun = instanced(g.tabun, 6, 0.85, true);
   M.grass = billboards('grass', CFG.n.grass, 1.25, 1.02, 1.12); M.shrub = billboards('shrub', CFG.n.shrub, 1.7, 1.28, 1.0); M.reeds = billboards('reeds', CFG.n.reeds, 2.3, 2.0, 1.45); M.shrub.castShadow = true; M.reeds.castShadow = true;
   M.sheep = instanced(g.sheep, CFG.n.sheep, 1.25, false); M.goat = instanced(g.goat, CFG.n.goat, 1.1, false); M.donkey = instanced(g.donkey, CFG.n.donkey, 1.9, false);
   M.ox = instanced(g.ox, CFG.n.ox, 2.2, false); M.dog = instanced(g.dog, CFG.n.dog, 0.6, true); M.hen = instanced(g.hen, CFG.n.hen, 0.42, true); M.chick = instanced(g.chick, CFG.n.chick, 0.12, true, false);
@@ -3308,7 +3550,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
   $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  window.__g = { RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before

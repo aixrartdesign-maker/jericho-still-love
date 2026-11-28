@@ -134,7 +134,7 @@ function readAxes() {
 
 // ── jump, and the people walking with you ─────────────────────────────────
 function jump() {
-  if (G.phase !== 'play' || G.paused || G.kneel || ACT.going || P.jh > 0.001 || P.jv > 0) return;
+  if (G.phase !== 'play' || G.paused || G.kneel || RIDE.on || ACT.going || P.jh > 0.001 || P.jv > 0) return;
   P.jv = CFG.jumpV; buzz(12); stat('점프');
 }
 function hitNpc(sx, sy) { // is this tap on one of the companions? anywhere on the body counts
@@ -178,6 +178,21 @@ function hitHero(sx, sy) { // the pilgrim you walk as: tap anywhere on the body
   return dd < Math.max(34, L * 0.34);
 }
 const ANIMAL_H = { dog: 0.62, sheep: 0.85, goat: 0.95, donkey: 1.55, ox: 1.6, hen: 0.42, chick: 0.14 }, ANIMAL_N = { dog: 2 }, ANIMAL_BUF = {};
+const RIDE = { on: false, a: null, t: 0, k: 0, lift: 0 }; // up on the donkey, sit a while, and down again
+function rideStart(a) {
+  if (RIDE.on || G.phase !== 'play' || G.kneel || ACT.going) return; if (AUTO.on) setAuto(false, true); dropInput();
+  a.look = 0; Object.assign(RIDE, { on: true, a, t: 0, x0: P.x, z0: P.z }); stat('나귀 타기'); buzz(14);
+}
+function rideUpdate(dt) {
+  if (!RIDE.on) { RIDE.k = 0; RIDE.lift = 0; return; }
+  const a = RIDE.a, ax = a.px ?? a.x, az = a.pz ?? a.z, ry = a.ryNow ?? a.ry, T = (RIDE.t += dt), up = 0.9, stay = 5.2, down = 0.9;
+  const back = groundY(ax, az) + 1.04 * a.s, hips = HERO.hipsH || 0.95, L = Math.max(0, back - groundY(ax, az) - hips + 0.1);
+  const lx = Math.cos(ry), lz = -Math.sin(ry), sx = ax + lx * 1.05, sz = az + lz * 1.05; let e;
+  if (T < up) { e = smooth(T / up); P.x = lerp(RIDE.x0, ax, e); P.z = lerp(RIDE.z0, az, e); RIDE.k = e; RIDE.lift = L * Math.min(1, e * 1.3); P.heading = lerpAngle(P.heading, ry, e); }
+  else if (T < up + stay) { P.x = ax; P.z = az; P.heading = ry; RIDE.k = 1; RIDE.lift = L + Math.sin((T - up) * 5.2) * 0.012; }
+  else if (T < up + stay + down) { e = smooth((T - up - stay) / down); P.x = lerp(ax, sx, e); P.z = lerp(az, sz, e); RIDE.k = 1 - e; RIDE.lift = L * Math.max(0, 1 - e * 1.3); P.heading = ry; }
+  else { RIDE.on = false; RIDE.k = 0; RIDE.lift = 0; P.x = sx; P.z = sz; }
+}
 function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, and turns to look
   if ((G.phase !== 'play' && G.phase !== 'beat') || typeof ANIMALS === 'undefined') return false;
   let best = null, bd = 1e9;
@@ -188,7 +203,7 @@ function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, a
     const d = Math.hypot(sx - ax, sy - (ay + by) / 2); if (d < r && d < bd) { bd = d; best = a; }
   }
   if (!best) return false;
-  best.look = G.now + 2.6; buzz(8); stat('동물 탭:' + best.kind);
+  if (!RIDE.on) best.look = G.now + 2.6; buzz(8); stat('동물 탭:' + best.kind);
   if (SND.ctx && SET.sound) {
     if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => {});
     const key = best.kind + '_' + (1 + Math.floor(Math.random() * (ANIMAL_N[best.kind] || 1))), dist = Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z);
@@ -196,6 +211,7 @@ function tapAnimal(sx, sy) { // the nearest animal under the finger calls out, a
     if (ANIMAL_BUF[key]) go(ANIMAL_BUF[key]);
     else fetch(`/assets/audio/animal_${key}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((ab) => SND.ctx.decodeAudioData(ab)).then((b) => { ANIMAL_BUF[key] = b; go(b); }).catch(() => {});
   }
+  if (best.kind === 'donkey' && Math.hypot((best.px ?? best.x) - P.x, (best.pz ?? best.z) - P.z) < 7) rideStart(best);
   return true;
 }
 const HERO_TALK = { x: 0, y: 0, z: 0, holder: null, role: 'self' };
