@@ -4,6 +4,9 @@
 여호수아 6:2–5의 여리고 이야기를 "두려움을 마주하고, 그저 걷고, 나팔을 부는" 5~7분 체험으로 옮겼습니다.
 
 - 플레이: https://jericho-still-love.higgsfield.app
+- 대시보드(방문 기록·미니게임 기록·설문·업데이트 내역·요청 로그·포스터): https://jericho-still-love.higgsfield.app/api/stats?key=YOUR_KEY
+  - 공개 저장소라 열쇠(key)는 적지 않았어요. 열쇠가 들어간 실제 주소는 운영자만 따로 보관합니다.
+- 업데이트 내역 문서: [docs/UPDATES.md](docs/UPDATES.md)
 - 엔진: three.js r170 (vendored) · 정적 클라이언트 + Cloudflare Worker / Durable Object (Higgsfield game template)
 - 에셋: 캐릭터·오브제·배경·사운드·내레이션 모두 Higgsfield에서 생성 (목록은 `app/design/assets.csv`)
 
