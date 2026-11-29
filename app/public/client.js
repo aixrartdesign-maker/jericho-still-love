@@ -97,7 +97,7 @@ const STR = {
   cardMine: '나의 여리고',
   cardCore: '그럼에도 우리를 사랑하시고, 선한 길로 이끄시는 하나님',
   cardWho: '광림교회 청년선교국 달레트팀 × 미술인선교회',
-  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로 저장되며, 이름이나 연락처는 묻지 않습니다. 전시를 더 낫게 만드는 데 쓰입니다.',
+  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로, 전시를 더 낫게 하는 데만 쓰입니다.',
     q: ['전체적으로 만족하셨나요?', '위로나 의미를 느끼셨나요?', '조작은 쉬웠나요?', '추천하고 싶나요?'],
     lo: '전혀 아니다', hi: '매우 그렇다', ph: '한 줄 소감 (선택)', send: '보내기', skip: '다음에', done: '감사합니다. 마음이 잘 전해졌습니다.', fail: '지금은 보내지 못했습니다. 잠시 후 다시 눌러 주세요.' },
 };
@@ -257,6 +257,17 @@ function cleanFringe(x, w, h) {
 function fixMat(m) { if (!m) return; m.metalness = 0; m.roughness = 0.95; m.side = THREE.DoubleSide; }
 const dummy = new THREE.Object3D();
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+
+// the title typeface (JM) carries only the letters the page was first made with: a word it lacks letters for is set whole in the next serif,
+// so no word shows two typefaces side by side. Each letter is tested once, by drawing it in JM-then-serif and in serif alone.
+const JMC = { c: null, ok: {} };
+function jmHas(t, w = 400) {
+  if (!JMC.c) { const cv = document.createElement('canvas'); cv.width = cv.height = 48; JMC.c = cv.getContext('2d', { willReadFrequently: true }); }
+  const c = JMC.c, px = (font, ch) => { c.clearRect(0, 0, 48, 48); c.font = font; c.fillStyle = '#000'; c.textBaseline = 'middle'; c.fillText(ch, 4, 24); return c.getImageData(0, 0, 48, 48).data; };
+  for (const ch of String(t)) { if (ch.charCodeAt(0) < 0x1100 || ch === ' ') continue; const key = w + ch; if (JMC.ok[key] == null) { const a = px(`${w} 36px "JM", serif`, ch), b = px(`${w} 36px serif`, ch); let same = true; for (let i = 3; i < a.length; i += 16) if (a[i] !== b[i]) { same = false; break; } JMC.ok[key] = !same; } if (!JMC.ok[key]) return false; }
+  return true;
+}
+const SERIF_NO_JM = '"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif';
 // ── languages: Korean is the source (STR above); the others are merged over it at start ──
 const LANGS = [['ko', '한국어'], ['en', 'English'], ['zh', '中文'], ['ja', '日本語'], ['vi', 'Tiếng Việt'], ['tl', 'Filipino'], ['my', 'မြန်မာ'], ['ln', 'Lingála'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'], ['ur', 'اردو'], ['lo', 'ລາວ'], ['ar', 'العربية']];
 const I18N = {
@@ -1105,7 +1116,19 @@ function updateFires(dt) {
         'gPath = max(road, ring);',
         'gWet = 1.0 - smoothstep(-0.8, -0.1, vWp.y);',
         'vec3 pcol = texture2D(pathMap, vWp.xz * 0.21).rgb;',
-        'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(1.9, 1.74, 1.5), gPath * 0.62 * (1.0 - gWet));',
+        'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(1.6, 1.47, 1.28), gPath * 0.55 * (1.0 - gWet));',
+        // mottled, not bleached: damp silt, darker grit and pale salt in uneven patches at several sizes, and fine speckle
+        'vec2 bq = vWp.xz;',
+        'float b1 = sin(bq.x * 0.31 + sin(bq.y * 0.23) * 2.1) * sin(bq.y * 0.27 + sin(bq.x * 0.19) * 1.7);',
+        'float b2 = sin(bq.x * 0.93 + bq.y * 0.41 + sin(bq.y * 0.7) * 1.3) * sin(bq.y * 1.07 - bq.x * 0.37);',
+        'float b3 = fract(sin(dot(floor(bq * 6.0), vec2(12.9898, 78.233))) * 43758.5453);',
+        'float b0 = sin(bq.x * 0.083 + sin(bq.y * 0.061) * 2.3) * sin(bq.y * 0.071 - bq.x * 0.029 + 1.1);',
+        'float blot = smoothstep(0.0, 0.8, 0.45 * b0 + 0.35 * b1 + 0.25 * b2);',
+        'float pale = smoothstep(0.55, 0.95, -0.55 * b1 + 0.45 * b2);',
+        'vec3 mott = diffuseColor.rgb * mix(vec3(0.97, 0.95, 0.92), vec3(0.66, 0.6, 0.52), blot);',
+        'mott = mix(mott, mott * vec3(1.05, 1.04, 1.0), pale * 0.35);',
+        'mott *= 0.9 + 0.14 * b3;',
+        'diffuseColor.rgb = mix(diffuseColor.rgb, mott, 1.0 - gWet * 0.6);',
         'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(0.8, 0.74, 0.66), gWet * 0.92);',
       ].join('\n'))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.4, gWet);')
@@ -1307,7 +1330,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     const pc = STONES[Math.min(STONES.length - 1, (R2() * R2() * STONES.length * 1.6) | 0)], g = 0.84 + R2() * 0.26, mud = r >= 3 ? 0.7 : 0; // stone footing, mud brick above (the Bronze Age way of building)
     col.setRGB(pc[0] * g, pc[1] * g, pc[2] * g).lerp(MUD.setRGB(0.86 * g, 0.66 * g, 0.5 * g), mud * (0.6 + R2() * 0.4)); col.multiplyScalar(v / 0.87); col.r *= 1 + w; col.b *= 1 - w * 1.4; wall.setColorAt(i, col);
   });
-  scene.add(wall);
+  W.m0 = wall.instanceMatrix.array.slice(); scene.add(wall); /* the standing wall kept, for the horn game */
   // battered stone base: stays after the fall, open where the gatehouse stands and where the north road leaves
   const gp = [], gu = [], gi = []; let vi = 0;
   const arc = (a0, a1) => {
@@ -1328,7 +1351,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.setIndex(gi); gg.computeVertexNormals();
   const glN = texLoader.load('/assets/tex/stone_n.jpg'); glN.wrapS = glN.wrapT = THREE.RepeatWrapping;
   const glacis = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: tex('stone', [1, 1]), normalMap: glN, roughness: 1, metalness: 0, color: 0xa39a8c, side: THREE.DoubleSide }));
-  glacis.receiveShadow = true; scene.add(glacis);
+  glacis.receiveShadow = true; scene.add(glacis); WORLD.glacis = glacis;
   const gw = bw * 3 + 0.3, gh = GROWS * CFG.blockH;
   WORLD.gatePivot = new THREE.Group(); WORLD.gatePivot.position.set(CFG.cx, 0.02, CFG.cz + CFG.wallR - 0.45);
   const gFace = new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0 }), gEdge = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.95, metalness: 0 });
@@ -1805,12 +1828,17 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
   const N = CFG.n.pebbles, big = Math.round(N[0] * 0.09), BIG = [big, Math.round(big * 0.6)], SMALL = [N[0] - big, N[1] - BIG[1]];
   const meshes = [[BIG, true], [SMALL, false]].map(([cnt, sh]) => { const im = new THREE.InstancedMesh(geo, mat, cnt[0]); im.castShadow = sh; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); DENS.push({ im, hi: cnt[0], lo: cnt[1] }); return im; });
   const c = new THREE.Color(), cols = [[0.86, 0.8, 0.68], [0.72, 0.68, 0.62], [0.8, 0.7, 0.56], [0.6, 0.55, 0.5], [0.92, 0.88, 0.8]];
+  const cnt0 = [BIG[1], SMALL[1]]; // the counts every phone draws
   meshes.forEach((im, m) => {
     for (let i = 0; i < im.count; i++) {
       let x, z, guard = 0;
       do { const a = R2() * TAU, r = R2() < 0.55 ? CFG.wallR - 8 + R2() * (CFG.beaconR - CFG.wallR + 26) : 3 + R2() * 112; x = CFG.cx + Math.sin(a) * r; z = CFG.cz + Math.cos(a) * r; }
       while (guard++ < 30 && (Math.hypot(x, z - CFG.wz) > CFG.wr - 3 || groundY(x, z) < RIV.level + 0.15));
       const s = m === 0 ? 0.24 + R2() * R2() * 0.55 : 0.05 + Math.pow(R2(), 2.0) * 0.22;
+      if (m === 0) { // the larger stones lie beside the ways that are walked, not on them: off the ring of the lights round the city and off the road up to the gate (moved aside, not re-drawn, so nothing else in the world moves)
+        let dx = x - CFG.cx, dz = z - CFG.cz; const r = Math.hypot(dx, dz) || 1, d = r - CFG.beaconR; if (Math.abs(d) < 3.6) { const r2 = CFG.beaconR + (d < 0 ? -3.6 : 3.6); x = CFG.cx + (dx / r) * r2; z = CFG.cz + (dz / r) * r2; dx = x - CFG.cx; dz = z - CFG.cz; }
+        if (Math.abs(dx) < 4.6 && dz > CFG.wallR - 3) x = CFG.cx + (dx < 0 ? -4.6 : 4.6);
+        if (i < cnt0[m] && s > 0.36) COL.push({ x, z, r: s * 0.85 }); } // and the big ones are solid: you go round them
       dummy.position.set(x, groundY(x, z) - s * 0.18, z); dummy.rotation.set((R2() - 0.5) * 0.5, R2() * TAU, (R2() - 0.5) * 0.5); dummy.scale.set(s * (0.8 + R2() * 0.5), s, s * (0.8 + R2() * 0.5)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
       const k = cols[(R2() * cols.length) | 0], g = 0.8 + R2() * 0.3; im.setColorAt(i, c.setRGB(k[0] * g, k[1] * g, k[2] * g));
     }
@@ -1876,9 +1904,9 @@ function buildHouseExtras(spots) {
     const v = k % 6;
     const place = (kind, lx, y, lz, ry, dims, uniform) => HXP[kind].push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, y: houseFloorY(p[0] + lx * c + lz * s, p[1] - lx * s + lz * c) + 0.01 + y, ry: p[2] + ry, dims, uniform });
     // inside every room: a mat with bedding, a lamp and a jug in one corner; a loom for flax in another (Joshua 2:6)
-    if (M.hmat) place('mat', -hx * 0.42, 0, -hz + 1.25, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
+    if (M.hmat) place('mat', -hx * 0.45, 0, hz * 0.12, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
     if (M.hloom && k % 3 !== 2) { place('loom', hx - 1.05, 0, -hz + 0.95, 0, [0, 1.75, 0], true); solid(hx - 1.05, -hz + 0.95, 0.5); }
-    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; if (M.hstair) place('stair', side * (hx + 0.48), 0, -hz + 1.56, 0, [0.95, top, 2.95]); else for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
+    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; if (M.hstair) place('stair', side * (hx + 0.48), 0, -hz + 1.56, 0, [0.95, top, 2.95]); else for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 5; i++) solid(side * (hx + 0.45), -hz + 0.25 + i * 0.66, 0.5); } /* the stair is solid: walked round, not into */ // a mud-brick stair up the side to the roof
     if (v === 1 || v === 5 || v === 3) { // a walled yard in front: mud brick on a stone footing, a wide gate in the middle, a clay bread oven (tabun)
       const d = 3.4, gate = 1.3, ox = -hx * 0.55, wall = (lx0, lz0, lx1, lz1) => { const len = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(2, Math.round(len / 0.45)); YARD.walls.push({ x: p[0] + ((lx0 + lx1) / 2) * c + ((lz0 + lz1) / 2) * s, z: p[1] - ((lx0 + lx1) / 2) * s + ((lz0 + lz1) / 2) * c, ry: p[2] + Math.atan2(lz1 - lz0, lx1 - lx0) * -1, len }); for (let i = 0; i <= n; i++) solid(lx0 + ((lx1 - lx0) * i) / n, lz0 + ((lz1 - lz0) * i) / n, 0.22); };
       for (const sx of [-1, 1]) { wall(sx * (hx + 0.25), hz + 0.1, sx * (hx + 0.25), hz + d); wall(sx * gate, hz + d, sx * (hx + 0.25), hz + d); }
@@ -1889,7 +1917,7 @@ function buildHouseExtras(spots) {
       else { for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD); block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED); }
     }
     if (v === 3) { block(hx * 1.0, H * 0.42, hz * 0.95, -hx * 0.48, top, -hz * 0.5, mud); block(0.5, 0.7, 0.06, -hx * 0.48, top + 0.6, -hz * 0.02, 0x2e2216); } // an upper room on the roof, its little window toward the city
-    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42) * (v ? 1 : -1); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42) * (v ? 1 : -1), -hz + 1.5, 1.05); } // storage jars along the wall
+    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42), -hz + 1.5, 1.05); } // storage jars along the wall (the side away from the stair)
     if (v === 1 || v === 2) { block(0.75, 0.22, 0.42, hx * 0.5, 0, hz + 0.55, STONE); at(new THREE.SphereGeometry(0.16, 8, 6).scale(1.4, 0.45, 0.8), hx * 0.5, 0.25, hz + 0.55, 0x9a9184); solid(hx * 0.5, hz + 0.55, 0.42); } // a grinding stone by the door
   });
   const pos = [], nor = [], col = [];
@@ -2718,15 +2746,16 @@ function updateProcession(dt) {
       if (BIGCOL.n === COL.length) for (let i = 0; i < BIGCOL.list.length; i++) { const c = BIGCOL.list[i]; if (Math.abs(c.x - w.x) < c.r + 3 && Math.abs(c.z - w.z) < c.r + 3) steer(c.x, c.z, c.r + (w.role === 'ark' ? 1.2 : 0.32) - 0.2, 1.6, i); } // a boulder or a palm in the line: go round it rather than lean on it
       if (w.role !== 'ark' && ark && ark.on && ark !== w) steer(ark.x, ark.z, 1.75, 2.4, 'a'); // and round the ark and its bearers, never through them
       if (w.role !== 'ark') { let slow = 1; for (const o of PROC.people) { if (o === w || !o.on) continue; const hx = o.x - w.x, hz = o.z - w.z, along = hx * ux + hz * uz; if (along <= 0 || along > 1.3) continue; const side = Math.abs(hx * uz - hz * ux); if (side < 0.5) slow = Math.min(slow, clamp((along - 0.62) / 0.6, 0, 1)); }
-        if (!WP.through) { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
+        { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
         if (ark && ark.on && ark !== w) { const hx = ark.x - w.x, hz = ark.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 2.6 && Math.abs(hx * uz - hz * ux) < 1.1) slow = Math.min(slow, clamp((along - 2.05) / 0.5, 0, 1)); }
-        sp *= slow; } // wait behind the one in front rather than push into him
+        sp *= slow; }
+      else { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 3.4 && Math.abs(hx * uz - hz * ux) < 1.55) sp *= clamp((along - 2.45) / 0.8, 0, 1); } // the ark stops short of the pilgrim and waits; it never pushes him along // wait behind the one in front rather than push into him
       const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = Math.max(sp, 0.5) / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     if (!WP.through) { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
     if (w.role !== 'ark' && ark && ark.on) arkOut(w, ark);
-    { const v = dt > 0 ? Math.hypot(w.x - x0, w.z - z0) / dt : 0; w.spd = damp(w.spd || 0, v, 8, dt); // a walker that is held up stands still instead of treading on the spot
+    { const v = dt > 0 ? Math.max(0, (w.x - x0) * Math.sin(w.heading) + (w.z - z0) * Math.cos(w.heading)) / dt : 0; w.spd = damp(w.spd || 0, v, 6, dt); /* only headway counts: being pushed back or sideways by a block is standing, not walking */ // a walker that is held up stands still instead of treading on the spot
       if (go && WP.through && w.spd < 0.15) w.stuck = (w.stuck || 0) + dt; else w.stuck = Math.max(0, (w.stuck || 0) - dt * 2);
       if (w.stuck > 2.2 && !(w.dodgeT > now)) { w.dodge = Math.random() < 0.5 ? -1 : 1; w.dodgeT = now + 1.6; w.stuck = 1.2; }
       w.held = go && WP.through && w.spd < 0.2 ? (w.held || 0) + dt : Math.max(0, (w.held || 0) - dt * 0.5); // held up for long near a turning point: take the turn from where it stands
@@ -2765,9 +2794,10 @@ function updateProcession(dt) {
   for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) arkOut(c, ark); } // those who walk with you make room for the host
 }
 function procBlock() { // you cannot walk through them either
-  if (!PROC.on) return;
+  if (!PROC.on) return; const bx = P.x, bz = P.z;
   const out = (x, z, min) => { const ex = P.x - x, ez = P.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-4) { const k = min / d; P.x = x + ex * k; P.z = z + ez * k; } };
   for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) arkOut(P, a);
+  const mx = P.x - bx, mz = P.z - bz; if (Math.hypot(mx, mz) > 0.004 && !P.moving) { P.pushT = G.now; P.heading = lerpAngle(P.heading, Math.atan2(mx, mz), 0.25); } // nudged aside: he takes the step himself (walks), not slides
 }
 
 const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
@@ -2787,7 +2817,7 @@ function buildWallHouses() {
     if (R() < 0.18) continue;
     const loc = ((((a + Math.PI / 8) % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4)) - Math.PI / 8, r = (CFG.wallR - 1.6) / Math.cos(loc);
     const w = 2.6 + R() * 1.8, d = 2.4 + R() * 1.2, h = 2.6 + R() * 2.2;
-    WH.list.push({ x: CFG.cx + Math.sin(a) * r, z: CFG.cz + Math.cos(a) * r, y: top, ry: a + (R() - 0.5) * 0.1, w, d, h, fall: 0.3 + R() * 1.6, sx: (R() - 0.5) * 2, sz: (R() - 0.5) * 2 });
+    WH.list.push({ x: CFG.cx + Math.sin(a) * r, z: CFG.cz + Math.cos(a) * r, y: top, ry: a + (R() - 0.5) * 0.1, w, d, h, fall: 0.05 + (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / Math.PI) * 1.7 + R() * 0.35, sx: Math.sin(a) * (R() < 0.5 ? 1 : -0.6) + (R() - 0.5) * 0.6, sz: Math.cos(a) * (R() < 0.5 ? 1 : -0.6) + (R() - 0.5) * 0.6 });
     const g = 0.88 + R() * 0.22; im.setColorAt(n, col.setRGB(g, g * (0.96 + R() * 0.06), g * (0.9 + R() * 0.1))); n++;
   }
   im.count = WH.list.length; if (im.instanceColor) im.instanceColor.needsUpdate = true; updateWallHouses(true);
@@ -2797,8 +2827,8 @@ function updateWallHouses(force) {
   if (!force && !col && !WH.dirty) return;
   if (col && since > 8) { if (WH.im.visible) WH.im.visible = false; return; }
   WH.list.forEach((h, i) => {
-    const k = col ? clamp((since - h.fall) / 2.2, 0, 1) : 0, drop = k * k * (h.y + 2);
-    CD.position.set(h.x + h.sx * k * 3, h.y - drop, h.z + h.sz * k * 3); CD.rotation.set(k * h.sx * 0.9, h.ry, k * h.sz * 0.9); CD.scale.set(h.w, h.h * (1 - k * 0.5), h.d); CD.updateMatrix(); WH.im.setMatrixAt(i, CD.matrix);
+    const t1 = col ? Math.max(0, since - h.fall) : 0, T = Math.sqrt((2 * (h.y + 1)) / 26), k = Math.min(1, t1 / T), drop = k * k * (h.y + 1), gone = clamp((t1 - T - 0.5) / 1.6, 0, 1); // falling as a stone falls, then sunk into the rubble and the dust
+    CD.position.set(h.x + h.sx * k * 2.4, h.y - drop - gone * h.h * 0.9, h.z + h.sz * k * 2.4); CD.rotation.set(k * h.sz * 1.1, h.ry + k * 0.3, -k * h.sx * 1.1); CD.scale.set(h.w * (1 - gone * 0.4), Math.max(0.01, h.h * (1 - k * 0.45) * (1 - gone)), h.d * (1 - gone * 0.4)); CD.updateMatrix(); WH.im.setMatrixAt(i, CD.matrix);
   });
   WH.im.instanceMatrix.needsUpdate = true; WH.dirty = col;
 }
@@ -3235,11 +3265,12 @@ function setAuto(on, byUser) {
 }
 function cine(on) { document.body.classList.toggle('cine', on); }
 const ACT = { on: false, t: 0, going: false, done: null };
-function showAction(done) { ACT.on = true; ACT.t = 0; ACT.going = false; ACT.done = done; ACT.nag = G.now + 15; $('#act').hidden = false; $('#auto').hidden = true; $('#act').style.setProperty('--p', 0); document.body.classList.add('acting'); }
+function showAction(done) { ACT.on = true; ACT.t = 0; ACT.going = false; ACT.done = done; ACT.nag = G.now + 15; ACT.auto = G.now + (AUTO.want ? 12 : 25); $('#act').hidden = false; $('#auto').hidden = true; $('#act').style.setProperty('--p', 0); document.body.classList.add('acting'); }
 function hideAction() { ACT.on = false; ACT.going = false; $('#act').hidden = true; document.body.classList.remove('acting'); }
 function pressAction() { if (!ACT.on || ACT.going || G.phase !== 'play') return; soundAlive(); ACT.going = true; ACT.snd = cue('shofar', 1); $('#act').classList.add('held'); buzz([40, 30, 200]); }
 function updateAction(dt) {
   if (ACT.on && !ACT.going && G.phase === 'play' && G.now > ACT.nag) { ACT.nag = G.now + 15; say('blow', 6); } // a gentle reminder if the horn waits
+  if (ACT.on && !ACT.going && G.phase === 'play' && G.now > ACT.auto) pressAction(); // no one blows it: after a while the horn sounds by itself and the walls fall
   if (!ACT.on || !ACT.going) return; ACT.t += dt;
   $('#act').style.setProperty('--p', clamp(ACT.t / CFG.blowSeconds, 0, 1));
   if (ACT.t >= CFG.blowSeconds) { const f = ACT.done; hideAction(); $('#act').classList.remove('held'); f(); }
@@ -3284,9 +3315,14 @@ function endIntro() {
   else { showHint(COARSE ? STR.hintTouch : STR.hintKeys); later(4.5, () => { if (!G.movedOnce && G.phase === 'play') say('guide', 5); }); }
   later(13, () => warpHint(1));
 }
+function sayFace() { // the line before the walls, and when it will have been said
+  say('face', 7); const b = SND.buf && SND.buf['vo_face'], vo = VO_DIR !== null && SND.ctx && SET.voice && b; G.faceEnd = G.now + (vo ? b.duration : 5.5);
+}
 function onReach() {
-  if (G.stage === 1) { say('crossed', 6); setStage(2); setTarget({ x: CFG.cx, z: CFG.cz + CFG.beaconR }); later(7.4, () => { if (G.stage === 2 && G.phase === 'play') say('face', 7); }); }
-  else if (G.stage === 2) { G.phase = 'modal'; dropInput(); setTarget(null); $('#choose').hidden = false; say('choose', 4); }
+  if (G.stage === 1) { say('crossed', 6); setStage(2); setTarget({ x: CFG.cx, z: CFG.cz + CFG.beaconR }); later(7.4, () => { if (G.stage === 2 && G.phase === 'play' && !G.faceEnd) sayFace(); }); }
+  else if (G.stage === 2) { // let the line 'do not turn away, go near and face it' be heard to the end before the question (the auto walk often arrives sooner)
+    setTarget(null); G.phase = 'cine'; dropInput(); if (!G.faceEnd) sayFace();
+    const wait = Math.max(0.6, G.faceEnd - G.now + 0.8); later(wait, () => { G.phase = 'modal'; dropInput(); $('#choose').hidden = false; say('choose', 4); }); }
   else if (G.stage === 3) reachDay();
   else if (G.stage === 5) atCairn();
   else if (G.stage === 6) ending();
@@ -3404,7 +3440,7 @@ function atCairn() {
 }
 function closeWrite(text) {
   G.note = (text || '').trim().slice(0, 60); if (G.note) netSend({ type: 'note' });
-  $('#write').hidden = true; G.phase = 'cine'; WORLD.stone.visible = true; WORLD.stone.userData.t = G.now; WORLD.stone.userData.glow = G.now + 0.6; play('chime', 0.7); drum(0.5); buzz(30);
+  $('#write').hidden = true; G.phase = 'cine'; { const st = WORLD.stone, B = HERO.bones || {}, f = new THREE.Vector3(P.x + Math.sin(G.face ?? P.heading) * 0.45, P.y + 0.7, P.z + Math.cos(G.face ?? P.heading) * 0.45); if (B.RightHand && B.LeftHand) { B.RightHand.getWorldPosition(V1); B.LeftHand.getWorldPosition(V2); f.copy(V1).add(V2).multiplyScalar(0.5); } st.userData.from = f; st.userData.knock = false; G.ov = { yaw: (G.face ?? P.heading) + Math.PI + 0.8, pitch: 0.3, dist: 5.4, lookY: 1.55, at: { x: CFG.cx, z: CFG.cz } }; /* stand back so both the hands and the top of the cairn are seen */ st.userData.glow = -99; st.position.copy(f); st.visible = true; st.userData.t = G.now; } play('chime', 0.7); buzz(30); /* the stone is in the pilgrim's hands; f.js carries it up onto the cairn */
   for (let i = 7; i < 17; i++) FL.start[i] = G.now + 0.7 + (i - 7) * 0.13;
   later(1.6, () => { HERO.kneelGoal = HERO.act.Kneel ? HERO.act.Kneel.getClip().duration : 0; });
   later(3.8, () => { G.kneel = false; setStage(6); drop('jericho:save'); const shot = snapshot(1080, 640); (document.fonts && document.fonts.load ? Promise.all([document.fonts.load('400 72px "JM"'), document.fonts.load('500 20px "Pretendard Variable"')]).catch(() => {}) : Promise.resolve()).then(() => { drawCard(shot); G.phase = 'modal'; $('#card').hidden = false; play('chime', 0.6); }); });
@@ -3420,24 +3456,77 @@ function tapStone() {
   say(G.note ? (ko ? `이 돌이 당신의 마음을 기억합니다\n“${G.note}”` : `This stone remembers your heart\n“${G.note}”`) : verse, 6); if (G.note) later(6.2, () => say(verse, 5));
   for (let i = 7; i < 17; i++) FL.start[i] = Math.min(FL.start[i], G.now + (i - 7) * 0.08);
 }
-function stoneGlow(st) { // the light that rises from the stone when it is touched
-  const t = G.now - (st.userData.glow ?? -99); if (!st.userData.halo) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: alphaTex(128, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 2.2)), color: 0xffd98a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.visible = false; scene.add(h); st.userData.halo = h; }
-  const h = st.userData.halo, on = t >= 0 && t < 4.5; h.visible = on; if (!on) return;
-  const k = t < 0.4 ? t / 0.4 : Math.max(0, 1 - (t - 0.4) / 4.1); h.position.set(st.position.x, st.position.y + 0.5 + t * 0.25, st.position.z); h.scale.setScalar(1.6 + t * 0.8); h.material.opacity = k * 0.9;
-  st.material.emissiveIntensity = Math.max(st.material.emissiveIntensity, 0.35 + k * 1.8);
+function stoneGlow(st) { // the light that rises from the stone when it is touched (and when it is first laid)
+  const t = G.now - (st.userData.glow ?? -99); if (!st.userData.halo) { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: alphaTex(128, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 2.2)), color: 0xffd27a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); h.visible = false; scene.add(h); st.userData.halo = h;
+    const col = new THREE.Sprite(new THREE.SpriteMaterial({ map: alphaTex(64, (u, v) => Math.pow(Math.max(0, 1 - Math.abs(u)), 2) * Math.max(0, 1 - Math.abs(v)) ), color: 0xffe3a0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); col.visible = false; scene.add(col); st.userData.col = col;
+    const L = new THREE.PointLight(0xffc35a, 0, 9, 2); L.visible = false; scene.add(L); st.userData.lamp = L; }
+  const h = st.userData.halo, col = st.userData.col, L = st.userData.lamp, on = t >= 0 && t < 4.5; h.visible = col.visible = L.visible = on; if (!on) return;
+  const k = t < 0.3 ? t / 0.3 : Math.max(0, 1 - (t - 0.3) / 4.2), p = st.position;
+  h.position.set(p.x, p.y + 0.3 + t * 0.15, p.z); h.scale.setScalar(2.2 + t * 1.1); h.material.opacity = k;
+  col.position.set(p.x, p.y + 1.6 + t * 0.4, p.z); col.scale.set(0.9, 3.4 + t * 0.6, 1); col.material.opacity = k * 0.55; // a soft column of gold going up from it
+  L.position.set(p.x, p.y + 0.6, p.z); L.intensity = k * 30;
+  st.material.emissiveIntensity = Math.max(st.material.emissiveIntensity, 0.5 + k * 2.4);
 }
 function goOn() {
   $('#card').hidden = true; if (G.ended) return;
   cine(false); G.ov = null; resumePlay(); setTarget({ x: CFG.cx, z: CFG.endZ }); say('again', 7);
 }
+// the games of the fallen city in one list, so a pilgrim who walks by the auto walk (or cannot find the doors) can still play them
+function gamesLabel() { return STR.games || ({ ko: '미니게임 하러 가기', ja: 'ミニゲームへ', zh: '去玩小游戏' }[LANG] || 'Play the mini-games'); }
+const PICK_TXT = {
+  ko: { cap: '무너진 성의 다섯 집', h: '어느 문으로 들어갈까요', back: '돌아가기', done: '다녀옴', sub: { cord: '지붕의 삼대, 창문의 붉은 줄', stones: '요단에서 가져온 열두 돌', order: '궤를 따라 행렬을 세우다', horn: '이레 동안, 나팔과 침묵', race: '길 위에서 거두며 달리다' } },
+  en: { cap: 'Five houses of the fallen city', h: 'Which door will you enter?', back: 'Back', done: 'Visited', sub: { cord: 'Flax on the roof, a scarlet cord', stones: 'Twelve stones from the Jordan', order: 'Set the procession behind the ark', horn: 'Seven days of horns and silence', race: 'Run the road, gather as you go' } },
+};
+function markPlayed(g) { const d = load('jericho:played') || {}; d[g] = 1; store('jericho:played', d); }
+function pickStyle() { if ($('#pickCss')) return; const st = document.createElement('style'); st.id = 'pickCss'; st.textContent = `
+  #mgPick{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + var(--sat,0px)) 16px calc(14px + var(--sab,0px));background:radial-gradient(120% 75% at 50% 32%,rgba(74,52,28,.5),rgba(10,8,6,.93));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .35s ease}
+  #mgPick.on{opacity:1}
+  #mgPick .cap{font:600 11px/1 var(--sans);letter-spacing:.3em;color:var(--gold);opacity:.85}
+  #mgPick h2{font:400 25px/1.3 var(--serif);color:var(--cream);margin:10px 0 16px;text-align:center;word-break:keep-all}
+  #mgPick .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,400px)}
+  #mgPick .door{--tint:rgba(255,214,140,.9);position:relative;border:0;margin:0;padding:18px 10px 14px;border-radius:50% 50% 16px 16px / 92px 92px 16px 16px;background:rgba(30,23,16,.78);color:var(--cream);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.38);opacity:0;transform:translateY(16px);transition:transform .55s cubic-bezier(.2,.8,.2,1) calc(var(--i)*70ms),opacity .55s ease calc(var(--i)*70ms);-webkit-tap-highlight-color:transparent}
+  #mgPick.on .door{opacity:1;transform:none}
+  #mgPick .door:last-child:nth-child(odd){grid-column:1 / -1;justify-self:center;width:calc(50% - 6px)}
+  #mgPick .door:active,#mgPick .door.go{transform:scale(.96)}
+  #mgPick .door.go .glow{opacity:.95}
+  #mgPick .glow{position:absolute;left:50%;top:36%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,var(--tint),rgba(0,0,0,0) 72%);opacity:.34;animation:pickGlow 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-0.7s);pointer-events:none;transition:opacity .2s}
+  @keyframes pickGlow{50%{opacity:.56;transform:translate(-50%,-50%) scale(1.07)}}
+  #mgPick .em{position:relative;height:86px;width:auto;max-width:84%;object-fit:contain;filter:drop-shadow(0 7px 10px rgba(0,0,0,.5));animation:pickFloat 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-0.8s)}
+  @keyframes pickFloat{50%{transform:translateY(-4px)}}
+  #mgPick .t{position:relative;font:400 17px/1.25 var(--serif);margin-top:6px;text-align:center;word-break:keep-all}
+  #mgPick .s{position:relative;font:400 11.5px/1.4 var(--sans);opacity:.66;text-align:center;word-break:keep-all;min-height:2.8em}
+  #mgPick .r{position:relative;font:600 9.5px/1 var(--sans);letter-spacing:.14em;color:var(--gold);opacity:.82}
+  #mgPick .seal{position:absolute;right:10px;bottom:10px;width:22px;height:22px;border-radius:50%;background:#8e2219;color:#f6e7c8;font:700 11px/22px var(--sans);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  #mgPick .back{margin-top:14px;background:none;border:0;color:var(--cream);opacity:.72;font:500 14px/1 var(--sans);padding:12px 22px;cursor:pointer}
+  @media (max-height:720px){#mgPick .em{height:64px}#mgPick h2{font-size:21px;margin:8px 0 12px}#mgPick .door{padding:14px 8px 10px;gap:3px}#mgPick .s{min-height:0}}
+  @media (max-height:620px){#mgPick .s{display:none}}`; document.head.append(st); }
+function gamesPick() { // the five doors of the fallen city, each under its own plaque as it hangs over the house: pick one and go in
+  pickStyle(); const X = PICK_TXT[LANG] || PICK_TXT.en, played = load('jericho:played') || {};
+  let box = $('#mgPick'); if (box) box.remove(); box = document.createElement('div'); box.id = 'mgPick'; box.setAttribute('role', 'dialog');
+  const was = G.phase; G.phase = 'modal'; dropInput();
+  const close = (fn) => { box.classList.remove('on'); setTimeout(() => box.remove(), 300); G.phase = was === 'modal' ? 'play' : was; removeEventListener('keydown', esc); if (fn) fn(); };
+  const esc = (e) => { if (e.key === 'Escape') close(); }; addEventListener('keydown', esc);
+  box.innerHTML = `<div class="cap">${X.cap}</div><h2>${X.h}</h2><div class="doors"></div><button class="back" type="button">${X.back}</button>`;
+  const doors = box.querySelector('.doors'), hex = (n) => '#' + n.toString(16).padStart(6, '0');
+  ['cord', 'stones', 'order', 'horn', 'race'].forEach((g, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'door'; b.style.setProperty('--i', i); const tint = (PORTAL_TINT[g] || [0xffd58a])[0]; b.style.setProperty('--tint', hex(tint) + 'e6');
+    const title = g === 'race' ? RS.title : MS()[g].title, ref = g === 'race' ? RS.ref : MS()[g].ref;
+    b.innerHTML = `<span class="glow"></span><img class="em" src="/assets/mg/em_${g}.webp?v=2" alt=""><span class="t">${title}</span><span class="s">${X.sub[g]}</span><span class="r">${ref}</span>${played[g] ? `<span class="seal" title="${X.done}">✓</span>` : ''}`;
+    b.setAttribute('aria-label', title); if (!jmHas(title)) b.querySelector('.t').style.fontFamily = SERIF_NO_JM;
+    b.addEventListener('click', () => { if (b.classList.contains('go')) return; b.classList.add('go'); buzz(10); try { play('chime', 0.35); } catch { /* quiet */ }
+      setTimeout(() => close(() => { stat('메뉴 게임:' + g); if (g === 'race') { const p = (WORLD.houseSpots || [])[RUN_DOORS[0]]; if (p) runEnter(p); } else { const d = MG_DOORS.find(([, q]) => q === g); mgEnter(g, d ? d[0] : -1); } }), 220); });
+    doors.append(b); });
+  box.querySelector('.back').addEventListener('click', () => close());
+  document.body.append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
+}
 function ending() {
-  if (G.ended) return; G.ended = true; setTarget(null); G.phase = 'end'; dropInput(); AUTO.want = false; setAuto(false);
+  if (G.ended) return; G.ended = true; endIdleWatch(); setTarget(null); G.phase = 'end'; dropInput(); AUTO.want = false; setAuto(false);
   $('#fade').classList.add('on'); $('#roam').textContent = STR.close;
   later(2.9, () => { $('#endCredit').textContent = LANG === 'ko' ? '기획·디자인·개발 안지아 (Jia Ahn)' : 'Concept, design & development by Jia Ahn'; $('#end').hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => $('#end').classList.add('on'))); $('#hud').hidden = true; speak('ending'); fade(LOOPS.steps, 0, 0.5); G.frozen = true; });
 }
 function togglePause() {
   if (G.phase === 'title' || G.phase === 'end' || G.phase === 'modal') return;
-  G.paused = !G.paused; $('#pause').hidden = !G.paused; dropInput(); hush(G.paused); if (!G.paused) soundAlive();
+  G.paused = !G.paused; if (G.paused) buildOptions(); $('#pause').hidden = !G.paused; dropInput(); hush(G.paused); if (!G.paused) soundAlive();
 }
 
 // ── message card ───────────────────────────────────────────────────────────
@@ -3458,6 +3547,10 @@ function wrap(c, text, maxW) {
   }
   if (line) out.push(line); return out;
 }
+const CARD_WIN = {
+  ko: { anxiety: ['나의 여리고, 불안을 넘어', '평안으로'], loneliness: ['나의 여리고, 외로움을 넘어', '함께 걷습니다'], failure: ['나의 여리고, 실패를 넘어', '다시 일어섭니다'], tomorrow: ['나의 여리고, 막막한 내일을 넘어', '소망으로'] },
+  en: { anxiety: ['My Jericho: beyond anxiety', 'Into peace'], loneliness: ['My Jericho: beyond loneliness', 'Walking together'], failure: ['My Jericho: beyond failure', 'Rising again'], tomorrow: ['My Jericho: beyond an unseen tomorrow', 'Into hope'] },
+};
 function drawCard(shot) {
   const cv = $('#cardCanvas'), c = cv.getContext('2d'), w = cv.width, h = cv.height, f = G.fear || FEARS[0];
   const serif = '"JM","Noto Serif KR","AppleMyungjo","Batang",serif', sans = '"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
@@ -3475,14 +3568,14 @@ function drawCard(shot) {
   const fade = c.createLinearGradient(0, PH - 260, 0, PH + 2); { const k = new THREE.Color(TH.a), rgb = `${Math.round(k.r * 255)},${Math.round(k.g * 255)},${Math.round(k.b * 255)}`; fade.addColorStop(0, `rgba(${rgb},0)`); fade.addColorStop(0.7, `rgba(${rgb},.85)`); fade.addColorStop(1, TH.a); } c.fillStyle = fade; c.fillRect(0, PH - 260, w, 262);
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   c.fillStyle = '#3a3126'; c.font = `400 44px ${serif}`; c.fillText(STR.cardTitle.join(' '), w / 2, 712); // the title alone: no small sign, no second line in English
-  c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(STR.cardMine, w / 2, 790, 3);
-  c.fillStyle = '#231d16'; c.font = `400 128px ${serif}`; c.fillText(f.label, w / 2, 920);
-  c.fillStyle = '#3a3126'; c.font = `400 36px ${serif}`; let y = 1004; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
+  const ov = (CARD_WIN[LANG] || {})[f.id]; // not the fear itself in large type, but what it is turned into: the wall named small above, the way through it large
+  c.fillStyle = '#8a7f70'; c.font = `500 22px ${sans}`; spaced(ov ? ov[0] : STR.cardMine, w / 2, 790, 3);
+  { const big = ov ? ov[1] : f.label, ff = jmHas(big) ? serif : SERIF_NO_JM; let fs = 128; c.font = `400 ${fs}px ${ff}`; while (fs > 72 && c.measureText(big).width > w - 160) { fs -= 6; c.font = `400 ${fs}px ${ff}`; } c.fillStyle = '#231d16'; c.fillText(big, w / 2, 920); }
+  c.fillStyle = '#3a3126'; c.font = `400 36px ${jmHas(f.msg) ? serif : SERIF_NO_JM}`; let y = 1004; for (const ln of wrap(c, f.msg, w - 240)) { c.fillText(ln, w / 2, y); y += 56; }
   c.fillStyle = TH.acc; c.font = `500 21px ${sans}`; spaced(f.ref, w / 2, y + 2, 3); y += 56;
   if (G.note) { c.fillStyle = '#5a5045'; c.font = `400 27px ${sans}`; for (const ln of wrap(c, `“${G.note}”`, w - 260).slice(0, 2)) { c.fillText(ln, w / 2, y); y += 40; } }
-  c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 122);
-  c.fillStyle = '#8a7f70'; c.font = `400 19px ${sans}`; spaced(STR.cardWho, w / 2, h - 84, 1.5);
-  c.fillStyle = '#9a8f80'; c.font = `400 18px ${sans}`; spaced(LANG === 'ko' ? '기획·디자인·개발  안지아 (Jia Ahn)' : 'Concept, design & development  Jia Ahn', w / 2, h - 48, 1.5);
+  c.fillStyle = '#3a3126'; c.font = `400 25px ${serif}`; c.fillText(STR.cardCore, w / 2, h - 104);
+  c.fillStyle = '#9a8f80'; c.font = `400 18px ${sans}`; spaced(LANG === 'ko' ? '기획·디자인·개발  안지아 (Jia Ahn)' : 'Concept, design & development  Jia Ahn', w / 2, h - 60, 1.5); // no team line on the card either
 }
 function saveCard() {
   $('#cardCanvas').toBlob(async (blob) => {
@@ -3586,8 +3679,8 @@ function runCourse() { // the same road for everyone: stones and low walls to le
   while (z > -RUN.LEN + 20) {
     const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 15 : sec === 1 ? 12 : 13, k = i % 9, lane = (i * 5 + Math.floor(i / 3)) % 3, f0 = (i * 3) % RUN_FRUIT.length, other = (lane + 1 + (i % 2)) % 3;
     if (sec >= 1 && (k === 3 || k === 7)) { const kind = k === 3 ? 'sheep' : 'goat'; add(kind, lane, z); add(kind, (lane + 1) % 3, z - 1.4); }
-    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 || (k === 1 && i % 3 === 0); add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 3.55 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
-    else if (k === 4 || k === 8) { add('wall', lane, z); if (i % 2 === 0) add(RUN_GEAR[(i >> 1) % RUN_GEAR.length], lane, z - 0.6, 3.7); } // high over the wall: only a second leap in the air reaches it
+    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 || (k === 1 && i % 3 === 0); add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 3.15 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
+    else if (k === 4 || k === 8) { add('wall', lane, z); if (i % 2 === 0) add(RUN_GEAR[(i >> 1) % RUN_GEAR.length], lane, z - 0.6, 3.25); } // high over the wall: only a second leap in the air reaches it
     else if (k === 2 || k === 5) add('thorn', lane, z);
     else add('stone', lane, z);
     if (i % 3 !== 2) { const n = sec === 0 ? 2 : 3; for (let f = 0; f < n; f++) add(f === 1 && i % 4 === 1 ? RUN_GEAR[((i >> 2) + 3) % RUN_GEAR.length] : RUN_FRUIT[(f0 + 3 + f) % RUN_FRUIT.length], other, z - 4 - f * 3.4); }
@@ -3623,7 +3716,7 @@ function runReset() {
 function runGo() { (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }).plays++; RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
 function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
 function runJump() { // tap once to leap; tap again in the air to leap once more, higher
-  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.sqrt(32 * Math.max(0.3, 2.4 - RUN.jh)); /* the second leap always tops out at the same height, whether it comes at once or at the top of the first */ buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
+  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 5.5; /* a leap of about a metre */ RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.sqrt(32 * Math.max(0.3, 1.8 - RUN.jh)); /* the second leap always tops out at the same height, whether it comes at once or at the top of the first */ buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
 }
 function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
 function runUpdate(dt) {
@@ -3643,7 +3736,7 @@ function runUpdate(dt) {
       if (dz > (o.h > 3 ? 1.4 : 0.8) || !same) continue;
       if (RUN_PICK.has(o.type)) { if (RUN.jh + 1.75 < o.h - 0.1) continue; /* taken when the head reaches it */ o.done = true; o.m.visible = false; sfxPick(); if (RUN_GEAR.includes(o.type)) { RUN.gear++; if (!RUN.got[o.type]) { RUN.got[o.type] = 1; runToast((GEAR_TXT[LANG] || GEAR_TXT.en)[o.type], 2.2); } } else RUN.fruit++; continue; }
       if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); cue('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'wall', 'thorn', 'sheep', 'goat'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
-      if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.6)) continue;
+      if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.5)) continue;
       if (RUN.safe > 0 || RUN.fallT > 0) continue;
       o.done = true; RUN.falls++; RUN.fallT = 1.7; RUN.safe = 3; HERO.kneelGoal = HERO.kneelT; buzz([30, 30, 80]); stat('런게임 넘어짐');
       const role = ['priest', 'woman', 'elder'][(RUN.falls - 1) % 3]; runJoin(role); runToast(RS.fell(RS.names[role]) + ' — “' + RS.line[role] + '”', 3.2);
@@ -3680,6 +3773,7 @@ function runCamera(dt) {
 function runResult() {
   { const R = (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }); R.done++; R.best = Math.max(R.best, RUN.fruit); R.fruit += RUN.fruit; R.gear = (R.gear || 0) + RUN.gear; R.burdens += 3 - RUN.burden; R.falls += RUN.falls; R.sec += Math.round(RUN.t); R.helpers = RUN.helpers.length; ST.dirty = true; }
   RUN.ui.hidden = true; const names = RUN.helpers.map((r) => RS.names[r]).join(' · ') || RS.nobody;
+  markPlayed('race');
   runPanel(`<small class="rcap">${RS.ref}</small><h2>${RS.title}</h2><div class="rres"><span>${RS.burdens}</span><b>${3 - RUN.burden} / 3</b><span>${RS.ran}</span><b>${names}</b><span>${RS.fruit}</span><b>${RUN.fruit}</b><span>${RS.gear}</span><b>${Object.keys(RUN.got).length} / ${RUN_GEAR.length}</b></div><p class="rverse">${RS.verse.replace('\n', '<br>')}</p>`, [[RS.back, runExit, true], [RS.again, () => { runReset(); runGo(); }]]);
 }
 function runExit() { // back out of the same door, into the ruins
@@ -3938,16 +4032,16 @@ const MGT = {
   ko: {
     back: '돌아가기', start: '시작', again: '다시 하기',
     stones: { title: '기억의 돌', ref: '여호수아 4:3–7', verse: '“이 돌들은 이스라엘 자손에게\n영원한 기념이 되리라”', how: '요단을 건너게 하신 하나님을 기억하며 돌을 쌓습니다. 흔들리는 돌을 눌러 떨어뜨리세요. 놓기 전에 마이크를 누르고 감사한 일이나 건너온 일을 말하면, 그 말이 돌에 새겨집니다.', mic: '말하기', listening: '듣고 있어요…', type: '글로 쓰기', placeholder: '기억하고 싶은 은혜', ok: '새기기', nomic: '이 브라우저는 음성 입력을 지원하지 않아요. 글로 써 주세요', fell: '돌이 미끄러졌어요. 다시 놓아 보세요', perfect: '꼭 맞았어요', done: '열두 돌이 섰습니다', res: ['쌓은 돌', '꼭 맞은 돌', '새긴 기억'], note: '말한 내용은 이 화면에만 새겨지고 저장되지 않아요.', ask: '훗날 아이가 묻습니다.\n“이 돌들은 무슨 뜻이에요?”', askRef: '여호수아 4:6–7', answers: [['요단 물이 끊어져, 우리가 마른 땅으로 건넜단다', true], ['소원을 빌면 이루어지는 돌이란다', false], ['우리가 힘이 세서 쌓은 탑이란다', false]], right: '맞아요. 돌은 소원을 비는 것이 아니라, 하나님이 하신 일을 기억하고 다음 세대에 말해 주기 위한 것입니다.', wrong: '여호수아는 이렇게 답하라고 했어요. “요단 물이 언약궤 앞에서 끊어졌다.” 돌은 소원이 아니라 기억입니다.', tribes: ['르우벤', '시므온', '유다', '잇사갈', '스불론', '에브라임', '므낫세', '베냐민', '단', '아셀', '갓', '납달리'] },
-    horn: { title: '일곱 번의 나팔', ref: '여호수아 6:4–16', verse: '“너희는 외치지 말며 …\n내가 너희에게 외치라 하는 날에 외칠지니라”', how: '원이 나팔에 닿을 때 누르세요. 긴 띠는 끝날 때까지 누르고 있으세요. 회색 ‘침묵’ 구간에서는 아무것도 누르지 마세요.', day: (n) => `${['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째'][n]} 날`, silence: '침묵', shout: '외치라!', shoutBtn: '외치기', res: ['맞춘 나팔', '지킨 침묵', '정확도'], done: '성벽이 무너져 내렸습니다', great: '좋아요', good: '맞아요', miss: '놓쳤어요', broke: '쉿 — 아직 외칠 때가 아니에요' },
+    horn: { best: '최고 콤보', title: '일곱 번의 나팔', ref: '여호수아 6:4–16', verse: '“너희는 외치지 말며 …\n내가 너희에게 외치라 하는 날에 외칠지니라”', how: '원이 나팔에 닿을 때 누르세요. 긴 띠는 끝날 때까지 누르고 있으세요. 회색 ‘침묵’ 구간에서는 아무것도 누르지 마세요.', day: (n) => `${['첫째', '둘째', '셋째', '넷째', '다섯째', '여섯째', '일곱째'][n]} 날`, silence: '침묵', shout: '외치라!', shoutBtn: '외치기', res: ['맞춘 나팔', '지킨 침묵', '정확도'], done: '성벽이 무너져 내렸습니다', great: '좋아요', good: '맞아요', miss: '놓쳤어요', broke: '쉿 — 아직 외칠 때가 아니에요' },
     cord: { title: '라합의 붉은 줄', ref: '여호수아 2:15–21', verse: '“붉은 줄을 창문에 매고 …\n라합이 붉은 줄을 창문에 매니라”', how: '누르고 있는 동안 줄을 내려요. 파수꾼의 횃불이 다가오면 손을 떼고 기다리세요. 빛 속에서 움직이면 들킵니다.', caught: '들켰어요! 조금 끌어올려요', safe: '내려섰어요 — 산으로, 사흘 동안 숨으세요', tie: '창문을 눌러 붉은 줄을 매세요', res: ['내려보낸 사람', '들킨 횟수', '걸린 시간'], done: '붉은 줄이 창문에 매였습니다' },
-    order: { title: '행렬을 세우라', ref: '여호수아 6:6–9', verse: '“무장한 자들은 나팔 부는 제사장들 앞에서 행진하며\n후군은 궤 뒤를 따르며”', how: '첫째, 성을 도는 행렬의 순서를 말씀대로 세우세요. 카드를 누르면 맨 앞자리부터 채워지고, 놓인 카드를 누르면 빠집니다. 둘째, 길 조각을 눌러 돌려 진영에서 성까지 길을 이으세요.', cards: ['무장한 선봉', '나팔 부는 제사장 일곱', '언약궤', '후군'], front: '앞', rear: '뒤', p1: '1. 행렬 순서', p2: '2. 길 잇기', hint2: '힌트', wrong: '순서가 아직 달라요. 위의 말씀을 다시 읽어 보세요', hint: '궤 앞에 나팔, 나팔 앞에 무장한 자', right: '말씀대로 섰습니다', camp: '진영', city: '여리고', walk: '행렬이 걷습니다', joined: '길이 이어졌습니다', done: '행렬이 성을 돌았습니다', res: ['순서 시도', '돌린 횟수', '걸린 시간', '힌트'], sec: '초' },
+    order: { title: '행렬을 세우라', ref: '여호수아 6:6–9', verse: '“무장한 자들은 나팔 부는 제사장들 앞에서 행진하며\n후군은 궤 뒤를 따르며”', how: '첫째, 성을 도는 행렬의 순서를 말씀대로 세우세요. 카드를 누르면 맨 앞자리부터 채워지고, 놓인 카드를 누르면 빠집니다. 둘째, 길 조각을 눌러 돌려 진영에서 성까지 길을 이으세요.', cards: ['무장한 선봉', '나팔 부는 제사장 일곱', '언약궤', '후군'], front: '앞', rear: '뒤', p1: '1. 행렬 순서', p2: '2. 길 잇기', hint2: '힌트', wrong: '순서가 아직 달라요. 위의 말씀을 다시 읽어 보세요', hint: '궤 앞에 나팔, 나팔 앞에 무장한 자', right: '말씀대로 섰습니다', camp: '진영', city: '여리고', walk: '행렬이 걷습니다', joined: '길이 이어졌습니다', solve: '정답 보기', solveTip: '어렵다면 정답을 볼 수 있어요', done: '행렬이 성을 돌았습니다', res: ['순서 시도', '돌린 횟수', '걸린 시간', '힌트'], sec: '초' },
   },
   en: {
     back: 'Back', start: 'Start', again: 'Again',
     stones: { title: 'Stones of Remembrance', ref: 'Joshua 4:3–7', verse: '“These stones shall be for a memorial\nunto the children of Israel for ever”', how: 'Stack stones to remember the God who brought you over the Jordan. Tap to drop the swinging stone. Before you drop it, press the mic and say something you are thankful for: your words are carved on the stone.', mic: 'Speak', listening: 'Listening…', type: 'Write', placeholder: 'A grace to remember', ok: 'Carve', nomic: 'This browser has no voice input. Please write it instead', fell: 'The stone slid off. Try again', perfect: 'A perfect fit', done: 'Twelve stones stand', res: ['Stones laid', 'Perfect fits', 'Memories carved'], note: 'What you say stays on this screen and is not saved.', ask: 'One day a child asks,\n“What do these stones mean?”', askRef: 'Joshua 4:6–7', answers: [['The waters of the Jordan were cut off, and we crossed on dry ground', true], ['They are lucky stones that grant wishes', false], ['We were strong, so we built a tower', false]], right: 'Yes. The stones are not for making wishes: they are for remembering what God did, and telling the next generation.', wrong: 'Joshua told them to answer: “The waters of Jordan were cut off before the ark.” The stones are a memory, not a wish.', tribes: ['Reuben', 'Simeon', 'Judah', 'Issachar', 'Zebulun', 'Ephraim', 'Manasseh', 'Benjamin', 'Dan', 'Asher', 'Gad', 'Naphtali'] },
     horn: { title: 'Seven Trumpets', ref: 'Joshua 6:4–16', verse: '“Ye shall not shout … until the day I bid you shout;\nthen shall ye shout”', how: 'Tap as each ring reaches the horn. Hold through the long bands. In the grey silence, press nothing.', day: (n) => `Day ${n + 1}`, silence: 'Silence', shout: 'Shout!', shoutBtn: 'Shout', res: ['Blasts in time', 'Silences kept', 'Accuracy'], done: 'The wall fell down flat', great: 'Great', good: 'Good', miss: 'Missed', broke: 'Hush — not yet the time to shout' },
     cord: { title: 'The Scarlet Cord', ref: 'Joshua 2:15–21', verse: '“Thou shalt bind this line of scarlet thread in the window …\nand she bound the scarlet line in the window”', how: 'Hold to let the cord down. When a watchman’s torch comes near, let go and wait. Moving in the light gives you away.', caught: 'Seen! Pull up a little', safe: 'Down safe — to the mountain, hide three days', tie: 'Tap the window to bind the scarlet cord', res: ['Men let down', 'Times seen', 'Time'], done: 'The scarlet cord is bound in the window' },
-    order: { title: 'Set the Procession', ref: 'Joshua 6:6–9', verse: '“The armed men went before the priests that blew with the trumpets,\nand the rearward came after the ark”', how: 'First, put the procession round the city in the order the Word gives. Tap a card to fill the front place first; tap a placed card to take it back. Then tap the road pieces to turn them and join the camp to the city.', cards: ['Armed vanguard', 'Seven priests with horns', 'The ark', 'Rear guard'], front: 'Front', rear: 'Rear', p1: '1. The order', p2: '2. The road', hint2: 'Hint', wrong: 'Not yet the right order. Read the verse above again', hint: 'Horns before the ark, armed men before the horns', right: 'Set as the Word says', camp: 'Camp', city: 'Jericho', walk: 'The procession walks', joined: 'The road is joined', done: 'The procession went round the city', res: ['Tries at the order', 'Turns', 'Time', 'Hints'], sec: 's' },
+    order: { title: 'Set the Procession', ref: 'Joshua 6:6–9', verse: '“The armed men went before the priests that blew with the trumpets,\nand the rearward came after the ark”', how: 'First, put the procession round the city in the order the Word gives. Tap a card to fill the front place first; tap a placed card to take it back. Then tap the road pieces to turn them and join the camp to the city.', cards: ['Armed vanguard', 'Seven priests with horns', 'The ark', 'Rear guard'], front: 'Front', rear: 'Rear', p1: '1. The order', p2: '2. The road', hint2: 'Hint', wrong: 'Not yet the right order. Read the verse above again', hint: 'Horns before the ark, armed men before the horns', right: 'Set as the Word says', camp: 'Camp', city: 'Jericho', walk: 'The procession walks', joined: 'The road is joined', solve: 'Show the way', solveTip: 'Too hard? You can see the way', done: 'The procession went round the city', res: ['Tries at the order', 'Turns', 'Time', 'Hints'], sec: 's' },
   },
 };
 const MS = () => MGT[LANG] || MGT.en;
@@ -3984,7 +4078,7 @@ function mgExit() {
   if (MG.S && MG.S.dispose) MG.S.dispose(); MG.on = false; MG.S = null; MG.wrap.hidden = true; MG.panel.hidden = true; document.body.classList.remove('running'); G.phase = 'play';
 }
 function mgEnd(stats, msg) {
-  const T = MS()[MG.game]; stat('미니게임 완료:' + MG.game);
+  const T = MS()[MG.game]; stat('미니게임 완료:' + MG.game); markPlayed(MG.game);
   mgPanel(`<small class="rcap">${T.ref}</small><h2>${msg}</h2><div class="rres">${stats.map(([k, v]) => `<span>${k}</span><b>${v}</b>`).join('')}</div>${MG.game === 'stones' ? `<p style="font-size:13px;opacity:.7">${T.note}</p>` : ''}`, [[MS().back, mgExit, true], [MS().again, () => { MG.panel.hidden = true; if (MG.S && MG.S.dispose) MG.S.dispose(); MG.S = MG_GAMES[MG.game](); MG.wrap.style.background = MG.S.scene ? 'transparent' : ''; MG.S.start && MG.S.start(); }]]);
 }
 function mgUpdate(dt) {
@@ -4091,7 +4185,7 @@ function mgHorn() {
     const d = S.days.filter((x) => S.t >= x - 0.5).length - 1; if (d !== S.day && d >= 0) { S.day = d; mgTop(T.day(d), ''); }
     if (S.cur && S.t > S.cur.t + S.cur.len && S.curH) { S.curH.g.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.1); S.cur = null; }
     S.fx = S.fx.filter((f) => (f.t += dt) < 0.8);
-    if (S.t > S.endAt && !S.shout) { S.shout = true; MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb big'; b.textContent = T.shoutBtn; b.addEventListener('click', () => { MG.bar.innerHTML = ''; play('shout', 0.9); play('collapse', 1); buzz([80, 40, 300]); S.end = 0.001; stat('나팔 게임 외침'); const acc = S.acc.length ? Math.round((S.acc.filter((e) => e < 0.11).length * 100 + S.acc.filter((e) => e >= 0.11).length * 60) / S.total) : 0; setTimeout(() => mgEnd([[T.res[0], `${S.hit} / ${S.total}`], [T.res[1], `${S.kept} / ${S.quiet}`], [T.res[2], `${acc}%`]], T.done), 2600); }); MG.bar.append(b); mgToast(T.shout, 3); }
+    if (S.t > S.endAt && !S.shout) { S.shout = true; MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb big'; b.textContent = T.shoutBtn; b.addEventListener('click', () => { MG.bar.innerHTML = ''; play('shout', 0.9); play('collapse', 1); buzz([80, 40, 300]); S.end = 0.001; stat('나팔 게임 외침'); const acc = S.acc.length ? Math.round((S.acc.filter((e) => e < 0.11).length * 100 + S.acc.filter((e) => e >= 0.11).length * 60) / S.total) : 0; const nn = S.notes.filter((x) => !x.quiet); setTimeout(() => mgEnd([[LANG === 'ko' ? '점수' : 'Score', (S.score || 0).toLocaleString()], ['EXCELLENT', nn.filter((x) => x.ok === 2).length], ['GOOD', nn.filter((x) => x.ok === 1).length], ['MISS', nn.filter((x) => x.ok === 0 || x.ok == null).length], [T.res[0], `${S.hit} / ${S.total}`], [T.res[1], `${S.kept} / ${S.quiet}`], [T.res[2], `${acc}%`], [MS().horn.best || 'Best combo', S.best || 0]], T.done), 2600); }); MG.bar.append(b); mgToast(T.shout, 3); }
   };
   S.draw = (c, W, H) => {
     const sh = S.end ? Math.sin(S.end * 60) * 5 * S.walls : 0; c.save(); c.translate(sh, 0); const R = mgCover(c, 'bg_horn.jpg', W, H); c.restore();
@@ -4153,6 +4247,40 @@ function mgAsk(T, next) {
 }
 
 // ── 4. 행렬을 세우라 (Joshua 6:6–9): set the procession in order, then turn road pieces to join the camp to the city ──
+// the slabs of the road puzzle, each drawn once from a height map and lit from the upper left: limestone, a soft worn edge,
+// a groove of trodden earth across it (with a pebble or two), and, once the road reaches it from the camp, warm light lying in the groove
+const OTILE = { cache: new Map(), noise: null };
+function orderNoise() {
+  if (OTILE.noise) return OTILE.noise; const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(0, 0, n, n);
+  for (const [k, a] of [[5, 0.55], [14, 0.4], [40, 0.25], [128, 0.16]]) { const s2 = document.createElement('canvas'); s2.width = s2.height = k; const x = s2.getContext('2d'), d = x.createImageData(k, k); for (let i = 0; i < k * k; i++) { const v = Math.random() * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = v; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); c.globalAlpha = a; c.imageSmoothingEnabled = true; c.drawImage(s2, 0, 0, n, n); }
+  OTILE.noise = c.getImageData(0, 0, n, n).data; return OTILE.noise;
+}
+function orderTile(b, on, ts, vr = 0) {
+  const key = `${b}|${on ? 1 : 0}|${Math.round(ts)}|${vr}`; if (OTILE.cache.has(key)) return OTILE.cache.get(key);
+  const K = 2, P = Math.round(ts * K), M = 12 * K, ins = 3 * K, rad = 10 * K, mk = () => { const cv = document.createElement('canvas'); cv.width = P; cv.height = P; return cv; };
+  const rrp = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+  const blurA = (cv, f) => { const small = document.createElement('canvas'), w = Math.max(4, Math.round(P / f)); small.width = small.height = w; const x = small.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(cv, 0, 0, w, w); const out = mk(), o = out.getContext('2d'); o.imageSmoothingEnabled = true; o.drawImage(small, 0, 0, P, P); return o.getImageData(0, 0, P, P).data; };
+  const slab = mk(); { const x = slab.getContext('2d'); x.fillStyle = '#fff'; rrp(x, ins, ins, P - ins * 2, P - ins * 2, rad); x.fill(); }
+  const road = mk(); { const x = road.getContext('2d'); x.strokeStyle = '#fff'; x.lineCap = 'round'; x.lineWidth = ts * 0.34 * K; x.beginPath(); for (const [dx, dy, bit] of [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]]) if (b & bit) { x.moveTo(P / 2, P / 2); x.lineTo(P / 2 + (dx * P) / 2, P / 2 + (dy * P) / 2); } x.stroke(); }
+  const As = slab.getContext('2d').getImageData(0, 0, P, P).data, Ar = road.getContext('2d').getImageData(0, 0, P, P).data, Bs = blurA(slab, 5), Br = blurA(road, 5), N = orderNoise();
+  const H = new Float32Array(P * P); for (let i = 0; i < P * P; i++) H[i] = (Bs[i * 4 + 3] / 255) * 0.8 - (Br[i * 4 + 3] / 255) * 0.3;
+  const face = mk(), fx = face.getContext('2d'), img = fx.createImageData(P, P), D = img.data, L = [-0.45, -0.65, 0.62], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
+  const st = on ? [236, 220, 184] : [220, 204, 172], er = on ? [250, 214, 140] : [166, 138, 100], ox = vr * 37, oy = vr * 53;
+  for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) { const i = y * P + x, a = As[i * 4 + 3]; if (!a) continue;
+    const hx = H[i + (x < P - 1 ? 1 : 0)] - H[i - (x > 0 ? 1 : 0)], hy = H[i + (y < P - 1 ? P : 0)] - H[i - (y > 0 ? P : 0)], s5 = 5, nx = -hx * s5, ny = -hy * s5, nl = Math.hypot(nx, ny, 1), dif = Math.max(0, (nx * L[0] + ny * L[1] + L[2]) / nl);
+    const nz = (N[(((y + oy) & 127) * 128 + ((x + ox) & 127)) * 4] - 128) / 128, w = Math.min(1, Math.max(0, (Br[i * 4 + 3] / 255 - 0.2) / 0.55)), lit = 0.5 + 0.62 * dif;
+    for (let ch = 0; ch < 3; ch++) { const base = st[ch] * (1 + nz * 0.14), earth = er[ch] * (1 + nz * (on ? 0.08 : 0.24)); let v = (base * (1 - w) + earth * w) * lit; if (on) v += w * [60, 40, 8][ch] * 0.6; D[i * 4 + ch] = Math.max(0, Math.min(255, v)); }
+    D[i * 4 + 3] = a; }
+  fx.putImageData(img, 0, 0);
+  { let q = b * 131 + vr * 977 + 7; const rnd = () => ((q = (q * 9301 + 49297) % 233280) / 233280); fx.save(); fx.globalCompositeOperation = 'source-atop'; // a few pebbles and dark grains in the track, never on the clean stone
+    for (let n = 0; n < 14; n++) { const px = Math.floor(rnd() * P), py = Math.floor(rnd() * P), i = py * P + px; if (Ar[i * 4 + 3] < 200) continue; const r0 = (0.6 + rnd() * (n < 3 ? 2.2 : 0.8)) * K; fx.fillStyle = on ? 'rgba(150,104,40,.55)' : 'rgba(92,72,48,.6)'; fx.beginPath(); fx.ellipse(px, py, r0 * 1.3, r0, rnd() * 3, 0, 7); fx.fill(); if (n < 3) { fx.fillStyle = 'rgba(255,248,230,.35)'; fx.beginPath(); fx.arc(px - r0 * 0.4, py - r0 * 0.4, r0 * 0.4, 0, 7); fx.fill(); } }
+    fx.restore(); }
+  const out = document.createElement('canvas'); out.width = P; out.height = P + M; const o = out.getContext('2d');
+  o.save(); o.shadowColor = 'rgba(0,0,0,.5)'; o.shadowBlur = 10 * K; o.shadowOffsetY = 6 * K; o.fillStyle = on ? '#7e5e2e' : '#5e4b36'; rrp(o, ins, ins + 5 * K, P - ins * 2, P - ins * 2, rad); o.fill(); o.restore(); // its own shadow on the sand, and the side of the slab under its top
+  { const g = o.createLinearGradient(0, P - ins * 2, 0, P + 5 * K); g.addColorStop(0, on ? '#9a7640' : '#76604a'); g.addColorStop(1, on ? '#6e5124' : '#4e3f2e'); o.fillStyle = g; rrp(o, ins, ins + 5 * K, P - ins * 2, P - ins * 2, rad); o.fill(); }
+  o.drawImage(face, 0, 0);
+  OTILE.cache.set(key, out); return out;
+}
 function mgOrder() {
   const T = MS().order, N = 5, S = { phase: 1, slots: [null, null, null, null], deck: [], tries: 0, turns: 0, t0: 0, shake: 0, grid: [], lit: new Set(), walk: -1, path: [], done: false, pop: [], pulse: {}, winT: null, okT: null };
   const R = (m) => ((m << 1) | (m >> 3)) & 15, DIR = [[-1, 0, 1, 4], [0, 1, 2, 8], [1, 0, 4, 1], [0, -1, 8, 2]]; // N E S W: row step, col step, my bit, its bit
@@ -4193,12 +4321,14 @@ function mgOrder() {
   const win = () => { S.walk = 0; S.path = trace(); S.winT = MG.t; cue('shofar', 0.5); play('chime', 0.6); buzz([40, 40, 160]); mgToast(T.walk, 2.6); MG.bar.innerHTML = ''; };
   const trace = () => { // the road from the camp to the city, piece by piece, for the procession to walk
     const out = [], seen = new Set(); let k = (N - 1) * N, from = 4; while (k != null && !seen.has(k)) { seen.add(k); out.push(k); const r = Math.floor(k / N), c = k % N, b = S.grid[k].b; let nx = null; for (const d of DIR) { if (d[2] === from || !(b & d[2])) continue; const nr = r + d[0], nc = c + d[1]; if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue; const q = nr * N + nc; if (S.lit.has(q) && !seen.has(q) && (S.grid[q].b & d[3])) { nx = q; from = d[3]; break; } } k = nx; } return out; };
-  const hintBar = () => { MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb'; b.textContent = T.hint2; b.addEventListener('click', hint); MG.bar.append(b); };
+  S.dbg = { check: () => check() }; // for the test harness
+  const hintBar = () => { MG.bar.innerHTML = ''; const b = document.createElement('button'); b.className = 'mgb'; b.textContent = T.hint2; b.addEventListener('click', hint); MG.bar.append(b); S.p2 = MG.t; S.solveBtn = false; };
+  const solveAll = () => { if (S.phase !== 2 || S.walk >= 0) return; const was = new Set(S.lit); for (const [r, cc] of S.sol) { const k = r * N + cc, g = S.grid[k]; let n = 0; while (g.b !== S.tgt[k] && n++ < 4) { g.b = R(g.b); g.rot += Math.PI / 2; } } S.shown = true; stat('행렬 정답 보기'); light(); joined(was); if (S.won) win(); }; // for anyone who would rather see it done
   const hint = () => { // turn the first wrong piece on the way into place, and show which one it was
     if (S.phase !== 2 || S.walk >= 0) return; for (const [r, cc] of S.sol) { const k = r * N + cc, g = S.grid[k]; if (g.b === S.tgt[k]) continue; let n = 0; while (g.b !== S.tgt[k] && n++ < 4) { g.b = R(g.b); g.rot += Math.PI / 2; } const was = new Set(S.lit); S.hk = k; S.hT = MG.t + 1.4; S.hints++; stat('행렬 힌트'); buzz(8); light(); joined(was); if (S.won) win(); return; }
   };
   const cardAt = (L, j) => { const col = j % 2, row = Math.floor(j / 2); return [MG.w / 2 + (col - 0.5) * (L.cardW + 14), L.cy + row * (L.cardW + 34)]; };
-  S.step = (dt) => { if (S.shake > 0) S.shake -= dt; S.grid.forEach((g) => { g.ang = damp(g.ang, g.rot, 14, dt); }); if (S.walk >= 0 && !S.done) { S.walk += dt * (S.walk < 0.01 ? 0 : 1.9) + (S.walk < 0.01 && MG.t - S.winT > 1.1 ? 0.02 : 0); if (S.walk > S.path.length + 3.2) { S.done = true; play('chime', 0.6); mgEnd([[T.res[0], S.tries], [T.res[1], S.turns], [T.res[2], Math.round(MG.t - S.t0) + T.sec], [T.res[3], S.hints || 0]], T.done); } } };
+  S.step = (dt) => { if (S.phase === 2 && S.walk < 0 && !S.solveBtn && S.p2 != null && MG.t - S.p2 > 45) { S.solveBtn = true; const b = document.createElement('button'); b.className = 'mgb ghost'; b.textContent = T.solve; b.addEventListener('click', solveAll); MG.bar.append(b); mgToast(T.solveTip, 2.6); } if (S.shake > 0) S.shake -= dt; S.grid.forEach((g) => { g.ang = damp(g.ang, g.rot, 14, dt); }); if (S.walk >= 0 && !S.done) { S.walk += dt * (S.walk < 0.01 ? 0 : 1.9) + (S.walk < 0.01 && MG.t - S.winT > 1.1 ? 0.02 : 0); if (S.walk > S.path.length + 3.2) { S.done = true; play('chime', 0.6); mgEnd([[T.res[0], S.tries], [T.res[1], S.turns], [T.res[2], Math.round(MG.t - S.t0) + T.sec], [T.res[3], S.hints || 0]], T.done); } } };
   const card = (c, v, x, y, w, alpha = 1) => { const im = mgImg('pd' + v + '.webp'); c.save(); c.globalAlpha = alpha; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 7; c.fillStyle = '#a8916a'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2 + 5, w, w, 12); else c.rect(x - w / 2, y - w / 2 + 5, w, w); c.fill(); c.shadowColor = 'transparent'; /* the card is a slab with an edge under it */ c.fillStyle = '#efe2c6'; c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, y - w / 2, w, w, 12); else c.rect(x - w / 2, y - w / 2, w, w); c.fill(); c.shadowColor = 'transparent'; c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, x - w / 2, y - w / 2, w, w);
     c.fillStyle = 'rgba(30,22,14,.62)'; c.fillRect(x - w / 2, y + w / 2 - Math.max(22, w * 0.2), w, Math.max(22, w * 0.2)); c.fillStyle = '#f6e7c8'; let fs = Math.max(10, Math.min(15, w * 0.085)); c.font = `600 ${fs}px Pretendard, sans-serif`; while (fs > 8 && c.measureText(T.cards[v]).width > w * 0.9) { fs -= 0.5; c.font = `600 ${fs}px Pretendard, sans-serif`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(T.cards[v], x, y + w / 2 - Math.max(11, w * 0.1)); c.restore(); };
   S.draw = (c, W, H) => {
@@ -4215,27 +4345,19 @@ function mgOrder() {
     }
     // phase 2: slabs of stone with a track cut in each; the track that the camp reaches shines, and light runs along it
     const { gx, gy, ts, gs } = L, now = MG.t, rr = (x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
-    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = 'rgba(52,38,24,.78)'; rr(gx - 9, gy - 9, gs + 18, gs + 25, 18); c.fill(); c.restore(); // the board the slabs lie on
-    const stub = (x, y0, y1, on) => { c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(60,42,24,.55)'; c.lineWidth = ts * 0.4; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); if (on) { c.shadowColor = 'rgba(255,196,84,.95)'; c.shadowBlur = 16; } c.strokeStyle = on ? '#ffd27a' : '#a58a66'; c.lineWidth = ts * 0.3; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); c.restore(); };
+    { const cxm = gx + gs / 2, cym = gy + gs / 2 + 6, pool = c.createRadialGradient(cxm, cym, gs * 0.2, cxm, cym, gs * 0.78); pool.addColorStop(0, 'rgba(18,12,6,.62)'); pool.addColorStop(1, 'rgba(18,12,6,0)'); c.fillStyle = pool; c.fillRect(gx - gs * 0.4, gy - gs * 0.4, gs * 1.8, gs * 1.8); } // the board the slabs lie on
+    const stub = (x, y0, y1, on) => { c.save(); const w = ts * 0.3, top = Math.min(y0, y1), h = Math.abs(y1 - y0), g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, on ? 'rgba(255,214,130,0)' : 'rgba(150,124,90,0)'); g.addColorStop(0.45, on ? 'rgba(255,214,130,.95)' : 'rgba(150,124,90,.8)'); g.addColorStop(1, on ? '#ffe1a0' : '#9c8262'); if (on) { c.shadowColor = 'rgba(255,190,80,.85)'; c.shadowBlur = 18; } c.fillStyle = g; rr(x - w / 2, top, w, h, w / 2); c.fill(); c.restore(); };
     stub(gx + ts / 2, gy + gs + 34, gy + gs - 2, true); stub(gx + gs - ts / 2, gy + 2, gy - 34, S.won); // the road comes in from the camp, and leaves for the city once it is joined
-    const lab = (t, x, y) => { c.font = '700 15px Pretendard, sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(30,20,10,.75)'; c.strokeText(t, x, y); c.fillStyle = '#f6e7c8'; c.fillText(t, x, y); };
+    const lab = (t, x, y) => { c.save(); c.font = '400 17px "JM", "AppleMyungjo", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(10,6,2,.85)'; c.shadowBlur = 10; c.fillStyle = '#f6e7c8'; c.fillText(t, x, y); c.restore(); };
     lab(T.camp, gx + ts / 2, gy + gs + 52); lab(T.city, gx + gs - ts / 2, gy - 50);
     for (let k = 0; k < N * N; k++) { const r = Math.floor(k / N), cc = k % N, g = S.grid[k], x = gx + cc * ts + ts / 2, y = gy + r * ts + ts / 2, on = S.lit.has(k), hl = S.hk === k && now < S.hT, pu = Math.max(0, 1 - (now - (S.pulse[k] || -9)) / 0.4), hs = ts / 2 - 3, dim = S.walk >= 0 && !on;
       c.save(); c.translate(x, y - (on ? 2 : 0)); if (pu > 0) c.scale(1 + pu * 0.07, 1 + pu * 0.07); if (dim) c.globalAlpha = 0.55;
-      c.fillStyle = on ? '#8e6b34' : '#6c573e'; rr(-hs, -hs + 5, hs * 2, hs * 2, 9); c.fill(); // the thickness of the slab, seen under its top
-      const gr = c.createLinearGradient(-hs, -hs, hs, hs); gr.addColorStop(0, on ? '#f3e0b4' : '#dccaa6'); gr.addColorStop(1, on ? '#dcbf88' : '#bca683'); c.fillStyle = gr; rr(-hs, -hs, hs * 2, hs * 2, 9); c.fill();
-      c.save(); rr(-hs, -hs, hs * 2, hs * 2, 9); c.clip(); c.rotate(g.ang - g.rot); // ease the turn
-      const b = g.b, road = () => { c.beginPath(); for (const [dx, dy, bit] of [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8]]) if (b & bit) { c.moveTo(0, 0); c.lineTo(dx * ts / 2, dy * ts / 2); } };
-      c.lineCap = 'round'; c.lineJoin = 'round';
-      road(); c.strokeStyle = on ? 'rgba(128,84,18,.6)' : 'rgba(78,58,38,.5)'; c.lineWidth = ts * 0.4; c.stroke(); // the cut edge of the track
-      if (on) { c.shadowColor = 'rgba(255,196,84,.95)'; c.shadowBlur = 14; } road(); c.strokeStyle = on ? '#ffd27a' : '#a68c68'; c.lineWidth = ts * 0.3; c.stroke(); c.shadowBlur = 0;
-      if (on) { road(); c.strokeStyle = 'rgba(255,246,216,.9)'; c.lineWidth = ts * 0.09; c.stroke(); }
-      c.restore();
+      c.save(); c.rotate(g.ang - g.rot); c.drawImage(orderTile(g.b, on, ts, k % 3), -ts / 2, -ts / 2, ts, ts + 12); c.restore(); // ease the turn: the slab itself turns
       if (hl) { const a = 0.35 + 0.3 * Math.sin(now * 10); c.fillStyle = `rgba(255,236,170,${a})`; rr(-hs, -hs, hs * 2, hs * 2, 9); c.fill(); }
       c.restore(); }
     const cen = (k) => [gx + (k % N) * ts + ts / 2, gy + Math.floor(k / N) * ts + ts / 2 - 2], along = (pts, u) => { const i = Math.max(0, Math.min(pts.length - 2, Math.floor(u))), f = Math.max(0, Math.min(1, u - i)); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; };
     const way = (S.walk >= 0 ? S.path : trace()).map(cen); way.unshift([gx + ts / 2, gy + gs + 30]); if (S.won) way.push([gx + gs - ts / 2, gy - 30]);
-    if (way.length > 1 && S.walk < 0) { c.save(); c.globalCompositeOperation = 'lighter'; const n = way.length - 1; for (let j = 0; j < n; j++) { const u = (now * 1.7 + j) % n, [px, py] = along(way, u), g2 = c.createRadialGradient(px, py, 0, px, py, ts * 0.2); g2.addColorStop(0, 'rgba(255,250,225,.95)'); g2.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g2; c.beginPath(); c.arc(px, py, ts * 0.2, 0, 7); c.fill(); } c.restore(); } // light running from the camp as far as the road is joined
+    if (way.length > 1 && S.walk < 0) { c.save(); c.globalCompositeOperation = 'lighter'; const n = way.length - 1, u = (now * 1.1) % (n + 2); if (u <= n) { const [px, py] = along(way, u), g2 = c.createRadialGradient(px, py, 0, px, py, ts * 0.24); g2.addColorStop(0, 'rgba(255,246,220,.5)'); g2.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g2; c.beginPath(); c.arc(px, py, ts * 0.24, 0, 7); c.fill(); } c.restore(); } // one soft light walks slowly from the camp as far as the road is joined // light running from the camp as far as the road is joined
     if (S.walk >= 0) { // the procession in its order, each company a round token cut from its card
       for (let j = 3; j >= 0; j--) { const f = S.walk - j * 0.62 + 1; if (f < 0 || f > way.length - 1) continue; const [px, py] = along(way, f), rad = ts * 0.27, im = mgImg('pd' + j + '.webp');
         c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.fillStyle = '#f6e7c8'; c.beginPath(); c.arc(px, py, rad + 2.5, 0, 7); c.fill(); c.shadowColor = 'transparent'; c.beginPath(); c.arc(px, py, rad, 0, 7); c.clip(); if (im.complete && im.naturalWidth) c.drawImage(im, im.naturalWidth * 0.2, im.naturalHeight * 0.3, im.naturalWidth * 0.6, im.naturalHeight * 0.6, px - rad, py - rad, rad * 2, rad * 2); c.restore(); } }
@@ -4335,6 +4457,7 @@ function n3Rope(mat, N = 30) { // a cord as a strip of rings that is laid again 
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; g.attributes.uv.needsUpdate = true; };
   return m;
 }
+function n3Below() { const e = MG.toastEl; if (!e || !e.classList.contains('on') || !e.textContent) return 0; const r = e.getBoundingClientRect(); return r.height ? r.bottom + 10 : 0; } // where a message at the top ends, so nothing drawn on the canvas sits under it
 function n3Screen(p, W, H) { N3.v2.copy(p).project(camera); return [(N3.v2.x * 0.5 + 0.5) * W, (-N3.v2.y * 0.5 + 0.5) * H, N3.v2.z]; }
 function n3Free(own, sc) { // throw away what a scene made for itself (the people's own meshes and textures are shared, and stay)
   for (const o of own) { try { if (o.isSkinnedMesh) o.skeleton.dispose(); else if (o.dispose) o.dispose(); } catch (e) { /* already gone */ } }
@@ -4355,7 +4478,7 @@ function mgCord3() {
   const box = (w, h, d, m, x, y, z, parent = sc) => { const b = new THREE.Mesh(keep(new THREE.BoxGeometry(w, h, d)), m); b.position.set(x, y, z); parent.add(b); return b; };
   sc.background = new THREE.Color(0x0a111f); sc.fog = new THREE.Fog(0x0a111f, 24, 85);
   const hemi = new THREE.HemisphereLight(0x687ca8, 0x1e1710, 0.7), moon = new THREE.DirectionalLight(0xa9bce6, 1.05); moon.position.set(-7, 16, 9); sc.add(hemi, moon);
-  const wallM = mat({ map: keep(tex('stone2', [7, 2.6])), color: 0xb09a7c }), wallC = mat({ map: keep(tex('stone2', [1.9, 2.6])), color: 0xb09a7c }), mudM = mat({ map: keep(tex('sand', [0.5, 0.5])), color: 0xbfa27a }), woodM = mat({ color: 0x4b3625, roughness: 0.9 }), floorM = mat({ map: keep(tex('sand', [3, 3])), color: 0xa48a66 });
+  const wallM = mat({ map: keep(tex('stone2', [7, 2.6])), normalMap: keep(tex('stone2_n', [7, 2.6])), color: 0xb09a7c }), wallC = mat({ map: keep(tex('stone2', [1.9, 2.6])), color: 0xb09a7c }), mudM = mat({ map: keep(tex('stone2', [0.35, 0.35])), normalMap: keep(tex('stone2_n', [0.35, 0.35])), color: 0xd3b58a }), woodM = mat({ color: 0x4b3625, roughness: 0.9 }), floorM = mat({ map: keep(tex('sand', [3, 3])), color: 0xa48a66 });
   { const g = new THREE.Mesh(keep(new THREE.PlaneGeometry(110, 60).rotateX(-Math.PI / 2)), mat({ map: keep(tex('sand', [18, 10])), color: 0x9c8a6c })); g.position.set(0, 0, 24); sc.add(g); }
   const walls = [-1, 1].map((sg) => { const w = box(19.4, WALL_H, 3, wallM, sg * 12.3, WALL_H / 2, -1.5); box(19.4, 0.5, 0.4, wallM, 0, WALL_H / 2 + 0.25, 1.3, w); return w; }); box(5.2, WALL_H, 3, wallC, 0, WALL_H / 2, -1.5); // the wall on either side, and the part her house stands on
   { // her house on the wall (2:15): a front with the window cut through it, three more walls, a flat roof with a low parapet and its beam ends showing
@@ -4408,7 +4531,7 @@ function mgCord3() {
   const roofPoint = (x, y) => { N3.ndc.set((x / MG.w) * 2 - 1, -(y / MG.h) * 2 + 1); N3.ray.setFromCamera(N3.ndc, camera); N3.plane.set(N3.v.set(0, 1, 0), -(ROOF + 0.3)); return N3.ray.ray.intersectPlane(N3.plane, N3.v2) ? [N3.v2.x, N3.v2.z] : null; };
   // ── 1: the roof
   const inspect = () => { // the lamp comes up the stairs: whatever is not under the flax is seen
-    const bad = segs.filter((s) => !s.cov); S.ins = { t: 0, ok: !bad.length }; S.drag = null; men.forEach((m) => { m.holder.visible = true; }); lamp.visible = true; stat('라합 지붕 살핌');
+    const bad = segs.filter((s) => !s.cov); S.ins = { t: 0, ok: !bad.length }; S.drag = null; men.forEach((m) => { m.holder.visible = true; m.face = null; }); lamp.visible = true; stat('라합 지붕 살핌');
     at(2.2, () => { if (S.ins.ok) { mgToast(X.rahab, 4.2); play('chime', 0.35); } else { S.seen++; S.fails++; S.flash = 1; bad.forEach((s) => { s.show = 2.6; }); mgToast(X.part[bad[0].part], 2.6); buzz([30, 30, 90]); drum(0.5); stat('라합 지붕 들킴'); } });
     at(S.ins.ok ? 5.6 : 4.8, () => { S.ins.back = S.t; });
     at(S.ins.ok ? 7.0 : 6.2, () => { const ok = S.ins.ok; S.ins = null; men.forEach((m) => { m.holder.visible = false; }); lamp.visible = false; if (ok) { mgToast(X.gone, 3); at(2.6, startB); } else { S.clock = S.fails >= 2 ? 24 : 16; mgToast(X.retry, 2.6); } });
@@ -4417,7 +4540,7 @@ function mgCord3() {
     roofCam(); const n = covered(); mgTop(X.s1, `${n} / 6`);
     if (!S.ins) { S.clock -= dt; const k = 1 - clamp(S.clock / 32, 0, 1); S.hatchL.intensity = 0.5 + k * 5 + Math.sin(S.t * 11) * 0.3 * k; S.stepT = (S.stepT || 0) + dt; if (S.stepT > lerp(0.95, 0.36, k)) { S.stepT = 0; drum(0.05 + k * 0.12); } if (S.clock <= 0) inspect(); }
     else { const I = S.ins; I.t += dt; S.hatchL.intensity = 6; const back = I.back != null ? ease((S.t - I.back) / 1.3) : 0;
-      men.forEach((m, i) => { const u = ease((I.t - i * 0.35) / 1.0), w = ease((I.t - 0.9 - i * 0.3) / 1.2) * (1 - back), tx = -0.95 + i * 0.75, tz = -3.45 - i * 0.55; m.holder.position.set(lerp(-1.85, tx, w), ROOF - 1.35 * (1 - u) - 1.35 * (back > 0.75 ? (back - 0.75) * 4 : 0), lerp(-4.15, tz, w)); m.holder.rotation.y = lerp(0.6, 1.25, w); n3Play(m, w > 0.03 && w < 0.97 ? 'Walk' : 'Idle', dt); });
+      men.forEach((m, i) => { const u = ease((I.t - i * 0.35) / 1.0), w = ease((I.t - 0.9 - i * 0.3) / 1.2) * (1 - back), tx = -0.95 + i * 0.75, tz = -3.45 - i * 0.55; m.holder.position.set(lerp(-1.85, tx, w), ROOF - 1.35 * (1 - u) - 1.35 * (back > 0.75 ? (back - 0.75) * 4 : 0), lerp(-4.15, tz, w)); const inA = Math.atan2(tx + 1.85, tz + 4.15), goA = back > 0.02 ? inA + Math.PI : w >= 0.97 ? 1.25 : inA; m.face = m.face == null ? inA : damp(m.face, goA, 5, dt); m.holder.rotation.y = m.face; /* they turn round and walk out the way they came */ n3Play(m, (w > 0.03 && w < 0.97) || (back > 0.02 && back < 1) || u < 0.98 ? 'Walk' : 'Idle', dt); });
       hand(men[0], 'Left', lamp.position); lamp.position.y += 0.05; }
     for (const s of segs) { const want = s.show > 0 ? 0.55 + 0.4 * Math.sin(S.t * 14) : S.drag && !s.cov ? 0.16 + 0.08 * Math.sin(S.t * 5) : 0; s.ring.material.opacity = damp(s.ring.material.opacity, want, 12, dt); if (s.show > 0) s.show -= dt; s.ring.scale.setScalar(s.show > 0 ? 1.15 : 1); }
     n3Play(rahab, 'Idle', dt);
@@ -4468,16 +4591,21 @@ function mgCord3() {
   };
   // ── 3: the cord bound in the window, and the seventh day
   const loops = [], loopG = keep(new THREE.TorusGeometry(0.085, 0.03, 8, 18).rotateY(Math.PI / 2)), fam = [], rs = [], dust = [], RUB = 110;
-  const rub = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(1, 0.5, 0.62)), wallM, RUB); rub.visible = false; rub.frustumCulled = false; sc.add(rub);
+  const rubG = (() => { const g = new THREE.BoxGeometry(1, 0.55, 0.72, 5, 3, 4), p = g.attributes.position; // a hewn block knocked about: corners broken off, faces uneven
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), c = Math.abs(x / 0.5) * Math.abs(y / 0.275) * Math.abs(z / 0.36), n = 1 + 0.07 * Math.sin(x * 9.1 + y * 6.3) * Math.cos(z * 7.7) + 0.035 * Math.sin(x * 21 + z * 17 + y * 13), k = (1 - 0.22 * c * c) * n; p.setXYZ(i, x * k, y * k, z * k); }
+    g.computeVertexNormals(); return keep(g); })();
+  const rubM = mat({ map: keep(tex('stone', [1, 1])), normalMap: keep(tex('stone_n', [1, 1])), color: 0xd2bc98, roughness: 0.96 });
+  const rub = new THREE.InstancedMesh(rubG, rubM, RUB); rub.visible = false; rub.frustumCulled = false; rub.castShadow = true; rub.receiveShadow = true; sc.add(rub);
+  { const cc = new THREE.Color(); for (let i = 0; i < RUB; i++) rub.setColorAt(i, cc.setHSL(0.085 + Math.random() * 0.03, 0.2 + Math.random() * 0.12, 0.5 + Math.random() * 0.22)); rub.instanceColor.needsUpdate = true; } // no two stones the same shade
   const winC = (W, H) => n3Screen(N3.v.set(0, BAR + 0.5, 0.05), W, H);
   const startC = () => { S.stage = 2; rope.visible = false; S.turnAcc = 0; S.turns = 0; S.ang = null; watch.forEach((w) => { w.spot.intensity = 0; w.pool.material.opacity = 0; w.bang.visible = false; }); mgTop(X.s3, '0 / 3'); mgToast(X.how3, 5); stat('라합 줄 매기 시작'); };
   const addLoop = () => { const m = new THREE.Mesh(loopG, ropeM); m.position.set(-0.22 + loops.length * 0.2, BAR, 0.03); sc.add(m); loops.push(m); S.turns = loops.length; mgTop(X.s3, `${S.turns} / 3`); n3Rustle(0.25, 0.2, 1500); mgNote(S.turns + 3, 0.2); buzz(14); if (S.turns >= 3) tied(); };
   const tied = () => { S.stage = 3; S.fin = 0; const kn = new THREE.Mesh(keep(new THREE.SphereGeometry(0.075, 10, 8)), ropeM); kn.position.set(0.3, BAR - 0.07, 0.07); sc.add(kn); rope.visible = true; play('chime', 0.6); mgToast(X.tied, 3.2); buzz([20, 40, 60]); stat('라합 붉은 줄 맴');
     at(2.6, () => { S.wide = S.fin; }); at(5.6, collapse); at(9, family); at(15, () => { if (!S.done) { S.done = true; mgEnd([[X.res[0], 2], [X.res[1], S.seen], [X.res[2], Math.round(S.t) + (LANG === 'ko' ? '초' : 's')]], X.tied); } }); };
   const collapse = () => { S.fall = 0; mgTop((MGT[LANG] || MGT.en).cord.title, ''); mgToast(X.day7, 3.4); cue('collapse', 1); cue('shofar', 0.5, 0.94); buzz([80, 40, 300]); rub.visible = true; stat('라합 성벽 무너짐');
-    for (let i = 0; i < RUB; i++) { const s2 = i % 2 ? 1 : -1; rs.push({ p: P3(s2 * (3.0 + Math.random() * 17), 0.6 + Math.random() * (WALL_H - 0.6), -0.9 + Math.random() * 1.1), v: P3((Math.random() - 0.5) * 2.4, 0.5 + Math.random() * 2.5, 1.2 + Math.random() * 4.5), r: P3(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: P3((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5), s: 0.55 + Math.random() * 0.75, rest: 0.18 + Math.random() * 0.9, d: Math.random() * 1.2 }); }
+    for (let i = 0; i < RUB; i++) { const s2 = i % 2 ? 1 : -1; rs.push({ p: P3(s2 * (3.0 + Math.random() * 17), 0.6 + Math.random() * (WALL_H - 0.6), -0.9 + Math.random() * 1.1), v: P3((Math.random() - 0.5) * 2.4, 0.5 + Math.random() * 2.5, 1.2 + Math.random() * 4.5), r: P3(Math.random() * 6, Math.random() * 6, Math.random() * 6), w: P3((Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5), s: i % 6 === 0 ? 1.15 + Math.random() * 0.6 : 0.3 + Math.random() * 0.7, rest: 0.18 + Math.random() * 0.9, d: Math.random() * 1.2 }); }
     for (let i = 0; i < 18; i++) { const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: glowT, color: 0xcbb692, transparent: true, opacity: 0, depthWrite: false }))), s2 = i % 2 ? 1 : -1; sp.position.set(s2 * (3.5 + Math.random() * 15), 0.8, 0.5 + Math.random() * 2); sc.add(sp); dust.push({ sp, d: Math.random() * 1.4, r: 4 + Math.random() * 5 }); } };
-  const family = () => { S.close = S.fin; mgToast(X.saved, 5.6); play('chime', 0.5); const add = (a, k, i) => { if (k !== 1) a.holder.scale.multiplyScalar(k); a.holder.visible = true; sc.add(a.holder); a.holder.position.set(0.9 + i * 0.8, 0, 0.9 + (i % 2) * 0.7); fam.push(a); }; add(rahab, 1, 0); add(person('elder'), 1, 1); add(person('woman', null, 0xd9c8b2), 0.96, 2); add(person('hero', null, 0xefe2d0), 0.6, 3); }; // Rahab, her father and mother, and a child of the house (6:23)
+  const family = () => { S.close = S.fin; mgToast(X.saved, 5.6); play('chime', 0.5); const add = (a, k, i) => { if (k !== 1) a.holder.scale.multiplyScalar(k); a.holder.visible = true; sc.add(a.holder); a.holder.position.set(0.9 + i * 0.8, 0, 0.9 + (i % 2) * 0.7); fam.push(a); }; add(person('hero'), 1, 0); add(rahab, 1, 1); add(person('elder'), 1, 2); add(person('woman', null, 0xd9c8b2), 0.96, 3); }; // one of the young men who had been spies brings out Rahab, her father and her mother (6:23)
   const stepC = (dt) => { S.cp.set(1.8, BAR + 0.75, 6.4); S.cl.set(0, BAR + 0.25, 0); watch.forEach((w) => { n3Play(w.a, 'Idle', dt); hand(w.a, 'Right', w.torch.position); w.torch.position.y += 0.2; }); n3Play(rahab, 'Idle', dt); };
   const stepD = (dt) => {
     S.fin += dt; const wide = S.wide != null ? ease((S.fin - S.wide) / 2.6) : 0, C = N3.col;
@@ -4507,7 +4635,7 @@ function mgCord3() {
     c.clearRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle';
     if (S.flash > 0) { const g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, 'rgba(255,60,30,0)'); g.addColorStop(1, `rgba(255,60,30,${0.55 * S.flash})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     if (S.intro) return;
-    if (S.stage === 0) { const k = S.ins ? 1 : 1 - clamp(S.clock / 32, 0, 1), x = 34, y = 92; c.fillStyle = 'rgba(20,16,12,.6)'; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill(); c.fillStyle = k > 0.75 ? '#ff8a4a' : '#f0c070'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 11, -Math.PI / 2, -Math.PI / 2 + k * TAU); c.closePath(); c.fill(); // how near the lamp on the stairs is
+    if (S.stage === 0) { const k = S.ins ? 1 : 1 - clamp(S.clock / 32, 0, 1), x = 34, y = Math.max(92, n3Below() + 14); c.fillStyle = 'rgba(20,16,12,.6)'; c.beginPath(); c.arc(x, y, 14, 0, TAU); c.fill(); c.fillStyle = k > 0.75 ? '#ff8a4a' : '#f0c070'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, 11, -Math.PI / 2, -Math.PI / 2 + k * TAU); c.closePath(); c.fill(); // how near the lamp on the stairs is
       c.textAlign = 'left'; c.font = '500 13px Pretendard, sans-serif'; c.fillStyle = 'rgba(246,231,200,.92)'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 6; c.fillText(X.steps, x + 22, y + 1); c.shadowBlur = 0; }
     else if (S.stage === 1 && S.cur && S.landT == null) { const [sx, sy] = n3Screen(N3.v.set(S.sway, S.y + 1.0, 0.6), W, H);
       if (S.sus > 0.02 || S.lit >= 0) { c.lineCap = 'round'; c.strokeStyle = 'rgba(10,8,6,.5)'; c.lineWidth = 7; c.beginPath(); c.arc(sx, sy, 36, 0, TAU); c.stroke(); c.strokeStyle = S.sus > 0.6 ? '#ff5a3a' : '#ffb04a'; c.beginPath(); c.arc(sx, sy, 36, -Math.PI / 2, -Math.PI / 2 + Math.max(0.03, S.sus) * TAU); c.stroke(); } // how nearly he has been seen: it fills only while he moves in the light
@@ -4546,8 +4674,8 @@ function mgStones3() {
   }
   { // the water standing up in a heap far upstream: a wall of moving water with light through it
     const m = keep(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform float t; varying vec2 vU; float h(float x) { return fract(sin(x * 127.1) * 43758.5); } void main() { float col = floor(vU.x * 260.0), st = h(col), sp = 0.6 + h(col + 7.0), v = fract(vU.y * 1.3 - t * 0.22 * sp + st); float streak = smoothstep(0.0, 0.5, v) * (1.0 - smoothstep(0.5, 1.0, v)) * step(0.55, h(col + 3.0)); vec3 c = mix(vec3(0.14, 0.34, 0.37), vec3(0.42, 0.62, 0.62), pow(vU.y, 0.8)); c += vec3(0.10, 0.16, 0.16) * streak; float crest = smoothstep(0.9, 1.0, vU.y); c = mix(c, vec3(0.86, 0.92, 0.9), crest * (0.55 + 0.45 * sin(vU.x * 300.0 + t * 2.0))); c = mix(c, vec3(0.80, 0.74, 0.66), 0.38); gl_FragColor = vec4(c, 0.96);\n#include <colorspace_fragment>\n}', side: THREE.DoubleSide }));
-    const g = keep(new THREE.CylinderGeometry(80, 80, 9, 64, 1, true, -0.42, 0.84)); const w = new THREE.Mesh(g, m); w.rotation.y = Math.PI; w.position.set(0, 4.3, 12); sc.add(w); S.water = m; // an arc across the valley, the near face toward us
+      fragmentShader: 'uniform float t; varying vec2 vU; float h(float x) { return fract(sin(x * 127.1) * 43758.5); } void main() { float col = floor(vU.x * 260.0), st = h(col), sp = 0.6 + h(col + 7.0), v = fract(vU.y * 1.3 - t * 0.22 * sp + st); float streak = smoothstep(0.0, 0.5, v) * (1.0 - smoothstep(0.5, 1.0, v)) * step(0.55, h(col + 3.0)); vec3 c = mix(vec3(0.14, 0.34, 0.37), vec3(0.42, 0.62, 0.62), pow(vU.y, 0.8)); c += vec3(0.10, 0.16, 0.16) * streak; float crest = smoothstep(0.35, 0.55, vU.y) * (1.0 - smoothstep(0.55, 0.8, vU.y)); c = mix(c, vec3(0.82, 0.88, 0.86), crest * 0.35 * (0.6 + 0.4 * sin(vU.x * 300.0 + t * 2.0))); c = mix(c, vec3(0.80, 0.76, 0.70), 0.55); float a = (1.0 - smoothstep(0.45, 1.0, vU.y)) * smoothstep(0.0, 0.18, vU.x) * (1.0 - smoothstep(0.82, 1.0, vU.x)) * (0.35 + 0.65 * smoothstep(0.0, 0.25, vU.y)); gl_FragColor = vec4(c, 0.78 * a);\n#include <colorspace_fragment>\n}', side: THREE.DoubleSide }));
+    const g = keep(new THREE.CylinderGeometry(118, 118, 4.2, 64, 1, true, -0.36, 0.72)); const w = new THREE.Mesh(g, m); w.rotation.y = Math.PI; w.position.set(0, 1.9, 12); sc.add(w); S.water = m; // an arc across the valley, the near face toward us
   }
   { // the banks: tamarisk and reeds on both sides
     const side = (im, n, x0, x1, s0, s1) => { if (!im) return; const m = keep(new THREE.InstancedMesh(im.geometry, im.material, n)), d = new THREE.Object3D(); for (let i = 0; i < n; i++) { const sg = i % 2 ? 1 : -1, z = 2 - Math.random() * 44; d.position.set(sg * (x0 + Math.random() * (x1 - x0) + Math.max(0, -z) * 0.25), 0, z); d.rotation.y = Math.random() * 6; d.scale.setScalar(s0 + Math.random() * (s1 - s0)); d.updateMatrix(); m.setMatrixAt(i, d.matrix); } sc.add(m); };
@@ -4564,11 +4692,12 @@ function mgStones3() {
   const geoFor = (D) => { const g = new THREE.SphereGeometry(1, 30, 20), p = g.attributes.position; let q = D.seed % 233280; const rnd = () => (q = (q * 9301 + 49297) % 233280) / 233280, ph = [rnd() * 6, rnd() * 6, rnd() * 6, rnd() * 6];
     for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e); x = sp(x, D.e); z = sp(z, D.e); y = sp(y, D.e * 0.85); const n = 1 + 0.11 * Math.sin(x * 2.3 + ph[0]) * Math.sin(y * 1.9 + ph[1]) * Math.sin(z * 2.6 + ph[2]) + 0.04 * Math.sin(x * 7 + z * 5 + ph[3]) + 0.015 * Math.sin(x * 23 + y * 19 + z * 17), wide = 1 + 0.08 * y * Math.sin(ph[3]); p.setXYZ(i, x * n * wide * D.w / 2, y * n * D.h / 2, z * n * D.d / 2); } // lumpy, a little wider at one end, never a pillow
     g.computeVertexNormals(); return keep(g); };
-  const mkDef = (n) => { const late = n / 11, r = Math.random(), kind = r < lerp(0.6, 0.12, late) ? 'slab' : r < lerp(0.88, 0.5, late) ? 'block' : 'round', B = { slab: [1.2, 0.34, 0.86, 0.86, 0.4], block: [0.92, 0.5, 0.78, 0.66, 0.6], round: [0.84, 0.6, 0.74, 0.38, 0.92] }[kind], s = lerp(1.05, 0.88, late) * (0.9 + Math.random() * 0.2);
+  const mkDef = (n) => { const late = n / 11, r = Math.random(), kind = r < lerp(0.7, 0.35, late) ? 'slab' : r < lerp(0.95, 0.8, late) ? 'block' : 'round', B = { slab: [1.2, 0.34, 0.86, 0.86, 0.4], block: [0.92, 0.5, 0.78, 0.66, 0.6], round: [0.84, 0.6, 0.74, 0.38, 0.92] }[kind], s = lerp(1.05, 0.88, late) * (0.9 + Math.random() * 0.2);
     return { kind, w: B[0] * s, h: B[1] * s * (0.9 + Math.random() * 0.2), d: B[2] * s, f: B[3] * (0.92 + Math.random() * 0.12), e: B[4], seed: Math.floor(Math.random() * 1e5) + 1, hue: 0.085 + Math.random() * 0.035, lit: 0.62 + Math.random() * 0.16, label: T.tribes[n], own: false }; };
-  const labelTex = (t) => keep(canvasTex(512, 128, (c, w, h) => { const s = t.length > 14 ? t.slice(0, 13) + '…' : t; let fs = 62; c.font = `700 ${fs}px "JM","AppleMyungjo","Batang",serif`; while (fs > 30 && c.measureText(s).width > w * 0.92) { fs -= 2; c.font = `700 ${fs}px "JM","AppleMyungjo","Batang",serif`; } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,248,232,.55)'; c.fillText(s, w / 2, h / 2 + 3); c.fillStyle = 'rgba(58,40,24,.92)'; c.fillText(s, w / 2, h / 2); }));
+  const labelTex = (t) => keep(canvasTex(512, 150, (c, w, h) => { const s = t.length > 14 ? t.slice(0, 13) + '…' : t; let fs = 92; const f = (n) => (jmHas(s, 800) ? `800 ${n}px "JM","AppleMyungjo","Batang",serif` : `700 ${n}px ${SERIF_NO_JM}`); c.font = f(fs); while (fs > 34 && c.measureText(s).width > w * 0.94) { fs -= 2; c.font = f(fs); } c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(255,240,215,.35)'; c.fillText(s, w / 2, h / 2 + 3); c.fillStyle = 'rgba(30,18,8,.95)'; c.fillText(s, w / 2, h / 2); })); // cut into the stone: dark letters, a faint lit lower edge, no glow // dark letters with a pale bloom: they read on light stone and dark
   const mkStone = (D) => { const g = new THREE.Group(), m = new THREE.Mesh(geoFor(D), keep(new THREE.MeshStandardMaterial({ map: stoneTex, normalMap: stoneN, normalScale: new THREE.Vector2(0.8, 0.8), color: new THREE.Color().setHSL(D.hue, 0.22, D.lit), roughness: 0.92 }))); m.castShadow = true; m.receiveShadow = true; g.add(m);
-    const lw = Math.min(D.w * 0.86, 1.05), lab = new THREE.Mesh(keep(new THREE.PlaneGeometry(lw, lw / 4)), keep(new THREE.MeshBasicMaterial({ map: labelTex(D.label), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }))); lab.position.set(0, 0, D.d / 2 * 1.04 + 0.01); g.add(lab); g.userData = { m, lab }; D.g = g; sc.add(g); return g; };
+    const lw = Math.min(D.w * 0.98, 1.3), lab = new THREE.Mesh(keep(new THREE.PlaneGeometry(lw, (lw * 150) / 512)), keep(new THREE.MeshBasicMaterial({ map: labelTex(D.label), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }))); lab.position.set(0, 0, D.d / 2 * 1.04 + 0.01); g.add(lab); g.userData = { m, lab }; D.g = g; sc.add(g); return g; };
   const relabel = (D) => { const l = D.g.userData.lab; l.material.map = labelTex(D.label); l.material.needsUpdate = true; };
   const ghost = new THREE.Mesh(keep(new THREE.SphereGeometry(1, 12, 8)), keep(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }))); ghost.visible = false; sc.add(ghost);
   // where a stone held at x would come to rest, what would hold it, and whether it would stand
@@ -4578,10 +4707,11 @@ function mgStones3() {
     const sup = over.filter(([, t]) => t > top - 0.2).map(([p]) => p), y = top + (D.h / 2) * SINK; // a stone settles onto all that comes within a hand's breadth of it
     if (!sup.length) { const out = Math.abs(x) > RING - D.w * 0.3; return { y, span: [-RING, RING], ok: !out, out, ground: true, sup }; }
     let a = Infinity, b = -Infinity; for (const p of sup) { const ft = p.D.f, pa = Math.max(L, p.x - (ft * p.D.w) / 2), pb = Math.min(R, p.x + (ft * p.D.w) / 2); if (pb > pa) { a = Math.min(a, pa); b = Math.max(b, pb); } else { const e = p.x < x ? Math.min(R, p.x + p.D.w * 0.3) : Math.max(L, p.x - p.D.w * 0.3); a = Math.min(a, e); b = Math.max(b, e); } }
-    const c0 = x - (D.f * D.w) / 2 - 0.1, c1 = x + (D.f * D.w) / 2 + 0.1, span = [Math.max(a, c0), Math.min(b, c1)], bridge = sup.length >= 2 || top < 0.7 || S.relax || sup[0].D.f * sup[0].D.w >= D.w * 0.95;
-    const ok = bridge && span[1] - span[0] > 0.02 && x > span[0] + 0.03 && x < span[1] - 0.03;
+    const c0 = x - (D.f * D.w) / 2 - 0.1, c1 = x + (D.f * D.w) / 2 + 0.1, span = [Math.max(a, c0), Math.min(b, c1)], bridge = sup.length >= 2 || top < 1.25 || S.relax || sup[0].D.f * sup[0].D.w >= D.w * 0.95;
+    const ok = bridge && span[1] - span[0] > 0.02 && x > span[0] - 0.06 && x < span[1] + 0.06;
     return { y, span, ok, out: false, ground: false, sup, bridge }; // from the second course up a stone stands only lying across two below it, as in a real cairn
   };
+  const floorAt = (x) => { let y = 0; for (const p of S.pile) { const a = (p.D.w / 2) * 0.96, u = (x - p.x) / a; if (u > -1 && u < 1) y = Math.max(y, p.y + (p.D.h / 2) * Math.sqrt(1 - u * u)); } return y; }; // the top of the pile (or the riverbed) under x, each stone a rounded lump
   const pileTop = () => S.pile.reduce((m, p) => Math.max(m, p.y + p.D.h / 2), 0);
   // the riverbed tray: four stones to choose from, laid at your feet
   const fillTray = () => { S.tray.forEach((D) => { if (D.g && !D.taken) { sc.remove(D.g); } }); S.tray = []; for (let k = 0; k < 4; k++) { const D = mkDef(S.n); mkStone(D); D.tx = -1.74 + k * 1.16; D.g.position.set(D.tx, D.h * 0.42, 3.3); D.g.rotation.set(0, (Math.random() - 0.5) * 0.5, 0); D.g.userData.lab.visible = false; S.tray.push(D); } S.phase = 'pick'; mgTop(T.title, `${S.n + 1} / 12`); mgToast(X.pick, 2.2); MG.bar.innerHTML = ''; };
@@ -4589,7 +4719,7 @@ function mgStones3() {
   const take = (D) => { D.taken = true; S.tray.forEach((o) => { if (o !== D) { o.leave = 0; } }); S.hold = D; S.relax = false; if (!canLay(D)) S.relax = true; S.hx = clamp(D.tx * 0.4, -1.2, 1.2); D.fly = 0; D.from = D.g.position.clone(); D.g.userData.lab.visible = true; S.phase = 'aim'; mgToast(X.aim + ' · ' + X[D.kind], 2.4); bar(); n3Rustle(0.18, 0.12, 900); drum(0.15); buzz(8); };
   const after = (sec, fn) => S.q.push({ t: S.t + sec, fn });
   const clack = (v = 1) => { drum(0.3 * v); n3Rustle(0.55 * v, 0.05, 2300); };
-  const drop = () => { const D = S.hold; if (!D || D.fly < 1) return; const r = land(D, S.hx); if (r.out) { mgToast(X.out, 1.8); buzz(15); return; } S.hold = null; S.phase = 'fall'; S.drop = { D, x: S.hx, y: D.g.position.y, vy: 0, r }; ghost.visible = false; MG.bar.innerHTML = ''; if (MG.rec) { try { MG.rec.stop(); } catch (e) { /* fine */ } } };
+  const drop = () => { const D = S.hold; if (!D || D.fly < 1) return; { const r0 = land(D, S.hx); if (!r0.ok && !r0.out) { for (let d = 0.02; d <= 0.36; d += 0.02) { if (land(D, S.hx - d).ok) { S.hx -= d; break; } if (land(D, S.hx + d).ok) { S.hx += d; break; } } } } /* a helping hand: a near miss slides to where it will stand */ const r = land(D, S.hx); if (r.out) { mgToast(X.out, 1.8); buzz(15); return; } S.hold = null; S.phase = 'fall'; S.drop = { D, x: S.hx, y: D.g.position.y, vy: 0, r }; ghost.visible = false; MG.bar.innerHTML = ''; if (MG.rec) { try { MG.rec.stop(); } catch (e) { /* fine */ } } };
   const settle = (f) => { const D = f.D, r = f.r, mid = (r.span[0] + r.span[1]) / 2, wid = Math.max(0.01, r.span[1] - r.span[0]), off = Math.abs(f.x - mid) / wid; const p = { D, x: f.x, y: r.y, wob: 0, tilt: r.sup.length ? clamp((f.x - mid) * -0.18, -0.06, 0.06) : 0 };
     D.g.position.set(p.x, p.y, (Math.random() - 0.5) * 0.18); S.pile.push(p); S.n++; if (D.own) S.carved++; clack(1); buzz(12); S.flash = 0.6;
     if (!r.ground && off < 0.16) { S.perfect++; mgToast(T.perfect, 1.3); sfxPick(); } else if (!r.ground && off > 0.36) { p.wob = 1; mgToast(X.shaky, 1.6); }
@@ -4611,15 +4741,20 @@ function mgStones3() {
   S.start = () => { frame(); camera.position.copy(S.cp); fillTray(); };
   S.step = (dt) => { S.t += dt; for (let i = S.q.length - 1; i >= 0; i--) if (S.q[i].t <= S.t) { const f = S.q[i].fn; S.q.splice(i, 1); f(); } frame(); S.water.uniforms.t.value = S.t; for (const b of people) n3Play(b, 'Idle', dt);
     for (const D of S.tray) { if (D.taken) continue; if (D.leave != null) { D.leave += dt; D.g.position.y -= dt * 0.4; if (D.leave > 0.6) { sc.remove(D.g); D.taken = true; } } else if (S.phase === 'pick') { const k = 0.5 + 0.5 * Math.sin(S.t * 3 + D.tx * 2); D.g.userData.m.material.emissive.setRGB(0.16 * k, 0.11 * k, 0.04 * k); } }
-    const H = S.hold; if (H) { H.g.userData.m.material.emissive.setRGB(0, 0, 0); const late = S.n / 11, hy = pileTop() + 0.85 + H.h / 2, tr = S.n >= 4 ? Math.sin(S.t * 1.7) * 0.05 * late + Math.sin(S.t * 3.1) * 0.025 * late : 0; // the hands holding the later stones tremble a little
+    const H = S.hold; if (H) { H.g.userData.m.material.emissive.setRGB(0, 0, 0); const late = S.n / 11, hy = pileTop() + 0.85 + H.h / 2, tr = S.n >= 6 ? Math.sin(S.t * 1.7) * 0.02 * late : 0; // the hands holding the later stones tremble a little
       if (H.fly < 1) { H.fly = Math.min(1, H.fly + dt * 2.2); const e = ease(H.fly); H.g.position.set(lerp(H.from.x, S.hx, e), lerp(H.from.y, hy, e) + Math.sin(e * Math.PI) * 0.8, lerp(H.from.z, 0, e)); H.g.rotation.y = damp(H.g.rotation.y, 0, 6, dt); }
       else { H.g.position.set(S.hx + tr, hy + Math.sin(S.t * 2) * 0.03, 0); const r = land(H, S.hx + tr); ghost.visible = !r.out; ghost.position.set(S.hx + tr, r.y, 0); ghost.scale.set(H.w / 2, H.h / 2, H.d / 2); ghost.material.color.set(r.ok ? 0xbff5a8 : 0xff9a7a); if (r.bridge === false && !S.toldTwo) { S.toldTwo = true; mgToast(X.two, 2.6); } S.aimR = r; S.aimX = S.hx + tr; } }
     const f = S.drop; if (f) { f.vy -= 14 * dt; f.y += f.vy * dt; f.D.g.position.set(f.x, Math.max(f.y, f.r.y), 0); if (f.y <= f.r.y) { S.drop = null; if (f.r.ok) settle(f); else tipOff(f); S.phase = S.phase === 'fall' ? 'wait' : S.phase; } }
     for (const p of S.tip) { p.t += dt; const g = p.D.g; if (!p.free) { p.w += 9 * dt; p.a += p.w * dt; const ph = -p.side * p.a, ca = Math.cos(ph), sa = Math.sin(ph), rx = p.x - p.px, ry = p.y - p.py; g.position.set(p.px + rx * ca - ry * sa, p.py + rx * sa + ry * ca, 0); g.rotation.z = ph; /* it turns over the edge of what held it */ if (p.a > 0.9) { p.free = true; p.vx = p.side * (1.4 + p.w * 0.15); p.vy = 0.5; } }
-      else { p.vy -= 12 * dt; g.position.x += p.vx * dt; g.position.y += p.vy * dt; g.rotation.z -= p.side * 4 * dt; const fl = p.D.h * 0.42; if (g.position.y < fl) { g.position.y = fl; if (Math.abs(p.vy) > 1.2) { p.vy *= -0.32; clack(0.5); } else p.vy = 0; p.vx *= 0.96; } } if (p.t > 2.4) { g.visible = false; } }
-    S.tip = S.tip.filter((p) => p.t <= 2.4);
+      else { const D = p.D, hw = D.w * 0.32, lo = D.h * 0.42; for (let k = 0; k < 3; k++) { const h = dt / 3; p.vy -= 12 * h; // a few small steps so it never sinks into a stone below
+          const nx = g.position.x + p.vx * h, cur = g.position.y - lo, need = Math.max(floorAt(nx - hw), floorAt(nx), floorAt(nx + hw)); if (need > cur + 0.22) { p.vx *= -0.3; if (Math.abs(p.vx) > 0.3) clack(0.25); } else g.position.x = nx; // a face of stone in the way turns it back
+          g.position.y += p.vy * h; const fl = Math.max(floorAt(g.position.x - hw), floorAt(g.position.x), floorAt(g.position.x + hw)) + lo;
+          if (g.position.y < fl) { g.position.y = fl; if (p.vy < -1.4) { p.vy *= -0.3; clack(0.45); buzz(6); } else p.vy = 0; const sl = (floorAt(g.position.x + hw) - floorAt(g.position.x - hw)) / (2 * hw); p.vx = (p.vx - sl * 9 * h) * (Math.abs(sl) < 0.35 ? 0.9 : 0.985); if (Math.abs(p.vx) < 0.04 && Math.abs(sl) < 0.35) { p.vx = 0; p.rest = (p.rest || 0) + h; } } }
+        g.rotation.z -= (p.vx / Math.max(0.2, D.h * 0.45)) * dt; } // it rolls only as it moves, and comes to rest where it lodges
+      const fade = clamp((p.t - 2.6) / 0.5, 0, 1); if (fade > 0) { const mm = g.userData.m.material; mm.transparent = true; mm.opacity = 1 - fade; g.userData.lab.material.opacity = 1 - fade; } if (p.t > 3.1) { g.visible = false; } }
+    S.tip = S.tip.filter((p) => p.t <= 3.1);
     for (const p of S.pile) { if (p.wob > 0) p.wob = Math.max(0, p.wob - dt * 0.8); p.D.g.rotation.z = p.tilt + Math.sin(S.t * 14) * 0.05 * p.wob; }
-    if (S.phase === 'end' && !S.done && S.t - S.endT > 1.2) { S.done = true; const kid = n3Actor('hero', null, 0xefe2d0) || n3Dummy(), dad = n3Actor('elder') || n3Dummy(); kid.holder.scale.multiplyScalar(0.6); kid.holder.position.set(1.15, 0, 1.4); kid.holder.rotation.y = -0.9; dad.holder.position.set(2.0, 0, 1.9); dad.holder.rotation.y = -1.2; sc.add(kid.holder, dad.holder); people.push(kid, dad); n3Play(kid, 'Idle', 0); n3Play(dad, 'Idle', 0); S.kids = true;
+    if (S.phase === 'end' && !S.done && S.t - S.endT > 1.2) { S.done = true; const dad = n3Actor('elder') || n3Dummy(); dad.holder.position.set(1.6, 0, 1.6); dad.holder.rotation.y = -1.0; sc.add(dad.holder); people.push(dad); n3Play(dad, 'Idle', 0); S.kids = true; /* an elder of the tribe stands by the stones; the child's question comes in the words */
       after(1.8, () => mgAsk(T, () => mgEnd([[T.res[0], 12], [T.res[1], S.perfect], [X.falls, S.falls], [T.res[2], S.carved]], T.done))); } // the child of a later day asks what these stones mean (4:6)
     if (S.flash > 0) S.flash -= dt * 1.6;
   };
@@ -4649,55 +4784,77 @@ MG_GAMES.stones = () => { try { return mgStones3(); } catch (e) { console.error(
 // The seven days (Joshua 6:3–16) walked in the procession itself: armed men ahead, seven priests with rams' horns, the ark, the rearward,
 // round the wall of the city. You are one of the priests; the lane at the bottom keeps the time of the horns and the silences (6:10).
 function mgHorn3() {
-  const S = mgHorn(), sc = new THREE.Scene(), own = [], keep = (o) => { own.push(o); return o; }, R0 = 34, RP = R0 + 9.5, SP = 1.15, H = HOST.src;
-  if (!H || !H.lev || !H.hornC) throw new Error('no people yet');
-  S.scene = sc; S.fov0 = camera.fov; sc.fog = new THREE.Fog(0x9aa6b4, 40, 150);
-  const sky = new THREE.Mesh(keep(new THREE.SphereGeometry(220, 24, 12)), keep(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { hor: { value: new THREE.Color(0x9aa6b4) }, zen: { value: new THREE.Color(0x48607e) } }, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 hor, zen; varying vec3 vD; void main() { vec3 d = normalize(vD); gl_FragColor = vec4(mix(hor, zen, pow(clamp(d.y, 0.0, 1.0), 0.55)), 1.0);\n#include <colorspace_fragment>\n}' }))); sc.add(sky);
-  const hemi = new THREE.HemisphereLight(0xd6dfea, 0x8a7254, 1.15), sun = new THREE.DirectionalLight(0xffe0b8, 1.5); sun.position.set(60, 45, 30); sc.add(hemi, sun);
-  { const g = new THREE.Mesh(keep(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2)), keep(new THREE.MeshStandardMaterial({ map: keep(tex('sand', [60, 60])), color: 0xbfae90, roughness: 1 }))); sc.add(g); }
-  { const g = new THREE.Mesh(keep(new THREE.CylinderGeometry(R0 + 0.6, R0 + 6, 3.2, 72, 1, true)), keep(new THREE.MeshStandardMaterial({ map: keep(tex('sand', [24, 1])), color: 0xb39e7e, roughness: 1, side: THREE.DoubleSide }))); g.position.y = 1.6; sc.add(g); } // the glacis the wall stands on
-  const N = 54, wm = keep(new THREE.MeshStandardMaterial({ map: keep(tex('stone2', [2, 3])), normalMap: keep(tex('stone2_n', [2, 3])), color: 0xdcc6a2, roughness: 1 })), mud = keep(new THREE.MeshStandardMaterial({ map: keep(tex('sand', [3, 2])), color: 0xc9a77c, roughness: 1 })), up = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(1, 1, 1)), mud, 54 + 9), wall = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(1, 1, 1)), wm, N + 9), D = new THREE.Object3D(), segs = [];
-  for (let i = 0; i < N + 9; i++) { const tower = i >= N, a = tower ? ((i - N) / 9) * TAU + 0.2 : (i / N) * TAU, r = tower ? R0 + 0.6 : R0, w = tower ? 5.2 : (TAU * R0) / N + 0.2, h = tower ? 11.5 : 8.8, d = tower ? 5 : 2.6; segs.push({ a, r, w, h, d, y0: 3.1, fall: 0, dl: Math.random() * 1.2 }); }
-  const lay = () => { segs.forEach((g, i) => { const k = 1 - g.fall, lo = g.h * 0.4, hi = g.h - lo; D.rotation.set(g.fall * 0.25 * Math.sin(i), -g.a - Math.PI / 2, g.fall * 0.4 * Math.cos(i * 1.7)); /* lying along the ring */ D.position.set(Math.cos(g.a) * g.r, g.y0 + (lo * Math.max(k, 0.35)) / 2, Math.sin(g.a) * g.r); D.scale.set(g.w, Math.max(0.05, lo * Math.max(k, 0.35)), g.d + 0.3); D.updateMatrix(); wall.setMatrixAt(i, D.matrix);
-    D.position.set(Math.cos(g.a) * (g.r - 0.15), g.y0 + lo + (hi * k) / 2 - (1 - k) * 2, Math.sin(g.a) * (g.r - 0.15)); D.scale.set(g.w * 0.995, Math.max(0.05, hi * k), g.d); D.updateMatrix(); up.setMatrixAt(i, D.matrix); }); wall.instanceMatrix.needsUpdate = true; up.instanceMatrix.needsUpdate = true; }; // the stone revetment below, the mud-brick wall above it (as excavated at Jericho)
-  const mer = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(1, 1, 1)), mud, N * 4); segs.slice(0, N).forEach((g, i) => { for (let j = 0; j < 4; j++) { const a = g.a + ((j - 1.5) / 4) * (TAU / N); g.m = g.m || []; g.m.push([a, i * 4 + j]); } });
-  const layM = () => { segs.slice(0, N).forEach((g) => { const k = 1 - g.fall; for (const [a, i] of g.m) { D.position.set(Math.cos(a) * (g.r + 0.8), g.y0 + g.h * k + 0.45 - g.fall * 3, Math.sin(a) * (g.r + 0.8)); D.rotation.set(0, -a - Math.PI / 2, 0); D.scale.setScalar(k > 0.3 ? 1 : 0.001); D.scale.set(0.9 * D.scale.x, 0.9 * D.scale.y, 0.8 * D.scale.z); D.updateMatrix(); mer.setMatrixAt(i, D.matrix); } }); mer.instanceMatrix.needsUpdate = true; };
-  lay(); layM(); sc.add(wall, up, mer); keep(wall); keep(up); keep(mer); // battlements along the top
-  const dust = []; for (let i = 0; i < 16; i++) { const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: keep(alphaTex(64, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 1.6))), color: 0xd6c09a, transparent: true, opacity: 0, depthWrite: false }))); sc.add(sp); dust.push(sp); }
-  // the procession in the order of 6:9
+  const S = mgHorn(), T = MS().horn, sc = new THREE.Scene(), own = [], keep = (o) => { own.push(o); return o; }, H = HOST.src, CX = CFG.cx, CZ = CFG.cz, RP = CFG.wallR + 14, SP = 1.15;
+  if (!H || !H.lev || !H.hornC || !wall || !W.m0) throw new Error('no people or wall yet');
+  S.scene = sc; S.fov0 = camera.fov; sc.fog = new THREE.Fog(0x9aa6b4, 50, 170);
+  const sky = new THREE.Mesh(keep(new THREE.SphereGeometry(240, 24, 12)), keep(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { hor: { value: new THREE.Color(0x9aa6b4) }, zen: { value: new THREE.Color(0x48607e) } }, vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 hor, zen; varying vec3 vD; void main() { vec3 d = normalize(vD); gl_FragColor = vec4(mix(hor, zen, pow(clamp(d.y, 0.0, 1.0), 0.55)), 1.0);\n#include <colorspace_fragment>\n}' }))); sc.add(sky);
+  const hemi = new THREE.HemisphereLight(0xd6dfea, 0x8a7254, 1.05), sun = new THREE.DirectionalLight(0xffe0b8, 1.6); sun.position.set(CX + 60, 50, CZ + 40); sun.target.position.set(CX, 0, CZ); sc.add(hemi, sun, sun.target);
+  { const g = new THREE.Mesh(keep(new THREE.PlaneGeometry(500, 500).rotateX(-Math.PI / 2)), keep(new THREE.MeshStandardMaterial({ map: keep(tex('sand', [70, 70])), color: 0xbfae90, roughness: 1 }))); g.position.set(CX, -0.04, CZ); sc.add(g); }
+  // the city of the walk itself: the same wall, every stone where it stood before the seventh day, its battered stone base and its gate
+  const n = W.n, wl = keep(new THREE.InstancedMesh(wall.geometry, wall.material, n)); wl.instanceMatrix.array.set(W.m0); wl.instanceMatrix.needsUpdate = true; if (wall.instanceColor) wl.instanceColor = new THREE.InstancedBufferAttribute(wall.instanceColor.array.slice(), 3); wl.frustumCulled = false; sc.add(wl);
+  if (WORLD.glacis) sc.add(new THREE.Mesh(WORLD.glacis.geometry, WORLD.glacis.material));
+  if (WORLD.gatePivot) { const g = WORLD.gatePivot.clone(true); g.rotation.set(0, 0, 0); g.visible = true; sc.add(g); }
+  const blk = []; { const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), sz = new THREE.Vector3(); for (let i = 0; i < n; i++) { m.fromArray(W.m0, i * 16); m.decompose(p, q, sz); blk.push({ p: p.clone(), q: q.clone(), s: sz.clone(), d: Math.random() * 1.6 + (p.y / 14), o: new THREE.Vector3(p.x - CX, 0, p.z - CZ).normalize(), tw: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize() }); } }
+  const fallM = new THREE.Matrix4(), fq = new THREE.Quaternion(), fp = new THREE.Vector3();
+  const dust = []; for (let i = 0; i < 18; i++) { const sp = new THREE.Sprite(keep(new THREE.SpriteMaterial({ map: keep(alphaTex(64, (u, v) => Math.pow(Math.max(0, 1 - Math.hypot(u, v)), 1.6))), color: 0xd6c09a, transparent: true, opacity: 0, depthWrite: false }))); sc.add(sp); dust.push(sp); }
+  // the procession in the order of 6:9, going round with the city on the left hand, as in the walk
   const order = [], add = (b, kind, gap) => { if (!b) return; b.bones = b.bones || {}; b.root.traverse((o) => { if (o.isBone) b.bones[o.name] = o; if (o.isMesh) o.frustumCulled = false; }); b.w = {}; b.kind = kind; b.gap = gap; b.holder.visible = true; sc.add(b.holder); order.push(b); return b; };
   const solB = () => { H.sol.used = true; const b = procBody(H.sol, H.sc); for (const k in b.act) b.act[k].setEffectiveWeight(k === 'Walk' ? 1 : 0); if (H.spearG) { b.spear = new THREE.Mesh(H.spearG, H.kit); b.shield = new THREE.Mesh(H.shieldG, H.kit); sc.add(b.spear, b.shield); } return b; };
   const priest = (dye) => { H.lev.used = true; const b = procBody(H.lev, H.hornC); if (dye) dyeCloth(b.root, 2, dye); for (const k in b.act) b.act[k].setEffectiveWeight(k === 'Walk' ? 1 : 0); b.horn = horn && horn.geometry ? new THREE.Mesh(horn.geometry, horn.material) : new THREE.Mesh(keep(new THREE.ConeGeometry(0.06, 0.6, 8).rotateX(-Math.PI / 2).translate(0, 0, 0.3)), keep(new THREE.MeshStandardMaterial({ color: 0xcaa774 }))); sc.add(b.horn); b.hk = 0; return b; };
   for (let i = 0; i < 4; i++) add(solB(), 'sol', i ? 1.7 : 0);
   let me = null; for (let i = 0; i < 7; i++) { const b = add(priest([0, 0x2f4f9a, 0xa8322a][i % 3]), 'priest', i ? 1.6 : 2.4); if (i === 3) me = b; }
   const ark = H.arkMesh.clone(true); ark.visible = true; sc.add(ark); const bearers = [[0.61, 1.15], [-0.61, 1.15], [0.61, -1.15], [-0.61, -1.15]].map(([ox, oz]) => { H.lev.used = true; const b = procBody(H.lev, H.bear, ox < 0); if (oz < 0) dyeCloth(b.root, 2, 0x2f4f9a); for (const k in b.act) b.act[k].setEffectiveWeight(k === 'Walk' ? 1 : 0); b.ox = ox; b.oz = oz; b.w = {}; b.holder.visible = true; sc.add(b.holder); return b; });
-  const arkSlot = { kind: 'ark', gap: 3.2 }; order.push(arkSlot);
-  for (let i = 0; i < 3; i++) add(solB(), 'sol', i ? 1.7 : 3.0);
+  order.push({ kind: 'ark', gap: 3.2 }); for (let i = 0; i < 3; i++) add(solB(), 'sol', i ? 1.7 : 3.0);
   let acc = 0; for (const b of order) { acc += b.gap; b.back = acc; }
-  const pos = (back, out) => { const a = S.th - back / RP; return [Math.cos(a) * RP, Math.sin(a) * RP, -a, out]; }; // a walker going round with the city on the right hand: facing (−sin a, cos a)
-  S.th = 0.3; let camK = 0;
+  S.th = 2.6; let camK = 0;
+  const pos = (back) => { const a = S.th - back / RP; return [CX + Math.sin(a) * RP, CZ + Math.cos(a) * RP, a + Math.PI / 2]; }; // the angle grows: walking with the city on the left
   const fwd = new THREE.Vector3(), V = new THREE.Vector3(), V2b = new THREE.Vector3(), V3b = new THREE.Vector3();
   const walkers = () => order.filter((b) => b.kind !== 'ark').concat(bearers);
+  S.best = 0; S.combo = 0; let seen = 0;
   const step0 = S.step; S.step = (dt) => {
     step0(dt); const going = !S.end && S.t > -1.5, day = S.day || 0; if (going) S.th += (SP * dt) / RP;
-    const c1 = [0x9aa6b4, 0xb2bcc6, 0xc6cbd0, 0xd2d2cc, 0xd8d0c0, 0xdccab0, 0xe6c08e][day], c2 = [0x48607e, 0x5a7896, 0x6a8cad, 0x7397b8, 0x7a9cba, 0x7f9db6, 0x8aa0b4][day]; sky.material.uniforms.hor.value.lerp(N3.col.set(c1), 1 - Math.exp(-dt)); sky.material.uniforms.zen.value.lerp(N3.col.set(c2), 1 - Math.exp(-dt)); sc.fog.color.copy(sky.material.uniforms.hor.value); hemi.intensity = 0.8 + day * 0.06; sun.intensity = 1.2 + day * 0.12; // grey dawn on the first day to the gold of the seventh
-    for (const b of order) { if (b.kind === 'ark') { const [x, z, hd] = pos(b.back); ark.position.set(x, 1.36, z); ark.rotation.y = hd; const fx = Math.sin(hd), fz = Math.cos(hd); for (const q of bearers) { q.holder.position.set(x + q.ox * fz + q.oz * fx, 0, z - q.ox * fx + q.oz * fz); q.holder.rotation.y = hd; } continue; }
-      const [x, z, hd] = pos(b.back); b.holder.position.set(x, 0, z); b.holder.rotation.y = hd; }
-    for (const b of walkers()) { const blow = b.kind === 'priest' && (b === me ? MG.down && !S.end : S.notes.some((n) => !n.quiet && S.t > n.t - 0.05 && S.t < n.t + Math.max(0.35, n.len || 0))); b.blow = blow; const want = S.end ? 'Idle' : b.kind === 'priest' ? (blow ? 'HornWalk' : 'Walk') : 'Walk'; n3Play(b, b.act[want] ? want : 'Walk', dt); if (b.act.Walk) b.act.Walk.timeScale = 1; }
+    { const ns = S.notes.filter((x) => !x.quiet && x.done).sort((p, q) => p.t - q.t); if (ns.length !== seen) { for (let i = seen; i < ns.length; i++) { S.combo = ns[i].ok ? S.combo + 1 : 0; if (ns[i].ok) S.bonus = (S.bonus || 0) + Math.min(S.combo, 10) * 10; /* a run in time adds to the score */ S.best = Math.max(S.best, S.combo); } seen = ns.length; } }
+    const c1 = [0x9aa6b4, 0xb2bcc6, 0xc6cbd0, 0xd2d2cc, 0xd8d0c0, 0xdccab0, 0xe6c08e][day], c2 = [0x48607e, 0x5a7896, 0x6a8cad, 0x7397b8, 0x7a9cba, 0x7f9db6, 0x8aa0b4][day]; sky.material.uniforms.hor.value.lerp(N3.col.set(c1), 1 - Math.exp(-dt)); sky.material.uniforms.zen.value.lerp(N3.col.set(c2), 1 - Math.exp(-dt)); sc.fog.color.copy(sky.material.uniforms.hor.value); hemi.intensity = 0.95 + day * 0.05; sun.intensity = 1.4 + day * 0.1;
+    for (const b of order) { const [x, z, hd] = pos(b.back); if (b.kind === 'ark') { ark.position.set(x, 1.36, z); ark.rotation.y = hd; const fx = Math.sin(hd), fz = Math.cos(hd); for (const q of bearers) { q.holder.position.set(x + q.ox * fz + q.oz * fx, 0, z - q.ox * fx + q.oz * fz); q.holder.rotation.y = hd; } continue; } b.holder.position.set(x, 0, z); b.holder.rotation.y = hd; }
+    for (const b of walkers()) { const blow = b.kind === 'priest' && (b === me ? MG.down && !S.end : S.notes.some((q) => !q.quiet && S.t > q.t - 0.05 && S.t < q.t + Math.max(0.35, q.len || 0))); b.blow = blow; const want = S.end ? 'Idle' : b.kind === 'priest' ? (blow ? 'HornWalk' : 'Walk') : 'Walk'; n3Play(b, b.act[want] ? want : 'Walk', dt); }
     for (const b of order) { if (b.kind === 'ark') continue; b.holder.updateMatrixWorld(true); const hd = b.holder.rotation.y, fx = Math.sin(hd), fz = Math.cos(hd);
       if (b.kind === 'priest') { const B = b.bones, head = B.Head, face = B.headfront || head, hand = B[(H.hornSide || 'Right') + 'Hand']; if (!head || !hand) continue; b.hk = damp(b.hk, b.blow ? 1 : 0, 7, dt); const hdp = head.getWorldPosition(V), ff = face.getWorldPosition(V2b), hp = hand.getWorldPosition(V3b), k = b.hk;
         const mx = lerp(hdp.x, ff.x, 0.75) + fx * 0.03, my = lerp(hdp.y, ff.y, 0.45) - 0.03, mz = lerp(hdp.z, ff.z, 0.75) + fz * 0.03, ux = hp.x - mx, uy = hp.y - my, uz = hp.z - mz, ul = Math.hypot(ux, uy, uz) || 1, px = lerp(hp.x, mx, k), py = lerp(hp.y - 0.04, my, k), pz = lerp(hp.z, mz, k);
         b.horn.position.set(px, py, pz); b.horn.lookAt(px + lerp(fx * 0.55, fx + (ux / ul) * 0.6, k), py + lerp(-0.8, 0.42 + (uy / ul) * 0.6, k), pz + lerp(fz * 0.55, fz + (uz / ul) * 0.6, k)); }
       else if (b.spear) { const B = b.bones, hand = B.RightHand; if (!hand) continue; const hp = hand.getWorldPosition(V); V2b.set(fx * 0.1, 1, fz * 0.1).normalize(); b.spear.quaternion.setFromUnitVectors(SHD_UP, V2b); b.spear.position.set(hp.x - V2b.x * 0.95, hp.y - V2b.y * 0.95, hp.z - V2b.z * 0.95);
         if (B.LeftForeArm && B.LeftHand) { const f0 = B.LeftForeArm.getWorldPosition(V2b), h0 = B.LeftHand.getWorldPosition(V3b), lx = Math.cos(hd), lz = -Math.sin(hd), sx = (f0.x + h0.x) / 2 + lx * 0.13, sy = (f0.y + h0.y) / 2 + 0.04, sz = (f0.z + h0.z) / 2 + lz * 0.13; b.shield.position.set(sx, sy, sz); b.shield.lookAt(sx + lx, sy, sz + lz); } } }
-    if (S.end) { segs.forEach((g) => { const t = S.end - g.dl * 0.6; if (t > 0) g.fall = Math.min(1, g.fall + dt * 0.9); }); lay(); layM(); dust.forEach((sp, i) => { const a = S.th + 0.15 + (i - 8) * 0.06, t = Math.max(0, S.end - (i % 5) * 0.12), r = R0 - 1; sp.position.set(Math.cos(a) * r, 3 + t * 1.4, Math.sin(a) * r); sp.scale.setScalar(6 + t * 5); sp.material.opacity = Math.min(0.75, t * 0.9) * Math.max(0, 1 - t / 4.5); }); camK = Math.min(1, camK + dt * 0.5); }
+    if (S.end) { // the wall goes down flat (6:20): each stone tips outward and drops, the nearest first
+      blk.forEach((g, i) => { const t = clamp((S.end * 1.6 - g.d) / 1.4, 0, 1), e = t * t; fq.setFromAxisAngle(g.tw, e * 1.4).multiply(g.q); fp.copy(g.p).addScaledVector(g.o, e * (1.5 + (i % 5) * 0.6)); fp.y = lerp(g.p.y, 0.4 + (i % 7) * 0.25, e); fallM.compose(fp, fq, g.s); wl.setMatrixAt(i, fallM); }); wl.instanceMatrix.needsUpdate = true;
+      dust.forEach((sp, i) => { const a = S.th + (i - 9) * 0.07, t = Math.max(0, S.end - (i % 5) * 0.12), r = CFG.wallR + 1; sp.position.set(CX + Math.sin(a) * r, 3 + t * 1.4, CZ + Math.cos(a) * r); sp.scale.setScalar(7 + t * 6); sp.material.opacity = Math.min(0.75, t * 0.9) * Math.max(0, 1 - t / 4.5); }); camK = Math.min(1, camK + dt * 0.5); }
   };
-  const draw0 = S.draw; S.draw = (c, W, Hh) => {
+  // the lane: rams' horns come in from the right to the ring of the horn on the left; the judgement and the tally stand above
+  const hornIm = mgImg('../run/horn.png'), JUD = { 2: ['EXCELLENT', '#ffd36b'], 1: ['GOOD', '#f6efdf'], 0: ['MISS', '#e08a78'] };
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); };
+  S.draw = (c, Wd, Hh) => {
     if (camera.fov !== 52) { camera.fov = 52; camera.updateProjectionMatrix(); }
-    if (me) { const hd = me.holder.rotation.y, fx = Math.sin(hd), fz = Math.cos(hd), ox = Math.cos(S.th), oz = Math.sin(S.th), p = me.holder.position, day = S.day || 0, sh = S.end ? Math.sin(S.end * 40) * 0.12 * Math.max(0, 1 - S.end / 3) : (Math.sin(S.t * 9.2) * 0.008 * day);
-      const asp = clamp(MG.w / MG.h, 0.45, 1.6), wide = clamp((1 - asp) / 0.55, 0, 1); fwd.set(p.x - fx * (5.2 + wide * 1.5) + ox * (2.0 + wide * 1.4), 2.9 + wide * 0.5 + sh, p.z - fz * (5.2 + wide * 1.5) + oz * (2.0 + wide * 1.4)); V.set(p.x + fx * 9 - ox * (2.4 + wide * 2.2), 2.3 + wide * 0.6, p.z + fz * 9 - oz * (2.4 + wide * 2.2)); /* on a narrow phone the eye stands further out, so the wall comes into the picture */ // over the shoulder, the line ahead and the wall rising on the right if (camK > 0) { fwd.lerp(V2b.set(p.x + ox * 7, 3.2, p.z + oz * 7), camK); V.lerp(V3b.set(Math.cos(S.th) * R0, 4, Math.sin(S.th) * R0), camK); } // at the shout the eye turns to the wall
+    if (me) { const hd = me.holder.rotation.y, fx = Math.sin(hd), fz = Math.cos(hd), ox = Math.sin(S.th), oz = Math.cos(S.th), p = me.holder.position, day = S.day || 0, sh = S.end ? Math.sin(S.end * 40) * 0.12 * Math.max(0, 1 - S.end / 3) : Math.sin(S.t * 9.2) * 0.008 * day;
+      const asp = clamp(MG.w / MG.h, 0.45, 1.6), wide = clamp((1 - asp) / 0.55, 0, 1); fwd.set(p.x - fx * (5.2 + wide * 1.5) + ox * (2.0 + wide * 1.4), 2.9 + wide * 0.5 + sh, p.z - fz * (5.2 + wide * 1.5) + oz * (2.0 + wide * 1.4)); V.set(p.x + fx * 10 - ox * (1.2 + wide * 1.6), 2.4 + wide * 0.6, p.z + fz * 10 - oz * (1.2 + wide * 1.6));
+      if (camK > 0) { fwd.lerp(V2b.set(p.x + ox * 9, 3.6, p.z + oz * 9), camK); V.lerp(V3b.set(CX + Math.sin(S.th) * CFG.wallR, 5, CZ + Math.cos(S.th) * CFG.wallR), camK); }
       if (!S.cam0 && p.lengthSq() > 1) { S.cam0 = true; camera.position.copy(fwd); S.look = V.clone(); } if (!S.look) S.look = V.clone(); const dt = Math.min(0.05, MG.dt || 0.016); camera.position.lerp(fwd, 1 - Math.exp(-6 * dt)); S.look.lerp(V, 1 - Math.exp(-6 * dt)); camera.lookAt(S.look); }
-    MG.noCover = true; try { draw0(c, W, Hh); } finally { MG.noCover = false; }
+    c.clearRect(0, 0, Wd, Hh); if (S.intro) return;
+    const ly = Hh * 0.74, hx = 74, pxs = Math.min(200, Wd * 0.4), now = S.t;
+    c.fillStyle = 'rgba(16,12,8,.42)'; rr(c, 10, ly - 36, Wd - 20, 72, 36); c.fill();
+    for (const q of S.notes) { const x = hx + (q.t - now) * pxs, len = (q.len || 0) * pxs; if (x > Wd + 60 || x + len < -40) continue;
+      if (q.quiet) { c.fillStyle = q.broke ? 'rgba(200,90,70,.35)' : 'rgba(236,230,220,.16)'; rr(c, x, ly - 26, len, 52, 26); c.fill(); c.fillStyle = 'rgba(255,250,240,.82)'; c.font = '600 13px Pretendard, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('· ' + T.silence + ' ·', Math.max(hx + 60, Math.min(x + len / 2, Wd - 50)), ly + 1); continue; }
+      if (q.done && !q.len) continue; const miss = q.done && q.ok === 0;
+      if (len) { const g = c.createLinearGradient(x, 0, x + len, 0); g.addColorStop(0, miss ? 'rgba(120,100,80,.5)' : 'rgba(255,214,140,.85)'); g.addColorStop(1, miss ? 'rgba(120,100,80,.15)' : 'rgba(255,214,140,.2)'); c.fillStyle = g; rr(c, x, ly - 10, len, 20, 10); c.fill(); }
+      if (!q.done || q.len) { const r = 19, g = c.createRadialGradient(x - 5, ly - 6, 2, x, ly, r); g.addColorStop(0, miss ? '#9a8a78' : '#fff3cf'); g.addColorStop(1, miss ? '#5a4c3e' : '#c98f3a'); c.fillStyle = g; c.beginPath(); c.arc(x, ly, r, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(60,40,18,.55)'; c.stroke(); if (hornIm.complete && hornIm.naturalWidth) c.drawImage(hornIm, x - 13, ly - 13, 26, 26); } } // each beat a gold coin with the ram's horn on it, a long blast trailing a band of light
+    { const nx = S.notes.find((q) => !q.quiet && !q.done && q.t - now < 0.9 && q.t - now > -0.2); if (nx) { const k = clamp((nx.t - now) / 0.9, 0, 1); c.strokeStyle = `rgba(255,220,150,${0.9 - k * 0.6})`; c.lineWidth = 3; c.beginPath(); c.arc(hx, ly, 28 + k * 46, 0, TAU); c.stroke(); } } // a ring closing on the horn: blow when it meets it
+    const pr = MG.down ? 1.1 : 1; c.save(); c.translate(hx, ly); c.scale(pr, pr); c.fillStyle = MG.down ? 'rgba(255,224,160,.35)' : 'rgba(255,240,205,.14)'; c.beginPath(); c.arc(0, 0, 30, 0, TAU); c.fill(); c.strokeStyle = '#f1d39c'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 28, 0, TAU); c.stroke(); if (hornIm.complete && hornIm.naturalWidth) c.drawImage(hornIm, -24, -24, 48, 48); c.restore();
+    for (const f of S.fx) { const k = f.t / 0.8, ok = f.txt === T.great ? 2 : f.txt === T.good ? 1 : 0, [lab, col] = JUD[ok], sc2 = 1 + 0.35 * Math.max(0, 1 - f.t / 0.15); c.save(); c.globalAlpha = 1 - k; c.translate(hx + 70, ly - 62 - f.t * 26); c.scale(sc2, sc2); c.font = '600 20px "JM", "AppleMyungjo", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(10,6,2,.65)'; c.shadowBlur = 10; c.shadowOffsetY = 1; c.fillStyle = col; c.fillText(lab.charAt(0) + lab.slice(1).toLowerCase(), 0, 0); c.restore(); }
+    if (S.combo >= 3) { c.save(); c.shadowColor = 'rgba(10,6,2,.6)'; c.shadowBlur = 12; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.font = '600 30px "JM", "AppleMyungjo", serif'; c.fillStyle = '#ffe6b0'; const n = String(S.combo), w = c.measureText(n).width; c.fillText(n, hx + 44, ly + 66); c.font = '600 11px Pretendard, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '3px'; c.fillStyle = 'rgba(255,240,210,.8)'; c.fillText('COMBO', hx + 50 + w, ly + 64); c.restore(); }
+    { const ns = S.notes.filter((q) => !q.quiet), e = ns.filter((q) => q.ok === 2).length, g = ns.filter((q) => q.ok === 1).length, m = ns.filter((q) => q.ok === 0).length, tot = e * 100 + g * 50 + (S.bonus || 0), by = Math.max(70, n3Below() + 6), rx = Wd - 22; // the score, under any message at the top
+      S.shown = S.shown == null ? tot : S.shown + (tot - S.shown) * Math.min(1, (MG.dt || 0.016) * 10); const gl = c.createRadialGradient(rx - 60, by + 34, 6, rx - 60, by + 34, 120); gl.addColorStop(0, 'rgba(14,10,6,.42)'); gl.addColorStop(1, 'rgba(14,10,6,0)'); c.fillStyle = gl; c.fillRect(rx - 190, by - 30, 200, 130);
+      c.save(); c.shadowColor = 'rgba(10,6,2,.55)'; c.shadowBlur = 10; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.font = '600 10px Pretendard, sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '3px'; c.fillStyle = 'rgba(255,240,210,.7)'; c.fillText(LANG === 'ko' ? '점수' : 'SCORE', rx, by + 6); if ('letterSpacing' in c) c.letterSpacing = '0px';
+      c.font = '600 34px "JM", "AppleMyungjo", serif'; c.fillStyle = '#ffe6b0'; c.fillText(Math.round(S.shown).toLocaleString(), rx, by + 42);
+      c.font = '500 11px Pretendard, sans-serif'; let x = rx; for (const [l, v, col] of [['Miss', m, '#e8a08e'], ['Good', g, '#f6efdf'], ['Excellent', e, '#ffd36b']]) { const t = `${l} ${v}`; c.fillStyle = col; c.fillText(t, x, by + 62); x -= c.measureText(t).width + 10; }
+      c.restore(); S.score = tot; }
+    if (S.end) { const k = Math.min(1, S.end / 1.6); c.fillStyle = `rgba(214,182,140,${0.25 * k * Math.max(0, 1 - S.end / 4)})`; c.fillRect(0, 0, Wd, Hh); }
   };
   S.dispose = () => { camera.fov = S.fov0; camera.updateProjectionMatrix(); n3Free(own, sc); };
   S.dbg = { order, me };
@@ -4739,9 +4896,9 @@ function homeBuild() {
     { const [x, z] = W(tx, tz); HOME.tables.push({ k, x, z, y: houseFloorY(x, z) + 0.53, lx: tx, lz: tz }); }
     // stools with rush seats, facing the fire
     const stool = (lx, lz, ry) => { at(new THREE.BoxGeometry(0.44, 0.045, 0.36), lx, 0.38, lz, RUSH, ry); for (const [ax, az] of [[-0.18, -0.14], [0.18, -0.14], [-0.18, 0.14], [0.18, 0.14]]) { const cr = Math.cos(ry), sr = Math.sin(ry); at(new THREE.CylinderGeometry(0.02, 0.024, 0.37, 5), lx + ax * cr + az * sr, 0.185, lz - ax * sr + az * cr, DARK); } const [x, z] = W(lx, lz), [fx, fz] = W(hx, hz); HOME.seats.push({ k, x, z, y: houseFloorY(x, z), h: Math.atan2(fx - x, fz - z), taken: false, rh }); return HOME.seats[HOME.seats.length - 1]; };
-    const s1 = stool(0.68, 0.5, 0.4); if (rh) { s1.taken = true; home.fatherSeat = s1; stool(-0.82, 0.78, -0.5); }
+    const s1 = stool(0.68, 0.5, 0.4); if (rh) { s1.taken = true; home.fatherSeat = s1; stool(0.2, 1.15, 0.15); }
     // baskets for the produce, and a tall water jar by the door
-    for (const [bx, bz] of [[-1.85, 0.95], [1.8, 0.3]]) { const b = homeLathe([[0, 0], [0.17, 0.01], [0.23, 0.08], [0.25, 0.15], [0.235, 0.16]], 12); b.computeVertexNormals(); at(b, bx, 0.0, bz, BASK); at(new THREE.TorusGeometry(0.245, 0.018, 5, 16).rotateX(Math.PI / 2), bx, 0.155, bz, 0x8a7246); }
+    for (const [bx, bz] of [[-1.85, 1.75], [1.8, 0.3]]) { const b = homeLathe([[0, 0], [0.17, 0.01], [0.23, 0.08], [0.25, 0.15], [0.235, 0.16]], 12); b.computeVertexNormals(); at(b, bx, 0.0, bz, BASK); at(new THREE.TorusGeometry(0.245, 0.018, 5, 16).rotateX(Math.PI / 2), bx, 0.155, bz, 0x8a7246); }
     { const j = homeLathe([[0, 0], [0.1, 0.01], [0.19, 0.12], [0.21, 0.32], [0.17, 0.5], [0.08, 0.58], [0.07, 0.64], [0.095, 0.66]], 14); j.computeVertexNormals(); at(j, 1.95, 0, 1.55, 0xa9774c); }
     // the bed: the mat already lies there; its place is kept for lying down
     const mat = HXP.mat[k]; if (mat) HOME.beds.push({ k, x: mat.x, z: mat.z, y: mat.y, ry: mat.ry, rh });
@@ -4755,7 +4912,7 @@ function homeBuild() {
 function homeItems() { // the good things of each house: on the table, in the baskets, the rug spread on the floor; never floating, never sunk
   if (!HOUSE_ITEMS.list.length) return; let i = 0;
   HOME.spots.forEach(({ k, p, W }) => {
-    const n = 3 + (k % 2), on = [[0.05, -1.45], [0.62, -1.45], [-1.85, 0.95], [1.8, 0.3]];
+    const n = 3 + (k % 2), on = [[0.05, -1.45], [0.62, -1.45], [-1.85, 1.75], [1.8, 0.3]];
     for (let j = 0; j < n; j++) { const it = HOUSE_ITEMS.list[i++]; if (!it) return; const [lx, lz] = on[j], [x, z] = W(lx, lz), f = houseFloorY(x, z), sz = it.m.scale.x;
       if (it.type === 'rug') { const t = homeRugTex(), g = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.5).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 1 })); const [rx, rz] = W(0.95, -0.5); g.position.set(rx, houseFloorY(rx, rz) + 0.012, rz); g.rotation.y = p[2] + 0.3; g.receiveShadow = true; HOUSE_ITEMS.group.add(g); it.m.visible = false; it.m = g; continue; }
       const top = j < 2 ? f + 0.53 : f + 0.1; it.m.position.set(x + (j < 2 ? 0 : 0), top + sz * 0.38, z); } // the picture's lower part sits in the basket or on the board
@@ -4823,6 +4980,76 @@ function hitHome(sx, sy) { // tap a stool, a bed, a pot, the table, or one of th
   return best;
 }
 
+// ── exhibition mode: the whole walk plays by itself, start to end, again and again ──
+// Opened with ?kiosk (or the small "exhibition" button on the title). It walks by the auto walk, picks a wall, blows the horn, lays the
+// stone in silence, goes on to the sunrise, and at the end starts over (a fresh page, so nothing is carried over). It plays silent:
+// a browser lets sound start only from a touch. A touch anywhere stops the loop and brings the first menu, with sound, for the visitor.
+// If a visitor walks away mid-way, after a while with no touch the loop comes back by itself.
+const KIOSK = { on: false, idle: 0, t: 0, last: 0, at: {} };
+const KIOSK_IDLE = 150; // seconds without a touch before a visitor's game goes back to the loop
+function kioskLabel() { return LANG === 'ko' ? '전시 모드 (자동 반복)' : 'Exhibition mode (loops)'; }
+function kioskReady() {
+  autoWaitStart();
+  try { if (qs.has('kiosk')) sessionStorage.setItem('jericho:kiosk', '1'); } catch { /* private mode */ }
+  let armed = false; try { armed = sessionStorage.getItem('jericho:kiosk') === '1'; } catch { /* fine */ }
+  if (false) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost small'; b.id = 'kioskBtn'; b.textContent = kioskLabel(); b.style.cssText = 'margin-top:14px;opacity:.55;font-size:12px';
+    b.addEventListener('click', (e) => { e.stopPropagation(); try { sessionStorage.setItem('jericho:kiosk', '1'); } catch { /* fine */ } location.href = location.pathname + '?kiosk'; }); $('#startRow').append(b); }
+  if (armed) { // a visitor's own game: back to the loop when no one has touched it for a while
+    const poke = () => { KIOSK.last = performance.now(); }; poke(); ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, poke, { passive: true, capture: true }));
+    setInterval(() => { if (!KIOSK.on && performance.now() - KIOSK.last > KIOSK_IDLE * 1000 && !(MG.on || RUN.on)) location.href = location.pathname + '?kiosk'; }, 5000); }
+  if (qs.has('kiosk')) kioskStart();
+}
+function kioskStart() {
+  KIOSK.on = true; document.body.classList.add('kiosk'); SET.voice = false; stat && stat('전시 모드 시작');
+  begin('easy'); setAuto(true, true);
+  const stop = (e) => { if (!KIOSK.on) return; e.preventDefault(); e.stopPropagation(); KIOSK.on = false; location.href = location.pathname; }; // the visitor's turn: a fresh start at the first menu
+  setTimeout(() => ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, stop, { capture: true })), 800);
+  setInterval(kioskTick, 500);
+}
+function kioskWait(key, sec) { const n = performance.now() / 1000; if (KIOSK.at[key] == null) KIOSK.at[key] = n; if (n - KIOSK.at[key] >= sec) { KIOSK.at[key] = null; return true; } return false; }
+function kioskTick() {
+  if (!KIOSK.on) return; const vis = (id) => { const e = $(id); return e && !e.hidden; };
+  if (G.phase === 'intro') { if (kioskWait('intro', 14) && typeof endIntro === 'function') endIntro(); } else KIOSK.at.intro = null;
+  if (vis('#choose')) { if (kioskWait('fear', 3.5)) pickFear(FEARS[Math.floor(Math.random() * FEARS.length)]); } else KIOSK.at.fear = null;
+  if (ACT.on && !ACT.going && G.phase === 'play') { if (kioskWait('horn', 3)) pressAction(); } else KIOSK.at.horn = null;
+  if (vis('#write')) { if (kioskWait('write', 5)) closeWrite(''); } else KIOSK.at.write = null;
+  if (vis('#card') && !G.ended) { if (kioskWait('card', 8)) goOn(); } else KIOSK.at.card = null;
+  if (G.phase === 'play' && !AUTO.on && G.target) { if (kioskWait('auto', 2)) setAuto(true, true); } else KIOSK.at.auto = null;
+  if (G.ended) { if (kioskWait('end', 16)) location.href = location.pathname + '?kiosk'; }
+  if (G.paused) togglePause();
+}
+
+// the last page: left alone for a while, it goes back to the first menu for the next person (any touch keeps it)
+const ENDIDLE = { last: 0, on: false };
+function endIdleWatch() {
+  if (ENDIDLE.on) return; ENDIDLE.on = true; ENDIDLE.last = performance.now();
+  ['pointerdown', 'keydown', 'touchstart', 'input'].forEach((ev) => addEventListener(ev, () => { ENDIDLE.last = performance.now(); }, { passive: true, capture: true }));
+  setInterval(() => { if (G.ended && !(MG.on || RUN.on) && $('#end') && !$('#end').hidden && performance.now() - ENDIDLE.last > 75000) { drop('jericho:save'); location.href = location.pathname; } }, 3000);
+}
+
+// in the auto walk, nothing waits for ever: the question of the wall, the line for the stone and the card each go on by themselves after a while,
+// with the seconds shown quietly under them; a touch on the screen starts the count again, and typing in the stone's line holds it
+const AUTOWAIT = { at: {}, on: false };
+function autoWaitStart() {
+  if (AUTOWAIT.on) return; AUTOWAIT.on = true;
+  if (!$('#autoNoteCss')) { const st = document.createElement('style'); st.id = 'autoNoteCss'; st.textContent = '.autoNote{font:400 12px/1.4 var(--sans);opacity:.55;margin:12px 0 0;text-align:center}'; document.head.append(st); }
+  addEventListener('pointerdown', () => { AUTOWAIT.at = {}; }, { capture: true, passive: true });
+  setInterval(autoWaitTick, 250);
+}
+function autoWaitTick() {
+  const ko = LANG === 'ko', now = performance.now() / 1000, on = AUTO.easy && !KIOSK.on && !G.ended;
+  const handle = (id, sec, fn, hold, word) => { const box = $(id), vis = box && !box.hidden; let note = box && box.querySelector('.autoNote');
+    if (!vis || !on) { AUTOWAIT.at[id] = null; if (note) note.hidden = true; return; }
+    if (hold && hold()) { AUTOWAIT.at[id] = null; if (note) note.hidden = true; return; }
+    if (AUTOWAIT.at[id] == null) AUTOWAIT.at[id] = now; const left = Math.ceil(sec - (now - AUTOWAIT.at[id]));
+    if (!note) { note = document.createElement('p'); note.className = 'autoNote'; (box.querySelector('.panel') || box).append(note); }
+    note.hidden = false; note.textContent = word(Math.max(0, left));
+    if (left <= 0) { AUTOWAIT.at[id] = null; note.hidden = true; fn(); } };
+  handle('#choose', 20, () => { stat('자동 선택:여리고'); pickFear(FEARS[Math.floor(Math.random() * FEARS.length)]); }, null, (n) => (ko ? `고르지 않으면 ${n}초 뒤 자동으로 골라 넘어갑니다` : `If you do not choose, one is chosen for you in ${n}s`));
+  handle('#write', 25, () => { stat('자동 넘김:돌'); closeWrite(''); }, () => { const t = $('#note'); return t && (document.activeElement === t || t.value.trim()); }, (n) => (ko ? `${n}초 뒤 말없이 돌을 놓습니다` : `The stone is laid in silence in ${n}s`));
+  handle('#card', 30, () => { stat('자동 넘김:카드'); goOn(); }, null, (n) => (ko ? `${n}초 뒤 다시 나아갑니다` : `Going on again in ${n}s`));
+}
+
 // ── per-frame simulation ───────────────────────────────────────────────────
 const RUB = { ray: null, v: null, d: null, t: 0, x: 0, z: 0, y: null };
 function rubbleTop(x, z) { // the height of the fallen wall's blocks right under a point (or null)
@@ -4831,6 +5058,7 @@ function rubbleTop(x, z) { // the height of the fallen wall's blocks right under
   RUB.ray.set(RUB.v.set(x, 40, z), RUB.d); RUB.ray.far = 60; const hit = RUB.ray.intersectObject(wall, false)[0];
   RUB.x = x; RUB.z = z; RUB.t = G.now; RUB.y = hit ? hit.point.y : null; return RUB.y;
 }
+const CLB = { ray: null, v: null, d: null };
 function constrain(px, pz) {
   P.floor = null;
   const bx = P.x, bz = P.z - CFG.wz, bd = Math.hypot(bx, bz); if (bd > CFG.wr) { P.x = (bx / bd) * CFG.wr; P.z = CFG.wz + (bz / bd) * CFG.wr; }
@@ -4845,6 +5073,14 @@ function constrain(px, pz) {
       P.x = px; P.z = pz; // not yet high enough: wait here while the leap carries you up
     } else P.floor = floor;
   }
+  if (false && G.collapsed && M.hstair && M.hstair.visible && HXP.stair.length) { /* climbing the stairs: off for now (one could sink into a tread) */ // up the mud-brick stair to the roof: each tread is a step, the side of the stair a wall
+    const feet = P.y + (P.jh || 0), g0 = groundY(P.x, P.z); let near = false; for (let i = 0; i < Math.min(HXP.stair.length, M.hstair.count); i++) { const w = HXP.stair[i]; if (Math.abs(w.x - P.x) < 3.4 && Math.abs(w.z - P.z) < 3.4) { near = true; break; } }
+    if (near || feet > g0 + 0.8) { if (!CLB.ray) { CLB.ray = new THREE.Raycaster(); CLB.v = new THREE.Vector3(); CLB.d = new THREE.Vector3(0, -1, 0); }
+      CLB.ray.set(CLB.v.set(P.x, feet + 6, P.z), CLB.d); CLB.ray.far = 30; let top = null, step = null;
+      for (const h of CLB.ray.intersectObjects([M.hstair, M.house, M.hroof].filter(Boolean), false)) { const y = h.point.y; if (y <= feet + 0.7) { if (top == null || y > top) top = y; } else if (h.object === M.hstair && (step == null || y > step)) step = y; }
+      if (step != null && near) { // a tread higher than a stride: hop up onto it (as on the fallen blocks), or, if it is the stair's side, it is a wall
+        const grounded = !(P.jh > 0.02) && !(P.jv > 0); if (grounded && step <= feet + 1.5) { P.jv = Math.sqrt(2 * CFG.grav * (step - P.y + 0.3)); P.jh = 0.001; } P.x = px; P.z = pz; }
+      else if (top != null && top > g0 + 0.12) P.floor = Math.max(P.floor ?? -99, top); } }
   for (const c of COL) { const ex = P.x - c.x, ez = P.z - c.z, d = Math.hypot(ex, ez), min = c.r + 0.35; if (d < min && d > 1e-4) { const k = min / d; P.x = c.x + ex * k; P.z = c.z + ez * k; } }
   procBlock();
 }
@@ -4877,7 +5113,41 @@ function updateCamera(dt) {
   if (G.camDist < 0.9) { // first person
     const p = CAM.pitch - 0.22, ey = P.y + 1.62; camera.position.set(P.x, ey, P.z); camera.lookAt(P.x - Math.sin(CAM.yaw) * Math.cos(p), ey - Math.sin(p), P.z - Math.cos(CAM.yaw) * Math.cos(p)); return;
   }
-  camera.position.set(x + sx + (Math.random() - 0.5) * sh, y + (Math.random() - 0.5) * sh, z + sz); camera.lookAt(P.x + sx, P.y + G.lookY, P.z + sz);
+  { const at = ov && ov.at, tx = at ? lerp(P.x, at.x, 0.55) : P.x + sx, tz = at ? lerp(P.z, at.z, 0.55) : P.z + sz, k = 1 - Math.exp(-3 * dt); G.lkx = G.lkx == null ? tx : G.lkx + (tx - G.lkx) * k; G.lkz = G.lkz == null ? tz : G.lkz + (tz - G.lkz) * k; } // a shot may look at a point between the pilgrim and something else (the cairn)
+  camera.position.set(x + sx + (Math.random() - 0.5) * sh, y + (Math.random() - 0.5) * sh, z + sz); camera.lookAt(G.lkx, P.y + G.lookY, G.lkz);
+}
+// the citadel at the heart of the city does not sink like a ship: it comes apart where it stands. Its model is cut into blocks of space
+// once, and each block falls with its own weight and turn, the upper ones first and outward, then lies in the dust and is gone under it
+const CIT = { parts: null };
+function citadelBreak() {
+  const ct = WORLD.citadel; CIT.parts = []; ct.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(ct.matrixWorld).invert(), meshes = []; ct.traverse((o) => { if (o.isMesh && o.visible) meshes.push(o); });
+  const box = new THREE.Box3(), v = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), nv = new THREE.Vector3();
+  for (const o of meshes) { M4.multiplyMatrices(inv, o.matrixWorld); const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) box.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(M4)); }
+  const sz = box.getSize(new THREE.Vector3()), NX = 5, NY = 4, NZ = 5, cell = (x, y, z) => { const a = Math.min(NX - 1, Math.max(0, Math.floor(((x - box.min.x) / sz.x) * NX))), b = Math.min(NY - 1, Math.max(0, Math.floor(((y - box.min.y) / sz.y) * NY))), c = Math.min(NZ - 1, Math.max(0, Math.floor(((z - box.min.z) / sz.z) * NZ))); return (b * NZ + c) * NX + a; };
+  const groups = new Map();
+  for (const o of meshes) {
+    M4.multiplyMatrices(inv, o.matrixWorld); N3.getNormalMatrix(M4); const g0 = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g0.attributes.position, Nn = g0.attributes.normal, U = g0.attributes.uv, mats = Array.isArray(o.material) ? o.material : [o.material], gr = g0.groups && g0.groups.length ? g0.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+    for (const G0 of gr) { const mat = mats[G0.materialIndex || 0] || mats[0];
+      for (let t = G0.start; t + 2 < G0.start + G0.count; t += 3) { let cx = 0, cy = 0, cz = 0; const tri = []; for (let q = 0; q < 3; q++) { v.fromBufferAttribute(P, t + q).applyMatrix4(M4); tri.push(v.x, v.y, v.z); cx += v.x; cy += v.y; cz += v.z; }
+        const key = cell(cx / 3, cy / 3, cz / 3) + ':' + mat.uuid; let gp = groups.get(key); if (!gp) { gp = { mat, pos: [], nor: [], uv: [], key: cell(cx / 3, cy / 3, cz / 3) }; groups.set(key, gp); }
+        gp.pos.push(...tri); for (let q = 0; q < 3; q++) { if (Nn) { nv.fromBufferAttribute(Nn, t + q).applyMatrix3(N3).normalize(); gp.nor.push(nv.x, nv.y, nv.z); } if (U) gp.uv.push(U.getX(t + q), U.getY(t + q)); } } }
+    o.visible = false; }
+  const cen = box.getCenter(new THREE.Vector3()), sc = ct.scale.x || 1;
+  for (const gp of groups.values()) { if (gp.pos.length < 9) continue; let mx = 0, my = 0, mz = 0; const n = gp.pos.length / 3; for (let i = 0; i < gp.pos.length; i += 3) { mx += gp.pos[i]; my += gp.pos[i + 1]; mz += gp.pos[i + 2]; } mx /= n; my /= n; mz /= n;
+    for (let i = 0; i < gp.pos.length; i += 3) { gp.pos[i] -= mx; gp.pos[i + 1] -= my; gp.pos[i + 2] -= mz; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(gp.pos, 3)); if (gp.nor.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(gp.nor, 3)); else g.computeVertexNormals(); if (gp.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(gp.uv, 2));
+    const mat = gp.mat.clone(); mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); m.position.set(mx, my, mz); m.castShadow = true; ct.add(m);
+    const hy = (my - box.min.y) / sz.y, ox = mx - cen.x, oz = mz - cen.z, ol = Math.hypot(ox, oz) || 1, out = (2.5 + Math.random() * 4) / sc;
+    CIT.parts.push({ m, vx: (ox / ol) * out * hy, vy: (Math.random() * 2) / sc, vz: (oz / ol) * out * hy, wx: (Math.random() - 0.5) * 1.6, wz: (Math.random() - 0.5) * 1.6, d: 0.35 + (1 - hy) * 0.9 + Math.random() * 0.35, floor: box.min.y + (sz.y / NY) * 0.25, land: -1, size: Math.max(sz.x / NX, sz.y / NY) });
+  }
+  CIT.g = 22 / sc; // a heavy fall, a little quicker than the earth would give, as the wall's own blocks fall
+}
+function citadelFall(dt, since) {
+  const ct = WORLD.citadel; let left = 0;
+  for (const p of CIT.parts) { const m = p.m; if (!m.visible) continue; left++; const t = since - 0.5 - p.d; if (t < 0) continue;
+    if (p.land < 0) { p.vy -= CIT.g * dt; m.position.x += p.vx * dt; m.position.y += p.vy * dt; m.position.z += p.vz * dt; m.rotation.x += p.wx * dt; m.rotation.z += p.wz * dt; if (m.position.y <= p.floor) { m.position.y = p.floor; p.land = since; p.vx *= 0.2; p.vz *= 0.2; } }
+    else { const u = since - p.land; m.position.x += p.vx * dt; m.position.z += p.vz * dt; p.vx *= 0.9; p.vz *= 0.9; m.position.y = p.floor - Math.max(0, u - 0.6) * p.size * 0.55; if (u > 2.6) m.visible = false; } } // lying a moment, then sinking into the heap and the dust
+  if (!left) ct.visible = false;
 }
 function update(dt) {
   G.now += dt; G.frames++;
@@ -4892,7 +5162,10 @@ function update(dt) {
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
     if (SIT.go) { if (m > 0.25 || G.now > SIT.go.until) SIT.go = null; else { const dx = SIT.go.x - P.x, dz = SIT.go.z - P.z, d = Math.hypot(dx, dz); if (d < 0.35) { sitBegin(); mx = mz = m = 0; } else { mx = dx / d; mz = dz / d; m = Math.min(1, 0.4 + d); } } } // walking over to the cushion that was tapped
     if (DATES.go) { if (m > 0.25) DATES.go = null; else { const u = palmSteer(); if (u) { mx = u[0]; mz = u[1]; m = 1; } else { mx = mz = m = 0; } } } // walking over to a date palm that was tapped
-    if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
+    if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0;
+      // held up (behind the ark and its bearers, a companion, a stone): step aside for a moment, one side then the other, and go on
+      if (m > 0 && G.phase === 'play') { if (AUTO.sx == null || Math.hypot(P.x - AUTO.sx, P.z - AUTO.sz) > 0.7) { AUTO.sx = P.x; AUTO.sz = P.z; AUTO.st = G.now; } else if (G.now - AUTO.st > 1.5 && !(AUTO.dodge > G.now)) { AUTO.side = -(AUTO.side || -1); AUTO.dodge = G.now + 1.4 + (AUTO.tries = (AUTO.tries || 0) + 1) % 3 * 0.6; AUTO.st = G.now; }
+        if (AUTO.dodge > G.now) { const a = AUTO.side * 1.25, c = Math.cos(a), sn = Math.sin(a), x = mx * c - mz * sn; mz = mx * sn + mz * c; mx = x; } } else AUTO.st = G.now; }
     if (m > 0.08) {
       P.running = AX.run && m > 0.5 && WET.depth < 0.25; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1) * (1 - Math.min(0.45, WET.depth * 0.9)); P.moving = true;
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
@@ -4918,7 +5191,7 @@ function update(dt) {
   }
   if (G.stage === 4 && !G.collapsed && !P.moving) P.heading = lerpAngle(P.heading, Math.atan2(CFG.cx - P.x, CFG.cz - P.z), 1 - Math.exp(-4 * dt));
   if (G.kneel) P.heading = lerpAngle(P.heading, G.face, 1 - Math.exp(-5 * dt));
-  P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : (P.jh > 0.02 || P.jv > 0) && HERO.act && HERO.act.Jump ? 'Jump' : P.moving ? (P.running && HERO.act && HERO.act.Run ? 'Run' : 'Walk') : 'Idle';
+  P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : (P.jh > 0.02 || P.jv > 0) && HERO.act && HERO.act.Jump ? 'Jump' : P.moving ? (P.running && HERO.act && HERO.act.Run ? 'Run' : 'Walk') : G.now - (P.pushT ?? -9) < 0.25 ? 'Walk' : 'Idle';
   updateAction(dt); heroAnim(dt);
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
@@ -4938,8 +5211,14 @@ function update(dt) {
     }
   }
   updateWall(dt); updateDust(dt); runDoors(); mgDoors(); housePlaques(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
-  const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
-  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 1.0, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01) * 0.78); st.position.y = WORLD.stoneY + (1 - k) * (1 - k) * 1.4; st.rotation.y = (1 - k) * 2.2; st.material.emissiveIntensity = lerp(1.4, 0.02, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
+  { const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const since = G.now - (G.tCol || 0); if (!CIT.parts && since > 0.5) { try { citadelBreak(); } catch (e) { console.warn('citadel', e); CIT.parts = []; } } if (CIT.parts && CIT.parts.length) citadelFall(dt * (G.slow || 1), since); else if (since > 0.9) { const k = clamp((since - 0.9) / 3, 0, 1); ct.position.y = -k * k * 48; if (k >= 1) ct.visible = false; } } } // the citadel in the middle breaks and falls with the wall
+  const st = WORLD.stone; if (st && st.visible) { const u = G.now - st.userData.t, F = st.userData.from, top = WORLD.stoneY;
+    if (F && u < 2.3) { const a = clamp(u / 0.35, 0, 1), b = clamp((u - 0.35) / 1.25, 0, 1), c = clamp((u - 1.6) / 0.55, 0, 1), eb = b * b * (3 - 2 * b), ec = 1 - (1 - c) * (1 - c);
+      st.scale.setScalar(0.78 * (0.75 + 0.25 * a)); const hx = lerp(F.x, CFG.cx, eb), hz = lerp(F.z, CFG.cz, eb), hy = lerp(F.y, top + 0.55, eb) + Math.sin(eb * Math.PI) * 0.35; // lifted from the hands, carried up in an arc
+      st.position.set(hx, c > 0 ? lerp(top + 0.55, top, ec) : hy, hz); st.rotation.set((1 - ec) * 0.25 * Math.sin(u * 3), (1 - eb) * 1.6, (1 - ec) * 0.18); st.material.emissiveIntensity = 0.02 + 0.25 * a;
+      if (c >= 1 && !st.userData.knock) { st.userData.knock = true; drum(0.45); buzz(25); st.userData.glow = G.now; } } // then set down on the top with a knock, and the light comes from it
+    else { st.position.set(CFG.cx, top, CFG.cz); st.rotation.set(0, 0, 0); st.scale.setScalar(0.78); if (!st.userData.knock) { st.userData.knock = true; st.userData.glow = G.now; } st.material.emissiveIntensity = lerp(1.2, 0.02, clamp((u - 2.3) / 3, 0, 1)); }
+    stoneGlow(st); }
   updateFires(dt);
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
   if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
@@ -4998,6 +5277,7 @@ function buildOptions() {
   row(STR.optView, SET.fp ? STR.v1 : STR.v3, !!SET.fp, () => { SET.fp = !SET.fp; });
   row(STR.optQuality, STR['q' + SET.quality], SET.quality !== 'auto', () => { SET.quality = SET.quality === 'auto' ? 'high' : SET.quality === 'high' ? 'low' : 'auto'; applyQuality(pickTier()); });
   if (navigator.vibrate) tog('haptics', 'optHaptic');
+  if (G.stage >= 5 && !G.ended) { const r = document.createElement('div'); r.className = 'opt'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.style.width = '100%'; b.textContent = gamesLabel(); b.addEventListener('click', () => { togglePause(); gamesPick(); }); r.append(b); box.append(r); } /* the games from the menu too, wherever one is in the city */
   if (document.documentElement.requestFullscreen) row(STR.optFull, document.fullscreenElement ? STR.on : STR.off, !!document.fullscreenElement, () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
 }
 {
@@ -5008,7 +5288,7 @@ function buildOptions() {
   T('#easyT', STR.easy); T('#easyS', STR.easySub); T('#manualT', STR.manual); T('#manualS', STR.manualSub); T('#resume', STR.resume);
   T('#chooseH', STR.chooseH); T('#chooseP', STR.chooseP); T('#writeH', STR.writeH); T('#writeP', STR.writeP); $('#note').placeholder = STR.notePh;
   T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#jumpT', STR.jump); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
-  T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); T('#endWho', STR.cardWho);
+  T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); $('#endWho').hidden = true;
   T('#endCard', STR.again); T('#endReplay', STR.replay); T('#lostText', STR.lost); T('#reload', STR.reload); T('#turnText', STR.turn);
   for (const f of FEARS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f.label; b.addEventListener('click', () => pickFear(f)); $('#fears').append(b); }
   $('#easy').addEventListener('click', () => begin('easy')); $('#manual').addEventListener('click', () => begin('manual')); $('#resume').addEventListener('click', () => begin('resume'));
@@ -5041,7 +5321,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
     c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); holder.add(c); holder.scale.setScalar(44 / Math.max(s.x, s.z)); holder.position.set(CFG.cx, 0, CFG.cz); holder.rotation.y = WORLD.citadelYaw; scene.add(holder); WORLD.citadel = holder;
   }
   const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
-  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xa8a297, roughness: 0.86, metalness: 0, emissive: 0x9a6a14, emissiveIntensity: 0.02 })); // a river stone like the others in the pile: grey, flat, a little smaller WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08;
+  WORLD.stone = new THREE.Mesh(sg, (() => { const cm = M.cairn && M.cairn.material; if (cm && !Array.isArray(cm) && cm.isMeshStandardMaterial) { const m = cm.clone(); m.emissive = new THREE.Color(0x9a6a14); m.emissiveIntensity = 0.02; return m; } return new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xa8a297, roughness: 0.86, metalness: 0, emissive: 0x9a6a14, emissiveIntensity: 0.02 }); })()); /* the same stone as the cairn's own */ WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08; /* on the top of the cairn (this line had been lost inside a comment, so the stone was never seen) */
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
   if (WORLD.campfire) { // the cooking fire in the camp, set in the ring of hearth stones that the jars model carries beside the jars
     const cf = WORLD.campfire, c = Math.cos(cf.ry || 0), sn = Math.sin(cf.ry || 0), lx = 0.4, lz = 0.75, cx = cf.x + lx * c + lz * sn + WORLD.fireOff[0], cz = cf.z - lx * sn + lz * c + WORLD.fireOff[1], cy = groundY(cx, cz);
@@ -5050,8 +5330,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   }
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
-  $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { HOME, hitHome, homeBuild, openCity, sitUpdate, SND, LOOPS, cue, audioOK, audioRebuild, hush, runJump, runUpdate, runCamera, PLAQ, housePlaques, SIT, WET, hitTentSit, hitPalm, sitBegin, ANIMALS: typeof ANIMALS !== 'undefined' ? ANIMALS : null, HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false; kioskReady();
+  window.__g = { AUTOWAIT, autoWaitTick, CIT, startCollapse, closeWrite, atCairn, COL, mgEnter, CLB, HXP, groundY, constrain, gamesPick, togglePause, HOME, hitHome, homeBuild, openCity, sitUpdate, SND, LOOPS, cue, audioOK, audioRebuild, hush, runJump, runUpdate, runCamera, PLAQ, housePlaques, SIT, WET, hitTentSit, hitPalm, sitBegin, ANIMALS: typeof ANIMALS !== 'undefined' ? ANIMALS : null, HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
@@ -5086,7 +5366,7 @@ function sendSurvey() {
   const btn = $('#svSend'); btn.disabled = true;
   const body = { q1: SV.a[0] || null, q2: SV.a[1] || null, q3: SV.a[2] || null, q4: SV.a[3] || null, comment: $('#svC').value, lang: LANG, device: COARSE ? 'touch' : 'desktop', fear: G.fear ? G.fear.id : '', minutes: (Date.now() - SV.t0) / 60000 };
   fetch('/api/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; })
+    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; svGames(); })
     .catch(() => { btn.disabled = false; $('#svDone').textContent = STR.survey.fail; $('#svDone').hidden = false; });
 }
 buildSurvey();
@@ -5098,6 +5378,11 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('button,[role=button],a'); if (!b) return;
   const k = b.id || (b.textContent || '').trim().slice(0, 18) || b.title; if (!k) return; ST.c[k] = (ST.c[k] || 0) + 1; ST.dirty = true;
 }, true);
+function svGames() { // thanks for the survey, and the games of the fallen city from here
+  if ($('#svGames')) return; const b = document.createElement('button'); b.id = 'svGames'; b.type = 'button'; b.className = 'btn small'; b.style.cssText = 'width:100%;margin-top:12px'; b.textContent = gamesLabel();
+  b.addEventListener('click', () => { $('#survey').hidden = true; $('#end').classList.remove('on'); $('#end').hidden = true; $('#fade').classList.remove('on'); $('#hud').hidden = false; G.frozen = false; G.phase = 'play'; stat('설문 후 미니게임'); gamesPick(); });
+  $('#svDone').after(b);
+}
 function statSend(force) {
   if (!force && !ST.dirty) return; ST.dirty = false; ST.sent = Date.now();
   const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0, race: ST.race || null };

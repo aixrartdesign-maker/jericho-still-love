@@ -96,7 +96,19 @@ function updateFires(dt) {
         'gPath = max(road, ring);',
         'gWet = 1.0 - smoothstep(-0.8, -0.1, vWp.y);',
         'vec3 pcol = texture2D(pathMap, vWp.xz * 0.21).rgb;',
-        'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(1.9, 1.74, 1.5), gPath * 0.62 * (1.0 - gWet));',
+        'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(1.6, 1.47, 1.28), gPath * 0.55 * (1.0 - gWet));',
+        // mottled, not bleached: damp silt, darker grit and pale salt in uneven patches at several sizes, and fine speckle
+        'vec2 bq = vWp.xz;',
+        'float b1 = sin(bq.x * 0.31 + sin(bq.y * 0.23) * 2.1) * sin(bq.y * 0.27 + sin(bq.x * 0.19) * 1.7);',
+        'float b2 = sin(bq.x * 0.93 + bq.y * 0.41 + sin(bq.y * 0.7) * 1.3) * sin(bq.y * 1.07 - bq.x * 0.37);',
+        'float b3 = fract(sin(dot(floor(bq * 6.0), vec2(12.9898, 78.233))) * 43758.5453);',
+        'float b0 = sin(bq.x * 0.083 + sin(bq.y * 0.061) * 2.3) * sin(bq.y * 0.071 - bq.x * 0.029 + 1.1);',
+        'float blot = smoothstep(0.0, 0.8, 0.45 * b0 + 0.35 * b1 + 0.25 * b2);',
+        'float pale = smoothstep(0.55, 0.95, -0.55 * b1 + 0.45 * b2);',
+        'vec3 mott = diffuseColor.rgb * mix(vec3(0.97, 0.95, 0.92), vec3(0.66, 0.6, 0.52), blot);',
+        'mott = mix(mott, mott * vec3(1.05, 1.04, 1.0), pale * 0.35);',
+        'mott *= 0.9 + 0.14 * b3;',
+        'diffuseColor.rgb = mix(diffuseColor.rgb, mott, 1.0 - gWet * 0.6);',
         'diffuseColor.rgb = mix(diffuseColor.rgb, pcol * vec3(0.8, 0.74, 0.66), gWet * 0.92);',
       ].join('\n'))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.4, gWet);')
@@ -298,7 +310,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
     const pc = STONES[Math.min(STONES.length - 1, (R2() * R2() * STONES.length * 1.6) | 0)], g = 0.84 + R2() * 0.26, mud = r >= 3 ? 0.7 : 0; // stone footing, mud brick above (the Bronze Age way of building)
     col.setRGB(pc[0] * g, pc[1] * g, pc[2] * g).lerp(MUD.setRGB(0.86 * g, 0.66 * g, 0.5 * g), mud * (0.6 + R2() * 0.4)); col.multiplyScalar(v / 0.87); col.r *= 1 + w; col.b *= 1 - w * 1.4; wall.setColorAt(i, col);
   });
-  scene.add(wall);
+  W.m0 = wall.instanceMatrix.array.slice(); scene.add(wall); /* the standing wall kept, for the horn game */
   // battered stone base: stays after the fall, open where the gatehouse stands and where the north road leaves
   const gp = [], gu = [], gi = []; let vi = 0;
   const arc = (a0, a1) => {
@@ -319,7 +331,7 @@ function planFall(i) { // steer each block so the two roads and the plaza stay w
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.setIndex(gi); gg.computeVertexNormals();
   const glN = texLoader.load('/assets/tex/stone_n.jpg'); glN.wrapS = glN.wrapT = THREE.RepeatWrapping;
   const glacis = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: tex('stone', [1, 1]), normalMap: glN, roughness: 1, metalness: 0, color: 0xa39a8c, side: THREE.DoubleSide }));
-  glacis.receiveShadow = true; scene.add(glacis);
+  glacis.receiveShadow = true; scene.add(glacis); WORLD.glacis = glacis;
   const gw = bw * 3 + 0.3, gh = GROWS * CFG.blockH;
   WORLD.gatePivot = new THREE.Group(); WORLD.gatePivot.position.set(CFG.cx, 0.02, CFG.cz + CFG.wallR - 0.45);
   const gFace = new THREE.MeshStandardMaterial({ map: tex('gate'), roughness: 0.9, metalness: 0 }), gEdge = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.95, metalness: 0 });

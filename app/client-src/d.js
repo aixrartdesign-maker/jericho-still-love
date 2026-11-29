@@ -366,11 +366,12 @@ function setAuto(on, byUser) {
 }
 function cine(on) { document.body.classList.toggle('cine', on); }
 const ACT = { on: false, t: 0, going: false, done: null };
-function showAction(done) { ACT.on = true; ACT.t = 0; ACT.going = false; ACT.done = done; ACT.nag = G.now + 15; $('#act').hidden = false; $('#auto').hidden = true; $('#act').style.setProperty('--p', 0); document.body.classList.add('acting'); }
+function showAction(done) { ACT.on = true; ACT.t = 0; ACT.going = false; ACT.done = done; ACT.nag = G.now + 15; ACT.auto = G.now + (AUTO.want ? 12 : 25); $('#act').hidden = false; $('#auto').hidden = true; $('#act').style.setProperty('--p', 0); document.body.classList.add('acting'); }
 function hideAction() { ACT.on = false; ACT.going = false; $('#act').hidden = true; document.body.classList.remove('acting'); }
 function pressAction() { if (!ACT.on || ACT.going || G.phase !== 'play') return; soundAlive(); ACT.going = true; ACT.snd = cue('shofar', 1); $('#act').classList.add('held'); buzz([40, 30, 200]); }
 function updateAction(dt) {
   if (ACT.on && !ACT.going && G.phase === 'play' && G.now > ACT.nag) { ACT.nag = G.now + 15; say('blow', 6); } // a gentle reminder if the horn waits
+  if (ACT.on && !ACT.going && G.phase === 'play' && G.now > ACT.auto) pressAction(); // no one blows it: after a while the horn sounds by itself and the walls fall
   if (!ACT.on || !ACT.going) return; ACT.t += dt;
   $('#act').style.setProperty('--p', clamp(ACT.t / CFG.blowSeconds, 0, 1));
   if (ACT.t >= CFG.blowSeconds) { const f = ACT.done; hideAction(); $('#act').classList.remove('held'); f(); }

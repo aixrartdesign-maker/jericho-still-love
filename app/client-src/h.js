@@ -33,9 +33,9 @@ function homeBuild() {
     { const [x, z] = W(tx, tz); HOME.tables.push({ k, x, z, y: houseFloorY(x, z) + 0.53, lx: tx, lz: tz }); }
     // stools with rush seats, facing the fire
     const stool = (lx, lz, ry) => { at(new THREE.BoxGeometry(0.44, 0.045, 0.36), lx, 0.38, lz, RUSH, ry); for (const [ax, az] of [[-0.18, -0.14], [0.18, -0.14], [-0.18, 0.14], [0.18, 0.14]]) { const cr = Math.cos(ry), sr = Math.sin(ry); at(new THREE.CylinderGeometry(0.02, 0.024, 0.37, 5), lx + ax * cr + az * sr, 0.185, lz - ax * sr + az * cr, DARK); } const [x, z] = W(lx, lz), [fx, fz] = W(hx, hz); HOME.seats.push({ k, x, z, y: houseFloorY(x, z), h: Math.atan2(fx - x, fz - z), taken: false, rh }); return HOME.seats[HOME.seats.length - 1]; };
-    const s1 = stool(0.68, 0.5, 0.4); if (rh) { s1.taken = true; home.fatherSeat = s1; stool(-0.82, 0.78, -0.5); }
+    const s1 = stool(0.68, 0.5, 0.4); if (rh) { s1.taken = true; home.fatherSeat = s1; stool(0.2, 1.15, 0.15); }
     // baskets for the produce, and a tall water jar by the door
-    for (const [bx, bz] of [[-1.85, 0.95], [1.8, 0.3]]) { const b = homeLathe([[0, 0], [0.17, 0.01], [0.23, 0.08], [0.25, 0.15], [0.235, 0.16]], 12); b.computeVertexNormals(); at(b, bx, 0.0, bz, BASK); at(new THREE.TorusGeometry(0.245, 0.018, 5, 16).rotateX(Math.PI / 2), bx, 0.155, bz, 0x8a7246); }
+    for (const [bx, bz] of [[-1.85, 1.75], [1.8, 0.3]]) { const b = homeLathe([[0, 0], [0.17, 0.01], [0.23, 0.08], [0.25, 0.15], [0.235, 0.16]], 12); b.computeVertexNormals(); at(b, bx, 0.0, bz, BASK); at(new THREE.TorusGeometry(0.245, 0.018, 5, 16).rotateX(Math.PI / 2), bx, 0.155, bz, 0x8a7246); }
     { const j = homeLathe([[0, 0], [0.1, 0.01], [0.19, 0.12], [0.21, 0.32], [0.17, 0.5], [0.08, 0.58], [0.07, 0.64], [0.095, 0.66]], 14); j.computeVertexNormals(); at(j, 1.95, 0, 1.55, 0xa9774c); }
     // the bed: the mat already lies there; its place is kept for lying down
     const mat = HXP.mat[k]; if (mat) HOME.beds.push({ k, x: mat.x, z: mat.z, y: mat.y, ry: mat.ry, rh });
@@ -49,7 +49,7 @@ function homeBuild() {
 function homeItems() { // the good things of each house: on the table, in the baskets, the rug spread on the floor; never floating, never sunk
   if (!HOUSE_ITEMS.list.length) return; let i = 0;
   HOME.spots.forEach(({ k, p, W }) => {
-    const n = 3 + (k % 2), on = [[0.05, -1.45], [0.62, -1.45], [-1.85, 0.95], [1.8, 0.3]];
+    const n = 3 + (k % 2), on = [[0.05, -1.45], [0.62, -1.45], [-1.85, 1.75], [1.8, 0.3]];
     for (let j = 0; j < n; j++) { const it = HOUSE_ITEMS.list[i++]; if (!it) return; const [lx, lz] = on[j], [x, z] = W(lx, lz), f = houseFloorY(x, z), sz = it.m.scale.x;
       if (it.type === 'rug') { const t = homeRugTex(), g = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.5).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 1 })); const [rx, rz] = W(0.95, -0.5); g.position.set(rx, houseFloorY(rx, rz) + 0.012, rz); g.rotation.y = p[2] + 0.3; g.receiveShadow = true; HOUSE_ITEMS.group.add(g); it.m.visible = false; it.m = g; continue; }
       const top = j < 2 ? f + 0.53 : f + 0.1; it.m.position.set(x + (j < 2 ? 0 : 0), top + sz * 0.38, z); } // the picture's lower part sits in the basket or on the board

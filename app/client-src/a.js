@@ -97,7 +97,7 @@ const STR = {
   cardMine: '나의 여리고',
   cardCore: '그럼에도 우리를 사랑하시고, 선한 길로 이끄시는 하나님',
   cardWho: '광림교회 청년선교국 달레트팀 × 미술인선교회',
-  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로 저장되며, 이름이나 연락처는 묻지 않습니다. 전시를 더 낫게 만드는 데 쓰입니다.',
+  survey: { open: '만족도 조사 참여하기', h: '잠시, 마음을 들려주세요', p: '익명으로, 전시를 더 낫게 하는 데만 쓰입니다.',
     q: ['전체적으로 만족하셨나요?', '위로나 의미를 느끼셨나요?', '조작은 쉬웠나요?', '추천하고 싶나요?'],
     lo: '전혀 아니다', hi: '매우 그렇다', ph: '한 줄 소감 (선택)', send: '보내기', skip: '다음에', done: '감사합니다. 마음이 잘 전해졌습니다.', fail: '지금은 보내지 못했습니다. 잠시 후 다시 눌러 주세요.' },
 };
@@ -257,3 +257,14 @@ function cleanFringe(x, w, h) {
 function fixMat(m) { if (!m) return; m.metalness = 0; m.roughness = 0.95; m.side = THREE.DoubleSide; }
 const dummy = new THREE.Object3D();
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3();
+
+// the title typeface (JM) carries only the letters the page was first made with: a word it lacks letters for is set whole in the next serif,
+// so no word shows two typefaces side by side. Each letter is tested once, by drawing it in JM-then-serif and in serif alone.
+const JMC = { c: null, ok: {} };
+function jmHas(t, w = 400) {
+  if (!JMC.c) { const cv = document.createElement('canvas'); cv.width = cv.height = 48; JMC.c = cv.getContext('2d', { willReadFrequently: true }); }
+  const c = JMC.c, px = (font, ch) => { c.clearRect(0, 0, 48, 48); c.font = font; c.fillStyle = '#000'; c.textBaseline = 'middle'; c.fillText(ch, 4, 24); return c.getImageData(0, 0, 48, 48).data; };
+  for (const ch of String(t)) { if (ch.charCodeAt(0) < 0x1100 || ch === ' ') continue; const key = w + ch; if (JMC.ok[key] == null) { const a = px(`${w} 36px "JM", serif`, ch), b = px(`${w} 36px serif`, ch); let same = true; for (let i = 3; i < a.length; i += 16) if (a[i] !== b[i]) { same = false; break; } JMC.ok[key] = !same; } if (!JMC.ok[key]) return false; }
+  return true;
+}
+const SERIF_NO_JM = '"Noto Serif KR","AppleMyungjo","Nanum Myeongjo","Batang",serif';

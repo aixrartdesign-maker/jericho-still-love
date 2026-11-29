@@ -7,6 +7,7 @@ function rubbleTop(x, z) { // the height of the fallen wall's blocks right under
   RUB.ray.set(RUB.v.set(x, 40, z), RUB.d); RUB.ray.far = 60; const hit = RUB.ray.intersectObject(wall, false)[0];
   RUB.x = x; RUB.z = z; RUB.t = G.now; RUB.y = hit ? hit.point.y : null; return RUB.y;
 }
+const CLB = { ray: null, v: null, d: null };
 function constrain(px, pz) {
   P.floor = null;
   const bx = P.x, bz = P.z - CFG.wz, bd = Math.hypot(bx, bz); if (bd > CFG.wr) { P.x = (bx / bd) * CFG.wr; P.z = CFG.wz + (bz / bd) * CFG.wr; }
@@ -21,6 +22,14 @@ function constrain(px, pz) {
       P.x = px; P.z = pz; // not yet high enough: wait here while the leap carries you up
     } else P.floor = floor;
   }
+  if (false && G.collapsed && M.hstair && M.hstair.visible && HXP.stair.length) { /* climbing the stairs: off for now (one could sink into a tread) */ // up the mud-brick stair to the roof: each tread is a step, the side of the stair a wall
+    const feet = P.y + (P.jh || 0), g0 = groundY(P.x, P.z); let near = false; for (let i = 0; i < Math.min(HXP.stair.length, M.hstair.count); i++) { const w = HXP.stair[i]; if (Math.abs(w.x - P.x) < 3.4 && Math.abs(w.z - P.z) < 3.4) { near = true; break; } }
+    if (near || feet > g0 + 0.8) { if (!CLB.ray) { CLB.ray = new THREE.Raycaster(); CLB.v = new THREE.Vector3(); CLB.d = new THREE.Vector3(0, -1, 0); }
+      CLB.ray.set(CLB.v.set(P.x, feet + 6, P.z), CLB.d); CLB.ray.far = 30; let top = null, step = null;
+      for (const h of CLB.ray.intersectObjects([M.hstair, M.house, M.hroof].filter(Boolean), false)) { const y = h.point.y; if (y <= feet + 0.7) { if (top == null || y > top) top = y; } else if (h.object === M.hstair && (step == null || y > step)) step = y; }
+      if (step != null && near) { // a tread higher than a stride: hop up onto it (as on the fallen blocks), or, if it is the stair's side, it is a wall
+        const grounded = !(P.jh > 0.02) && !(P.jv > 0); if (grounded && step <= feet + 1.5) { P.jv = Math.sqrt(2 * CFG.grav * (step - P.y + 0.3)); P.jh = 0.001; } P.x = px; P.z = pz; }
+      else if (top != null && top > g0 + 0.12) P.floor = Math.max(P.floor ?? -99, top); } }
   for (const c of COL) { const ex = P.x - c.x, ez = P.z - c.z, d = Math.hypot(ex, ez), min = c.r + 0.35; if (d < min && d > 1e-4) { const k = min / d; P.x = c.x + ex * k; P.z = c.z + ez * k; } }
   procBlock();
 }
@@ -53,7 +62,41 @@ function updateCamera(dt) {
   if (G.camDist < 0.9) { // first person
     const p = CAM.pitch - 0.22, ey = P.y + 1.62; camera.position.set(P.x, ey, P.z); camera.lookAt(P.x - Math.sin(CAM.yaw) * Math.cos(p), ey - Math.sin(p), P.z - Math.cos(CAM.yaw) * Math.cos(p)); return;
   }
-  camera.position.set(x + sx + (Math.random() - 0.5) * sh, y + (Math.random() - 0.5) * sh, z + sz); camera.lookAt(P.x + sx, P.y + G.lookY, P.z + sz);
+  { const at = ov && ov.at, tx = at ? lerp(P.x, at.x, 0.55) : P.x + sx, tz = at ? lerp(P.z, at.z, 0.55) : P.z + sz, k = 1 - Math.exp(-3 * dt); G.lkx = G.lkx == null ? tx : G.lkx + (tx - G.lkx) * k; G.lkz = G.lkz == null ? tz : G.lkz + (tz - G.lkz) * k; } // a shot may look at a point between the pilgrim and something else (the cairn)
+  camera.position.set(x + sx + (Math.random() - 0.5) * sh, y + (Math.random() - 0.5) * sh, z + sz); camera.lookAt(G.lkx, P.y + G.lookY, G.lkz);
+}
+// the citadel at the heart of the city does not sink like a ship: it comes apart where it stands. Its model is cut into blocks of space
+// once, and each block falls with its own weight and turn, the upper ones first and outward, then lies in the dust and is gone under it
+const CIT = { parts: null };
+function citadelBreak() {
+  const ct = WORLD.citadel; CIT.parts = []; ct.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(ct.matrixWorld).invert(), meshes = []; ct.traverse((o) => { if (o.isMesh && o.visible) meshes.push(o); });
+  const box = new THREE.Box3(), v = new THREE.Vector3(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), nv = new THREE.Vector3();
+  for (const o of meshes) { M4.multiplyMatrices(inv, o.matrixWorld); const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) box.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(M4)); }
+  const sz = box.getSize(new THREE.Vector3()), NX = 5, NY = 4, NZ = 5, cell = (x, y, z) => { const a = Math.min(NX - 1, Math.max(0, Math.floor(((x - box.min.x) / sz.x) * NX))), b = Math.min(NY - 1, Math.max(0, Math.floor(((y - box.min.y) / sz.y) * NY))), c = Math.min(NZ - 1, Math.max(0, Math.floor(((z - box.min.z) / sz.z) * NZ))); return (b * NZ + c) * NX + a; };
+  const groups = new Map();
+  for (const o of meshes) {
+    M4.multiplyMatrices(inv, o.matrixWorld); N3.getNormalMatrix(M4); const g0 = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g0.attributes.position, Nn = g0.attributes.normal, U = g0.attributes.uv, mats = Array.isArray(o.material) ? o.material : [o.material], gr = g0.groups && g0.groups.length ? g0.groups : [{ start: 0, count: P.count, materialIndex: 0 }];
+    for (const G0 of gr) { const mat = mats[G0.materialIndex || 0] || mats[0];
+      for (let t = G0.start; t + 2 < G0.start + G0.count; t += 3) { let cx = 0, cy = 0, cz = 0; const tri = []; for (let q = 0; q < 3; q++) { v.fromBufferAttribute(P, t + q).applyMatrix4(M4); tri.push(v.x, v.y, v.z); cx += v.x; cy += v.y; cz += v.z; }
+        const key = cell(cx / 3, cy / 3, cz / 3) + ':' + mat.uuid; let gp = groups.get(key); if (!gp) { gp = { mat, pos: [], nor: [], uv: [], key: cell(cx / 3, cy / 3, cz / 3) }; groups.set(key, gp); }
+        gp.pos.push(...tri); for (let q = 0; q < 3; q++) { if (Nn) { nv.fromBufferAttribute(Nn, t + q).applyMatrix3(N3).normalize(); gp.nor.push(nv.x, nv.y, nv.z); } if (U) gp.uv.push(U.getX(t + q), U.getY(t + q)); } } }
+    o.visible = false; }
+  const cen = box.getCenter(new THREE.Vector3()), sc = ct.scale.x || 1;
+  for (const gp of groups.values()) { if (gp.pos.length < 9) continue; let mx = 0, my = 0, mz = 0; const n = gp.pos.length / 3; for (let i = 0; i < gp.pos.length; i += 3) { mx += gp.pos[i]; my += gp.pos[i + 1]; mz += gp.pos[i + 2]; } mx /= n; my /= n; mz /= n;
+    for (let i = 0; i < gp.pos.length; i += 3) { gp.pos[i] -= mx; gp.pos[i + 1] -= my; gp.pos[i + 2] -= mz; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(gp.pos, 3)); if (gp.nor.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(gp.nor, 3)); else g.computeVertexNormals(); if (gp.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(gp.uv, 2));
+    const mat = gp.mat.clone(); mat.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mat); m.position.set(mx, my, mz); m.castShadow = true; ct.add(m);
+    const hy = (my - box.min.y) / sz.y, ox = mx - cen.x, oz = mz - cen.z, ol = Math.hypot(ox, oz) || 1, out = (2.5 + Math.random() * 4) / sc;
+    CIT.parts.push({ m, vx: (ox / ol) * out * hy, vy: (Math.random() * 2) / sc, vz: (oz / ol) * out * hy, wx: (Math.random() - 0.5) * 1.6, wz: (Math.random() - 0.5) * 1.6, d: 0.35 + (1 - hy) * 0.9 + Math.random() * 0.35, floor: box.min.y + (sz.y / NY) * 0.25, land: -1, size: Math.max(sz.x / NX, sz.y / NY) });
+  }
+  CIT.g = 22 / sc; // a heavy fall, a little quicker than the earth would give, as the wall's own blocks fall
+}
+function citadelFall(dt, since) {
+  const ct = WORLD.citadel; let left = 0;
+  for (const p of CIT.parts) { const m = p.m; if (!m.visible) continue; left++; const t = since - 0.5 - p.d; if (t < 0) continue;
+    if (p.land < 0) { p.vy -= CIT.g * dt; m.position.x += p.vx * dt; m.position.y += p.vy * dt; m.position.z += p.vz * dt; m.rotation.x += p.wx * dt; m.rotation.z += p.wz * dt; if (m.position.y <= p.floor) { m.position.y = p.floor; p.land = since; p.vx *= 0.2; p.vz *= 0.2; } }
+    else { const u = since - p.land; m.position.x += p.vx * dt; m.position.z += p.vz * dt; p.vx *= 0.9; p.vz *= 0.9; m.position.y = p.floor - Math.max(0, u - 0.6) * p.size * 0.55; if (u > 2.6) m.visible = false; } } // lying a moment, then sinking into the heap and the dust
+  if (!left) ct.visible = false;
 }
 function update(dt) {
   G.now += dt; G.frames++;
@@ -68,7 +111,10 @@ function update(dt) {
     if (m > 0.25 && AUTO.on) setAuto(false, true); // steering by hand takes over
     if (SIT.go) { if (m > 0.25 || G.now > SIT.go.until) SIT.go = null; else { const dx = SIT.go.x - P.x, dz = SIT.go.z - P.z, d = Math.hypot(dx, dz); if (d < 0.35) { sitBegin(); mx = mz = m = 0; } else { mx = dx / d; mz = dz / d; m = Math.min(1, 0.4 + d); } } } // walking over to the cushion that was tapped
     if (DATES.go) { if (m > 0.25) DATES.go = null; else { const u = palmSteer(); if (u) { mx = u[0]; mz = u[1]; m = 1; } else { mx = mz = m = 0; } } } // walking over to a date palm that was tapped
-    if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0; }
+    if (AUTO.on && G.target) { const wp = waypoint(); mx = wp.x - P.x; mz = wp.z - P.z; m = Math.hypot(mx, mz); if (m > 0.05) { mx /= m; mz /= m; m = 1; } else m = 0;
+      // held up (behind the ark and its bearers, a companion, a stone): step aside for a moment, one side then the other, and go on
+      if (m > 0 && G.phase === 'play') { if (AUTO.sx == null || Math.hypot(P.x - AUTO.sx, P.z - AUTO.sz) > 0.7) { AUTO.sx = P.x; AUTO.sz = P.z; AUTO.st = G.now; } else if (G.now - AUTO.st > 1.5 && !(AUTO.dodge > G.now)) { AUTO.side = -(AUTO.side || -1); AUTO.dodge = G.now + 1.4 + (AUTO.tries = (AUTO.tries || 0) + 1) % 3 * 0.6; AUTO.st = G.now; }
+        if (AUTO.dodge > G.now) { const a = AUTO.side * 1.25, c = Math.cos(a), sn = Math.sin(a), x = mx * c - mz * sn; mz = mx * sn + mz * c; mx = x; } } else AUTO.st = G.now; }
     if (m > 0.08) {
       P.running = AX.run && m > 0.5 && WET.depth < 0.25; const ux = mx / m, uz = mz / m, sp = CFG.speed * Math.min(1, m) * (P.running ? CFG.run : 1) * (1 - Math.min(0.45, WET.depth * 0.9)); P.moving = true;
       P.x += ux * sp * dt; P.z += uz * sp * dt; P.heading = lerpAngle(P.heading, Math.atan2(ux, uz), 1 - Math.exp(-10 * dt));
@@ -94,7 +140,7 @@ function update(dt) {
   }
   if (G.stage === 4 && !G.collapsed && !P.moving) P.heading = lerpAngle(P.heading, Math.atan2(CFG.cx - P.x, CFG.cz - P.z), 1 - Math.exp(-4 * dt));
   if (G.kneel) P.heading = lerpAngle(P.heading, G.face, 1 - Math.exp(-5 * dt));
-  P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : (P.jh > 0.02 || P.jv > 0) && HERO.act && HERO.act.Jump ? 'Jump' : P.moving ? (P.running && HERO.act && HERO.act.Run ? 'Run' : 'Walk') : 'Idle';
+  P.state = G.kneel ? 'Kneel' : ACT.going ? 'Horn' : (P.jh > 0.02 || P.jv > 0) && HERO.act && HERO.act.Jump ? 'Jump' : P.moving ? (P.running && HERO.act && HERO.act.Run ? 'Run' : 'Walk') : G.now - (P.pushT ?? -9) < 0.25 ? 'Walk' : 'Idle';
   updateAction(dt); heroAnim(dt);
   if (!(P.jh > 0)) P.jh = 0;
   if (P.jv || P.jh > 0) { P.jv -= CFG.grav * dt; P.jh += P.jv * dt; if (P.jh <= 0) { P.jh = 0; P.jv = 0; drum(0.18); buzz(10); } }
@@ -114,8 +160,14 @@ function update(dt) {
     }
   }
   updateWall(dt); updateDust(dt); runDoors(); mgDoors(); housePlaques(); FLOWERS.t.value = G.now; updateBloom(M.flower, FL); updateBloom(M.rubble, RB); updateChevrons(); updateSky(dt);
-  const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const k = clamp((G.now - G.tCol - 0.9) / 4.8, 0, 1); ct.position.y = -k * k * 48; ct.rotation.z = k * 0.06; ct.rotation.x = -k * 0.04; if (k >= 1) ct.visible = false; }
-  const st = WORLD.stone; if (st && st.visible) { const k = clamp((G.now - st.userData.t) / 1.0, 0, 1); st.scale.setScalar(Math.max(easeOutBack(k), 0.01) * 0.78); st.position.y = WORLD.stoneY + (1 - k) * (1 - k) * 1.4; st.rotation.y = (1 - k) * 2.2; st.material.emissiveIntensity = lerp(1.4, 0.02, clamp((G.now - st.userData.t) / 3, 0, 1)); stoneGlow(st); }
+  { const ct = WORLD.citadel; if (ct && ct.visible && G.collapsed) { const since = G.now - (G.tCol || 0); if (!CIT.parts && since > 0.5) { try { citadelBreak(); } catch (e) { console.warn('citadel', e); CIT.parts = []; } } if (CIT.parts && CIT.parts.length) citadelFall(dt * (G.slow || 1), since); else if (since > 0.9) { const k = clamp((since - 0.9) / 3, 0, 1); ct.position.y = -k * k * 48; if (k >= 1) ct.visible = false; } } } // the citadel in the middle breaks and falls with the wall
+  const st = WORLD.stone; if (st && st.visible) { const u = G.now - st.userData.t, F = st.userData.from, top = WORLD.stoneY;
+    if (F && u < 2.3) { const a = clamp(u / 0.35, 0, 1), b = clamp((u - 0.35) / 1.25, 0, 1), c = clamp((u - 1.6) / 0.55, 0, 1), eb = b * b * (3 - 2 * b), ec = 1 - (1 - c) * (1 - c);
+      st.scale.setScalar(0.78 * (0.75 + 0.25 * a)); const hx = lerp(F.x, CFG.cx, eb), hz = lerp(F.z, CFG.cz, eb), hy = lerp(F.y, top + 0.55, eb) + Math.sin(eb * Math.PI) * 0.35; // lifted from the hands, carried up in an arc
+      st.position.set(hx, c > 0 ? lerp(top + 0.55, top, ec) : hy, hz); st.rotation.set((1 - ec) * 0.25 * Math.sin(u * 3), (1 - eb) * 1.6, (1 - ec) * 0.18); st.material.emissiveIntensity = 0.02 + 0.25 * a;
+      if (c >= 1 && !st.userData.knock) { st.userData.knock = true; drum(0.45); buzz(25); st.userData.glow = G.now; } } // then set down on the top with a knock, and the light comes from it
+    else { st.position.set(CFG.cx, top, CFG.cz); st.rotation.set(0, 0, 0); st.scale.setScalar(0.78); if (!st.userData.knock) { st.userData.knock = true; st.userData.glow = G.now; } st.material.emissiveIntensity = lerp(1.2, 0.02, clamp((u - 2.3) / 3, 0, 1)); }
+    stoneGlow(st); }
   updateFires(dt);
   if (WORLD.fireLight) WORLD.fireLight.intensity = 15 * (0.85 + 0.25 * Math.sin(G.now * 11) + 0.1 * Math.sin(G.now * 27));
   if (!(G.hope >= 1)) tickTOD(G.now, smooth(G.hope || 0));
@@ -174,6 +226,7 @@ function buildOptions() {
   row(STR.optView, SET.fp ? STR.v1 : STR.v3, !!SET.fp, () => { SET.fp = !SET.fp; });
   row(STR.optQuality, STR['q' + SET.quality], SET.quality !== 'auto', () => { SET.quality = SET.quality === 'auto' ? 'high' : SET.quality === 'high' ? 'low' : 'auto'; applyQuality(pickTier()); });
   if (navigator.vibrate) tog('haptics', 'optHaptic');
+  if (G.stage >= 5 && !G.ended) { const r = document.createElement('div'); r.className = 'opt'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.style.width = '100%'; b.textContent = gamesLabel(); b.addEventListener('click', () => { togglePause(); gamesPick(); }); r.append(b); box.append(r); } /* the games from the menu too, wherever one is in the city */
   if (document.documentElement.requestFullscreen) row(STR.optFull, document.fullscreenElement ? STR.on : STR.off, !!document.fullscreenElement, () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); });
 }
 {
@@ -184,7 +237,7 @@ function buildOptions() {
   T('#easyT', STR.easy); T('#easyS', STR.easySub); T('#manualT', STR.manual); T('#manualS', STR.manualSub); T('#resume', STR.resume);
   T('#chooseH', STR.chooseH); T('#chooseP', STR.chooseP); T('#writeH', STR.writeH); T('#writeP', STR.writeP); $('#note').placeholder = STR.notePh;
   T('#skipWrite', STR.skipWrite); T('#keep', STR.keep); T('#save', STR.save); T('#roam', STR.roam); T('#autoLabel', STR.auto); T('#warpT', STR.warp); T('#jumpT', STR.jump); T('#actLabel', STR.blow); T('#skipHint', STR.skip);
-  T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); T('#endWho', STR.cardWho);
+  T('#pauseH', STR.pauseH); T('#cont', STR.cont); T('#restart', STR.restart); T('#endLine', STR.lines.ending); V('#endMeet', STR.verse1); T('#endInfo', STR.ref1); $('#endWho').hidden = true;
   T('#endCard', STR.again); T('#endReplay', STR.replay); T('#lostText', STR.lost); T('#reload', STR.reload); T('#turnText', STR.turn);
   for (const f of FEARS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = f.label; b.addEventListener('click', () => pickFear(f)); $('#fears').append(b); }
   $('#easy').addEventListener('click', () => begin('easy')); $('#manual').addEventListener('click', () => begin('manual')); $('#resume').addEventListener('click', () => begin('resume'));
@@ -217,7 +270,7 @@ Promise.all(MODELS.map(glb)).then((arr) => {
     c.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); holder.add(c); holder.scale.setScalar(44 / Math.max(s.x, s.z)); holder.position.set(CFG.cx, 0, CFG.cz); holder.rotation.y = WORLD.citadelYaw; scene.add(holder); WORLD.citadel = holder;
   }
   const sg = new THREE.IcosahedronGeometry(0.2, 5); { const p = sg.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + 0.07 * Math.sin(v.x * 17 + 1.3) * Math.cos(v.z * 13) + 0.04 * Math.sin(v.y * 29 + v.x * 11); v.multiplyScalar(n); p.setXYZ(i, v.x * 1.45, v.y * 0.62 - Math.max(0, -v.y) * 0.18, v.z * 1.12); } sg.computeVertexNormals(); }
-  WORLD.stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xa8a297, roughness: 0.86, metalness: 0, emissive: 0x9a6a14, emissiveIntensity: 0.02 })); // a river stone like the others in the pile: grey, flat, a little smaller WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08;
+  WORLD.stone = new THREE.Mesh(sg, (() => { const cm = M.cairn && M.cairn.material; if (cm && !Array.isArray(cm) && cm.isMeshStandardMaterial) { const m = cm.clone(); m.emissive = new THREE.Color(0x9a6a14); m.emissiveIntensity = 0.02; return m; } return new THREE.MeshStandardMaterial({ map: tex('stone2', [0.6, 0.6]), color: 0xa8a297, roughness: 0.86, metalness: 0, emissive: 0x9a6a14, emissiveIntensity: 0.02 }); })()); /* the same stone as the cairn's own */ WORLD.stoneY = groundY(CFG.cx, CFG.cz) + 1.7 + 0.08; /* on the top of the cairn (this line had been lost inside a comment, so the stone was never seen) */
   WORLD.stone.position.set(CFG.cx, WORLD.stoneY, CFG.cz); WORLD.stone.visible = false; WORLD.stone.castShadow = true; scene.add(WORLD.stone);
   if (WORLD.campfire) { // the cooking fire in the camp, set in the ring of hearth stones that the jars model carries beside the jars
     const cf = WORLD.campfire, c = Math.cos(cf.ry || 0), sn = Math.sin(cf.ry || 0), lx = 0.4, lz = 0.75, cx = cf.x + lx * c + lz * sn + WORLD.fireOff[0], cz = cf.z - lx * sn + lz * c + WORLD.fireOff[1], cy = groundY(cx, cz);
@@ -226,8 +279,8 @@ Promise.all(MODELS.map(glb)).then((arr) => {
   }
   for (const f of WORLD.fires) if (!f.userData.s) f.userData.s = f.scale.x;
   applyQuality(pickTier()); applyMood(0);
-  $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false;
-  window.__g = { HOME, hitHome, homeBuild, openCity, sitUpdate, SND, LOOPS, cue, audioOK, audioRebuild, hush, runJump, runUpdate, runCamera, PLAQ, housePlaques, SIT, WET, hitTentSit, hitPalm, sitBegin, ANIMALS: typeof ANIMALS !== 'undefined' ? ANIMALS : null, HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
+  $('#loadRow').hidden = true; $('#startRow').hidden = false; if (SAVE) $('#resume').hidden = false; kioskReady();
+  window.__g = { AUTOWAIT, autoWaitTick, CIT, startCollapse, closeWrite, atCairn, COL, mgEnter, CLB, HXP, groundY, constrain, gamesPick, togglePause, HOME, hitHome, homeBuild, openCity, sitUpdate, SND, LOOPS, cue, audioOK, audioRebuild, hush, runJump, runUpdate, runCamera, PLAQ, housePlaques, SIT, WET, hitTentSit, hitPalm, sitBegin, ANIMALS: typeof ANIMALS !== 'undefined' ? ANIMALS : null, HOST, mgAsk, MGT, hitPortal, RUN_GLOW, update, heroAnim, MG, mgEnter, walkToPalm, DATES, hero, seatPose, RUN, runEnter, runExit, runGo, startCollapse, endIntro, RIDE, rideStart, inTent, PROC, drawCard, updateProcession, showProcession, inHouse, COL, atCairn, G, P, CAM, AUTO, HERO, COMP, W, SET, QL, FEARS, WORLD, CFG, begin, pickFear, pressAction, startCollapse, fastCollapse, closeWrite, goOn, jumpToLight, hitLight, renderer, camera, beacon, M, ANIMALS, FLOCK };
   Promise.all([glb('soldier'), glb('levite')]).then(([s, l]) => { try { buildProcession(s, l, { woman: g.woman, elder: g.elder }); } catch (e) { console.warn('procession', e); } }); // the host joins on the fourth day: its two models load after everything else
   if (qs.get('stage') && SAVE) begin('resume'); else if (qs.get('stage') === '1') begin(qs.has('easy') ? 'easy' : 'manual');
   $('#chip').addEventListener('click', () => { // the scene name, top left: back to the scene before
@@ -262,7 +315,7 @@ function sendSurvey() {
   const btn = $('#svSend'); btn.disabled = true;
   const body = { q1: SV.a[0] || null, q2: SV.a[1] || null, q3: SV.a[2] || null, q4: SV.a[3] || null, comment: $('#svC').value, lang: LANG, device: COARSE ? 'touch' : 'desktop', fear: G.fear ? G.fear.id : '', minutes: (Date.now() - SV.t0) / 60000 };
   fetch('/api/survey', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; })
+    .then((r) => { if (!r.ok) throw new Error(r.status); SV.sent = true; store('jericho:surveyed', Date.now()); $('#svQ').hidden = $('#svC').hidden = true; btn.hidden = true; svT('#svSkip', STR.close); $('#svDone').textContent = STR.survey.done; $('#svDone').hidden = false; svGames(); })
     .catch(() => { btn.disabled = false; $('#svDone').textContent = STR.survey.fail; $('#svDone').hidden = false; });
 }
 buildSurvey();
@@ -274,6 +327,11 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('button,[role=button],a'); if (!b) return;
   const k = b.id || (b.textContent || '').trim().slice(0, 18) || b.title; if (!k) return; ST.c[k] = (ST.c[k] || 0) + 1; ST.dirty = true;
 }, true);
+function svGames() { // thanks for the survey, and the games of the fallen city from here
+  if ($('#svGames')) return; const b = document.createElement('button'); b.id = 'svGames'; b.type = 'button'; b.className = 'btn small'; b.style.cssText = 'width:100%;margin-top:12px'; b.textContent = gamesLabel();
+  b.addEventListener('click', () => { $('#survey').hidden = true; $('#end').classList.remove('on'); $('#end').hidden = true; $('#fade').classList.remove('on'); $('#hud').hidden = false; G.frozen = false; G.phase = 'play'; stat('설문 후 미니게임'); gamesPick(); });
+  $('#svDone').after(b);
+}
 function statSend(force) {
   if (!force && !ST.dirty) return; ST.dirty = false; ST.sent = Date.now();
   const body = { sid: ST.sid, lang: LANG, device: COARSE ? 'touch' : 'desktop', stage: ST.ms, day: ST.md, fear: G.fear ? G.fear.id : '', ended: G.ended ? 1 : 0, sec: Math.round((Date.now() - ST.t0) / 1000), clicks: ST.c, acts: ST.i, note: G.note || '', comment: SV.sent ? $('#svC').value : '', easy: AUTO.easy ? 1 : 0, race: ST.race || null };
