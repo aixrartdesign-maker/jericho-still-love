@@ -190,12 +190,17 @@ function makePebbles() { // grit and stones of every size: most a thumbnail, a f
   const N = CFG.n.pebbles, big = Math.round(N[0] * 0.09), BIG = [big, Math.round(big * 0.6)], SMALL = [N[0] - big, N[1] - BIG[1]];
   const meshes = [[BIG, true], [SMALL, false]].map(([cnt, sh]) => { const im = new THREE.InstancedMesh(geo, mat, cnt[0]); im.castShadow = sh; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); DENS.push({ im, hi: cnt[0], lo: cnt[1] }); return im; });
   const c = new THREE.Color(), cols = [[0.86, 0.8, 0.68], [0.72, 0.68, 0.62], [0.8, 0.7, 0.56], [0.6, 0.55, 0.5], [0.92, 0.88, 0.8]];
+  const cnt0 = [BIG[1], SMALL[1]]; // the counts every phone draws
   meshes.forEach((im, m) => {
     for (let i = 0; i < im.count; i++) {
       let x, z, guard = 0;
       do { const a = R2() * TAU, r = R2() < 0.55 ? CFG.wallR - 8 + R2() * (CFG.beaconR - CFG.wallR + 26) : 3 + R2() * 112; x = CFG.cx + Math.sin(a) * r; z = CFG.cz + Math.cos(a) * r; }
       while (guard++ < 30 && (Math.hypot(x, z - CFG.wz) > CFG.wr - 3 || groundY(x, z) < RIV.level + 0.15));
       const s = m === 0 ? 0.24 + R2() * R2() * 0.55 : 0.05 + Math.pow(R2(), 2.0) * 0.22;
+      if (m === 0) { // the larger stones lie beside the ways that are walked, not on them: off the ring of the lights round the city and off the road up to the gate (moved aside, not re-drawn, so nothing else in the world moves)
+        let dx = x - CFG.cx, dz = z - CFG.cz; const r = Math.hypot(dx, dz) || 1, d = r - CFG.beaconR; if (Math.abs(d) < 3.6) { const r2 = CFG.beaconR + (d < 0 ? -3.6 : 3.6); x = CFG.cx + (dx / r) * r2; z = CFG.cz + (dz / r) * r2; dx = x - CFG.cx; dz = z - CFG.cz; }
+        if (Math.abs(dx) < 4.6 && dz > CFG.wallR - 3) x = CFG.cx + (dx < 0 ? -4.6 : 4.6);
+        if (i < cnt0[m] && s > 0.36) COL.push({ x, z, r: s * 0.85 }); } // and the big ones are solid: you go round them
       dummy.position.set(x, groundY(x, z) - s * 0.18, z); dummy.rotation.set((R2() - 0.5) * 0.5, R2() * TAU, (R2() - 0.5) * 0.5); dummy.scale.set(s * (0.8 + R2() * 0.5), s, s * (0.8 + R2() * 0.5)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
       const k = cols[(R2() * cols.length) | 0], g = 0.8 + R2() * 0.3; im.setColorAt(i, c.setRGB(k[0] * g, k[1] * g, k[2] * g));
     }
@@ -261,9 +266,9 @@ function buildHouseExtras(spots) {
     const v = k % 6;
     const place = (kind, lx, y, lz, ry, dims, uniform) => HXP[kind].push({ x: p[0] + lx * c + lz * s, z: p[1] - lx * s + lz * c, y: houseFloorY(p[0] + lx * c + lz * s, p[1] - lx * s + lz * c) + 0.01 + y, ry: p[2] + ry, dims, uniform });
     // inside every room: a mat with bedding, a lamp and a jug in one corner; a loom for flax in another (Joshua 2:6)
-    if (M.hmat) place('mat', -hx * 0.42, 0, -hz + 1.25, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
+    if (M.hmat) place('mat', -hx * 0.45, 0, hz * 0.12, (k % 2) * Math.PI, [1.9, 0, 1.6], true);
     if (M.hloom && k % 3 !== 2) { place('loom', hx - 1.05, 0, -hz + 0.95, 0, [0, 1.75, 0], true); solid(hx - 1.05, -hz + 0.95, 0.5); }
-    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; if (M.hstair) place('stair', side * (hx + 0.48), 0, -hz + 1.56, 0, [0.95, top, 2.95]); else for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 4; i++) solid(side * (hx + 0.45), -hz + 0.5 + i * 0.75, 0.45); } // a mud-brick stair up the side to the roof
+    if (v === 0 || v === 4) { const side = v ? -1 : 1, n = 7; if (M.hstair) place('stair', side * (hx + 0.48), 0, -hz + 1.56, 0, [0.95, top, 2.95]); else for (let i = 0; i < n; i++) block(0.85, (top * (i + 1)) / n, 0.42, side * (hx + 0.45), 0, -hz + 0.3 + i * 0.42, mud); for (let i = 0; i < 5; i++) solid(side * (hx + 0.45), -hz + 0.25 + i * 0.66, 0.5); } /* the stair is solid: walked round, not into */ // a mud-brick stair up the side to the roof
     if (v === 1 || v === 5 || v === 3) { // a walled yard in front: mud brick on a stone footing, a wide gate in the middle, a clay bread oven (tabun)
       const d = 3.4, gate = 1.3, ox = -hx * 0.55, wall = (lx0, lz0, lx1, lz1) => { const len = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(2, Math.round(len / 0.45)); YARD.walls.push({ x: p[0] + ((lx0 + lx1) / 2) * c + ((lz0 + lz1) / 2) * s, z: p[1] - ((lx0 + lx1) / 2) * s + ((lz0 + lz1) / 2) * c, ry: p[2] + Math.atan2(lz1 - lz0, lx1 - lx0) * -1, len }); for (let i = 0; i <= n; i++) solid(lx0 + ((lx1 - lx0) * i) / n, lz0 + ((lz1 - lz0) * i) / n, 0.22); };
       for (const sx of [-1, 1]) { wall(sx * (hx + 0.25), hz + 0.1, sx * (hx + 0.25), hz + d); wall(sx * gate, hz + d, sx * (hx + 0.25), hz + d); }
@@ -274,7 +279,7 @@ function buildHouseExtras(spots) {
       else { for (let i = 0; i < 6; i++) at(new THREE.CylinderGeometry(0.07, 0.08, 2 * hx + 0.9, 6).rotateZ(Math.PI / 2), 0, top - 0.12, -hz + 0.25 + i * (hz * 0.9) / 5, WOOD); block(2 * hx + 0.1, 0.22, hz * 1.05, 0, top, -hz * 0.47, REED); }
     }
     if (v === 3) { block(hx * 1.0, H * 0.42, hz * 0.95, -hx * 0.48, top, -hz * 0.5, mud); block(0.5, 0.7, 0.06, -hx * 0.48, top + 0.6, -hz * 0.02, 0x2e2216); } // an upper room on the roof, its little window toward the city
-    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42) * (v ? 1 : -1); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42) * (v ? 1 : -1), -hz + 1.5, 1.05); } // storage jars along the wall
+    if (v === 3 || v === 0) { for (let i = 0; i < 4; i++) { const lz = -hz + 0.6 + i * 0.62, lx = -(hx + 0.42); at(new THREE.SphereGeometry(0.3, 10, 8).scale(1, 1.5, 1), lx, 0.42, lz, i % 2 ? 0xa0704a : 0x8f6440); at(new THREE.CylinderGeometry(0.1, 0.14, 0.16, 8), lx, 0.88, lz, 0x8f6440); } solid(-(hx + 0.42), -hz + 1.5, 1.05); } // storage jars along the wall (the side away from the stair)
     if (v === 1 || v === 2) { block(0.75, 0.22, 0.42, hx * 0.5, 0, hz + 0.55, STONE); at(new THREE.SphereGeometry(0.16, 8, 6).scale(1.4, 0.45, 0.8), hx * 0.5, 0.25, hz + 0.55, 0x9a9184); solid(hx * 0.5, hz + 0.55, 0.42); } // a grinding stone by the door
   });
   const pos = [], nor = [], col = [];
@@ -1103,15 +1108,16 @@ function updateProcession(dt) {
       if (BIGCOL.n === COL.length) for (let i = 0; i < BIGCOL.list.length; i++) { const c = BIGCOL.list[i]; if (Math.abs(c.x - w.x) < c.r + 3 && Math.abs(c.z - w.z) < c.r + 3) steer(c.x, c.z, c.r + (w.role === 'ark' ? 1.2 : 0.32) - 0.2, 1.6, i); } // a boulder or a palm in the line: go round it rather than lean on it
       if (w.role !== 'ark' && ark && ark.on && ark !== w) steer(ark.x, ark.z, 1.75, 2.4, 'a'); // and round the ark and its bearers, never through them
       if (w.role !== 'ark') { let slow = 1; for (const o of PROC.people) { if (o === w || !o.on) continue; const hx = o.x - w.x, hz = o.z - w.z, along = hx * ux + hz * uz; if (along <= 0 || along > 1.3) continue; const side = Math.abs(hx * uz - hz * ux); if (side < 0.5) slow = Math.min(slow, clamp((along - 0.62) / 0.6, 0, 1)); }
-        if (!WP.through) { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
+        { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 1.5 && Math.abs(hx * uz - hz * ux) < 0.55) slow = Math.min(slow, clamp((along - 0.8) / 0.6, 0, 1)); } // and behind the pilgrim, or the ark, too
         if (ark && ark.on && ark !== w) { const hx = ark.x - w.x, hz = ark.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 2.6 && Math.abs(hx * uz - hz * ux) < 1.1) slow = Math.min(slow, clamp((along - 2.05) / 0.5, 0, 1)); }
-        sp *= slow; } // wait behind the one in front rather than push into him
+        sp *= slow; }
+      else { const hx = P.x - w.x, hz = P.z - w.z, along = hx * ux + hz * uz; if (along > 0 && along < 3.4 && Math.abs(hx * uz - hz * ux) < 1.55) sp *= clamp((along - 2.45) / 0.8, 0, 1); } // the ark stops short of the pilgrim and waits; it never pushes him along // wait behind the one in front rather than push into him
       const mv = Math.min(dist, sp * dt); w.x += ux * mv; w.z += uz * mv; w.pace = Math.max(sp, 0.5) / CFG.speed; w.heading = lerpAngle(w.heading, Math.atan2(dx, dz), 1 - Math.exp(-w.turn * dt)); }
     else { const to = w.talk > now && w.role !== 'ark' ? Math.atan2(P.x - w.x, P.z - w.z) : rest; if (to !== null) w.heading = lerpAngle(w.heading, to, 1 - Math.exp(-3 * dt)); }
     if (!WP.through) { const R = w.role === 'ark' ? 1.7 : 0.75, ex = w.x - P.x, ez = w.z - P.z, d = Math.hypot(ex, ez); if (d < R && d > 1e-3) { w.x = P.x + (ex / d) * R; w.z = P.z + (ez / d) * R; } } // they step round the pilgrim, never through
     houseOut(w, w.role === 'ark' ? 1.3 : 0.35); rockOut(w, w.role === 'ark' ? 1.2 : 0.32);
     if (w.role !== 'ark' && ark && ark.on) arkOut(w, ark);
-    { const v = dt > 0 ? Math.hypot(w.x - x0, w.z - z0) / dt : 0; w.spd = damp(w.spd || 0, v, 8, dt); // a walker that is held up stands still instead of treading on the spot
+    { const v = dt > 0 ? Math.max(0, (w.x - x0) * Math.sin(w.heading) + (w.z - z0) * Math.cos(w.heading)) / dt : 0; w.spd = damp(w.spd || 0, v, 6, dt); /* only headway counts: being pushed back or sideways by a block is standing, not walking */ // a walker that is held up stands still instead of treading on the spot
       if (go && WP.through && w.spd < 0.15) w.stuck = (w.stuck || 0) + dt; else w.stuck = Math.max(0, (w.stuck || 0) - dt * 2);
       if (w.stuck > 2.2 && !(w.dodgeT > now)) { w.dodge = Math.random() < 0.5 ? -1 : 1; w.dodgeT = now + 1.6; w.stuck = 1.2; }
       w.held = go && WP.through && w.spd < 0.2 ? (w.held || 0) + dt : Math.max(0, (w.held || 0) - dt * 0.5); // held up for long near a turning point: take the turn from where it stands
@@ -1150,9 +1156,10 @@ function updateProcession(dt) {
   for (const c of COMP) { if (!c.on) continue; for (const p of PROC.people) if (p.on) apart(c, p.x, p.z, 0.85); if (ark && ark.on) arkOut(c, ark); } // those who walk with you make room for the host
 }
 function procBlock() { // you cannot walk through them either
-  if (!PROC.on) return;
+  if (!PROC.on) return; const bx = P.x, bz = P.z;
   const out = (x, z, min) => { const ex = P.x - x, ez = P.z - z, d = Math.hypot(ex, ez); if (d < min && d > 1e-4) { const k = min / d; P.x = x + ex * k; P.z = z + ez * k; } };
   for (const p of PROC.people) if (p.on) out(p.x, p.z, 0.6); const a = PROC.ark; if (a && a.on) arkOut(P, a);
+  const mx = P.x - bx, mz = P.z - bz; if (Math.hypot(mx, mz) > 0.004 && !P.moving) { P.pushT = G.now; P.heading = lerpAngle(P.heading, Math.atan2(mx, mz), 0.25); } // nudged aside: he takes the step himself (walks), not slides
 }
 
 const CD = new THREE.Object3D(), CD2 = new THREE.Object3D();
@@ -1172,7 +1179,7 @@ function buildWallHouses() {
     if (R() < 0.18) continue;
     const loc = ((((a + Math.PI / 8) % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4)) - Math.PI / 8, r = (CFG.wallR - 1.6) / Math.cos(loc);
     const w = 2.6 + R() * 1.8, d = 2.4 + R() * 1.2, h = 2.6 + R() * 2.2;
-    WH.list.push({ x: CFG.cx + Math.sin(a) * r, z: CFG.cz + Math.cos(a) * r, y: top, ry: a + (R() - 0.5) * 0.1, w, d, h, fall: 0.3 + R() * 1.6, sx: (R() - 0.5) * 2, sz: (R() - 0.5) * 2 });
+    WH.list.push({ x: CFG.cx + Math.sin(a) * r, z: CFG.cz + Math.cos(a) * r, y: top, ry: a + (R() - 0.5) * 0.1, w, d, h, fall: 0.05 + (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / Math.PI) * 1.7 + R() * 0.35, sx: Math.sin(a) * (R() < 0.5 ? 1 : -0.6) + (R() - 0.5) * 0.6, sz: Math.cos(a) * (R() < 0.5 ? 1 : -0.6) + (R() - 0.5) * 0.6 });
     const g = 0.88 + R() * 0.22; im.setColorAt(n, col.setRGB(g, g * (0.96 + R() * 0.06), g * (0.9 + R() * 0.1))); n++;
   }
   im.count = WH.list.length; if (im.instanceColor) im.instanceColor.needsUpdate = true; updateWallHouses(true);
@@ -1182,8 +1189,8 @@ function updateWallHouses(force) {
   if (!force && !col && !WH.dirty) return;
   if (col && since > 8) { if (WH.im.visible) WH.im.visible = false; return; }
   WH.list.forEach((h, i) => {
-    const k = col ? clamp((since - h.fall) / 2.2, 0, 1) : 0, drop = k * k * (h.y + 2);
-    CD.position.set(h.x + h.sx * k * 3, h.y - drop, h.z + h.sz * k * 3); CD.rotation.set(k * h.sx * 0.9, h.ry, k * h.sz * 0.9); CD.scale.set(h.w, h.h * (1 - k * 0.5), h.d); CD.updateMatrix(); WH.im.setMatrixAt(i, CD.matrix);
+    const t1 = col ? Math.max(0, since - h.fall) : 0, T = Math.sqrt((2 * (h.y + 1)) / 26), k = Math.min(1, t1 / T), drop = k * k * (h.y + 1), gone = clamp((t1 - T - 0.5) / 1.6, 0, 1); // falling as a stone falls, then sunk into the rubble and the dust
+    CD.position.set(h.x + h.sx * k * 2.4, h.y - drop - gone * h.h * 0.9, h.z + h.sz * k * 2.4); CD.rotation.set(k * h.sz * 1.1, h.ry + k * 0.3, -k * h.sx * 1.1); CD.scale.set(h.w * (1 - gone * 0.4), Math.max(0.01, h.h * (1 - k * 0.45) * (1 - gone)), h.d * (1 - gone * 0.4)); CD.updateMatrix(); WH.im.setMatrixAt(i, CD.matrix);
   });
   WH.im.instanceMatrix.needsUpdate = true; WH.dirty = col;
 }

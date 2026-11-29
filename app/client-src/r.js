@@ -93,8 +93,8 @@ function runCourse() { // the same road for everyone: stones and low walls to le
   while (z > -RUN.LEN + 20) {
     const sec = -z < 170 ? 0 : -z < 350 ? 1 : 2, gap = sec === 0 ? 15 : sec === 1 ? 12 : 13, k = i % 9, lane = (i * 5 + Math.floor(i / 3)) % 3, f0 = (i * 3) % RUN_FRUIT.length, other = (lane + 1 + (i % 2)) % 3;
     if (sec >= 1 && (k === 3 || k === 7)) { const kind = k === 3 ? 'sheep' : 'goat'; add(kind, lane, z); add(kind, (lane + 1) % 3, z - 1.4); }
-    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 || (k === 1 && i % 3 === 0); add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 3.55 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
-    else if (k === 4 || k === 8) { add('wall', lane, z); if (i % 2 === 0) add(RUN_GEAR[(i >> 1) % RUN_GEAR.length], lane, z - 0.6, 3.7); } // high over the wall: only a second leap in the air reaches it
+    else if (k === 1 || k === 6) { add('stone', lane, z); const hi = k === 6 || (k === 1 && i % 3 === 0); add(RUN_FRUIT[f0 % RUN_FRUIT.length], lane, z, hi ? 3.15 : 1.9); } // one gift over the stone: leap for it (tap twice in the air for the high ones)
+    else if (k === 4 || k === 8) { add('wall', lane, z); if (i % 2 === 0) add(RUN_GEAR[(i >> 1) % RUN_GEAR.length], lane, z - 0.6, 3.25); } // high over the wall: only a second leap in the air reaches it
     else if (k === 2 || k === 5) add('thorn', lane, z);
     else add('stone', lane, z);
     if (i % 3 !== 2) { const n = sec === 0 ? 2 : 3; for (let f = 0; f < n; f++) add(f === 1 && i % 4 === 1 ? RUN_GEAR[((i >> 2) + 3) % RUN_GEAR.length] : RUN_FRUIT[(f0 + 3 + f) % RUN_FRUIT.length], other, z - 4 - f * 3.4); }
@@ -130,7 +130,7 @@ function runReset() {
 function runGo() { (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }).plays++; RUN.panel.hidden = true; RUN.ui.hidden = false; RUN.mode = 'go'; stat('런게임 시작'); play('chime', 0.4); }
 function runLane(d) { if (RUN.fallT > 0) return; const l = clamp(RUN.lane + d, 0, 2); if (l !== RUN.lane) { RUN.lane = l; buzz(6); } }
 function runJump() { // tap once to leap; tap again in the air to leap once more, higher
-  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 6.2; RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.sqrt(32 * Math.max(0.3, 2.4 - RUN.jh)); /* the second leap always tops out at the same height, whether it comes at once or at the top of the first */ buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
+  if (RUN.fallT > 0) return; if (RUN.jh <= 0.02) { RUN.jv = 5.5; /* a leap of about a metre */ RUN.dbl = false; buzz(10); sfxJump(false); } else if (!RUN.dbl) { RUN.dbl = true; RUN.jv = Math.sqrt(32 * Math.max(0.3, 1.8 - RUN.jh)); /* the second leap always tops out at the same height, whether it comes at once or at the top of the first */ buzz([8, 20, 12]); sfxJump(true); stat('런게임 두 번 뛰기'); }
 }
 function runJoin(role) { const c = COMP.find((q) => q.role === role); if (!c || c.run) return; c.run = true; c.holder.visible = true; c.rx = RUN.x + (RUN.helpers.length % 2 ? 1.5 : -1.5); c.rz = RUN.z + 1.2; RUN.helpers.push(role); }
 function runUpdate(dt) {
@@ -150,7 +150,7 @@ function runUpdate(dt) {
       if (dz > (o.h > 3 ? 1.4 : 0.8) || !same) continue;
       if (RUN_PICK.has(o.type)) { if (RUN.jh + 1.75 < o.h - 0.1) continue; /* taken when the head reaches it */ o.done = true; o.m.visible = false; sfxPick(); if (RUN_GEAR.includes(o.type)) { RUN.gear++; if (!RUN.got[o.type]) { RUN.got[o.type] = 1; runToast((GEAR_TXT[LANG] || GEAR_TXT.en)[o.type], 2.2); } } else RUN.fruit++; continue; }
       if (o.type === 'horn') { o.done = true; o.m.visible = false; RUN.hornT = 4; runToast(RS.horn, 3); cue('shofar', 0.8); stat('런게임 나팔'); for (const q of RUN.objs) if (!q.done && q.z < RUN.z && q.z > RUN.z - 48 && ['stone', 'wall', 'thorn', 'sheep', 'goat'].includes(q.type)) { q.done = true; q.m.visible = false; } continue; }
-      if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.6)) continue;
+      if ((o.type === 'stone' && RUN.jh > 0.45) || (o.type === 'wall' && RUN.jh > 0.5)) continue;
       if (RUN.safe > 0 || RUN.fallT > 0) continue;
       o.done = true; RUN.falls++; RUN.fallT = 1.7; RUN.safe = 3; HERO.kneelGoal = HERO.kneelT; buzz([30, 30, 80]); stat('런게임 넘어짐');
       const role = ['priest', 'woman', 'elder'][(RUN.falls - 1) % 3]; runJoin(role); runToast(RS.fell(RS.names[role]) + ' — “' + RS.line[role] + '”', 3.2);
@@ -187,6 +187,7 @@ function runCamera(dt) {
 function runResult() {
   { const R = (ST.race ||= { plays: 0, done: 0, best: 0, fruit: 0, burdens: 0, falls: 0, sec: 0 }); R.done++; R.best = Math.max(R.best, RUN.fruit); R.fruit += RUN.fruit; R.gear = (R.gear || 0) + RUN.gear; R.burdens += 3 - RUN.burden; R.falls += RUN.falls; R.sec += Math.round(RUN.t); R.helpers = RUN.helpers.length; ST.dirty = true; }
   RUN.ui.hidden = true; const names = RUN.helpers.map((r) => RS.names[r]).join(' · ') || RS.nobody;
+  markPlayed('race');
   runPanel(`<small class="rcap">${RS.ref}</small><h2>${RS.title}</h2><div class="rres"><span>${RS.burdens}</span><b>${3 - RUN.burden} / 3</b><span>${RS.ran}</span><b>${names}</b><span>${RS.fruit}</span><b>${RUN.fruit}</b><span>${RS.gear}</span><b>${Object.keys(RUN.got).length} / ${RUN_GEAR.length}</b></div><p class="rverse">${RS.verse.replace('\n', '<br>')}</p>`, [[RS.back, runExit, true], [RS.again, () => { runReset(); runGo(); }]]);
 }
 function runExit() { // back out of the same door, into the ruins

@@ -362,6 +362,28 @@
       #survey #svSend { background:#8e2219 !important; color:#f6e6cf; box-shadow:0 6px 16px rgba(110,30,20,.3); }
       #survey #svSkip { background:none !important; color:#6b5438; box-shadow:none; }
       #survey #svDone { color:#8e2219 !important; text-align:center; }
+      /* the whole leaf on one screen, buttons included: less air between the lines, the sheet a little larger */
+      #survey { padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
+      #survey .panel { width:min(96vw,460px); max-height:calc(100dvh - 16px - var(--sat) - var(--sab)); padding:66px 38px 34px !important; }
+      #survey .seal { top:8px; width:54px; height:54px; margin-left:-27px; }
+      #survey h2 { font-size:20px; margin:0 0 6px; }
+      #survey p { line-height:1.6; margin:0 0 12px; }
+      #survey .svq { margin:0 0 8px; }
+      #survey .svq b { line-height:1.4; margin-bottom:2px; }
+      #survey .svq .sc button { width:32px; height:32px; font-size:17px; }
+      #survey #svC { height:46px; margin:4px 0 12px; padding:8px 12px; }
+      @media (max-height:700px) { #survey .panel { padding:58px 32px 26px !important; } #survey p { display:none; } }
+      /* the paper fills the screen top to bottom: the questions spread through it, the seal close to the title */
+      #survey .panel { display:flex; flex-direction:column; height:calc(100dvh - 16px - var(--sat) - var(--sab)); max-height:760px; padding:60px 34px 22px !important; }
+      #survey .seal { top:6px; }
+      #survey h2 { font-size:23px; margin:0 0 4px; }
+      #survey p { margin:0 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      #survey #svQ { flex:1; display:flex; flex-direction:column; justify-content:space-evenly; min-height:0; }
+      #survey .svq { margin:0; }
+      #survey .svq b { font-size:15px; }
+      #survey .svq .sc button { width:38px; height:38px; font-size:19px; }
+      #survey #svC { height:58px; margin:6px 0 12px; flex:none; }
+      #survey .row { flex:none; }
       body.running #hud, body.running #joy, body.running #act, body.running #turn, body.running #auto, body.running #warp, body.running #jumpBtn, body.running #hint, body.running #npcSay, body.running #subBand, body.running #subs, body.running #menuBtn, body.running #compass { display:none !important; }
       #runHud { position:fixed; inset:0; pointer-events:none; z-index:6; }
       #runHud .rb { position:absolute; top:calc(16px + var(--sat)); left:calc(16px + var(--sal)); display:flex; align-items:center; gap:6px; padding:8px 12px 8px 12px; border-radius:16px 16px 0 0; background:rgba(20,17,14,.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
